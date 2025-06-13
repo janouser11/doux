@@ -2,13 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { processMessage, parseBasicKeywords } from '@/lib/claude'
 import { TaskService } from '@/lib/db'
 import { TaskOperation, Task, ChatResponse } from '@/types'
-import { requireAuth } from '@/lib/auth-server'
+import { requireAuth } from '@/lib/auth'
 import { v4 as uuidv4 } from 'uuid'
 
 export async function POST(request: NextRequest) {
-  // Auth temporarily disabled for testing
-  // const authError = requireAuth(request)
-  // if (authError) return authError
+  const authError = await requireAuth(request)
+  if (authError) return authError
   
   try {
     const { message, conversation_id, timezone = 'UTC' } = await request.json()

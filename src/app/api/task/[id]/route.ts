@@ -1,14 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { TaskService } from '@/lib/db'
-import { requireAuth } from '@/lib/auth-server'
+import { requireAuth } from '@/lib/auth'
 
 export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  // Auth temporarily disabled for testing
-  // const authError = requireAuth(request)
-  // if (authError) return authError
+  const authError = await requireAuth(request)
+  if (authError) return authError
   
   try {
     const task = await TaskService.getTaskById(params.id)
@@ -35,9 +34,8 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  // Auth temporarily disabled for testing
-  // const authError = requireAuth(request)
-  // if (authError) return authError
+  const authError = await requireAuth(request)
+  if (authError) return authError
   
   try {
     const updates = await request.json()
@@ -87,9 +85,8 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  // Auth temporarily disabled for testing
-  // const authError = requireAuth(request)
-  // if (authError) return authError
+  const authError = await requireAuth(request)
+  if (authError) return authError
   
   try {
     await TaskService.deleteTask(params.id)

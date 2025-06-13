@@ -195,9 +195,7 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
               </div>
               
               <ChatInterface
-                messages={messages}
-                onSendMessage={handleSendMessage}
-                isLoading={isLoading}
+                onTaskOperation={loadTasks}
               />
             </div>
           </div>

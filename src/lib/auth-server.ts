@@ -114,6 +114,11 @@ export function createSessionCookie(sessionId: string, isProduction: boolean = f
 }
 
 export function requireAuth(request: NextRequest): NextResponse | null {
+  // Development bypass - skip authentication in development
+  if (process.env.NODE_ENV === 'development') {
+    return null
+  }
+  
   const sessionId = getSessionFromRequest(request)
   
   if (!sessionId) {

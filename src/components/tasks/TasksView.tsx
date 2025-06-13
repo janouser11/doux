@@ -110,7 +110,7 @@ export function TasksView({
               No tasks yet
             </h3>
             <p className="text-gray-600 dark:text-gray-400 text-sm max-w-sm mx-auto">
-              Use the chat to create your first task. Try saying "Create a task to buy groceries"
+              Use the chat to create your first task. Try saying &quot;Create a task to buy groceries&quot;
             </p>
           </div>
         ) : (

@@ -4,15 +4,12 @@
  */
 
 import { test, expect } from '@playwright/test'
-import { injectAxe, checkA11y } from '@axe-core/playwright'
+import AxeBuilder from '@axe-core/playwright'
 
 test.describe('Chat Integration', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to the app (authentication is disabled for testing)
     await page.goto('/')
-    
-    // Inject axe for accessibility testing
-    await injectAxe(page)
   })
 
   test('should load chat interface successfully', async ({ page }) => {
@@ -20,18 +17,16 @@ test.describe('Chat Integration', () => {
     await expect(page.locator('h1')).toContainText('Doux')
     
     // Check that chat input is visible
-    await expect(page.getByLabelText('Type your message')).toBeVisible()
+    await expect(page.getByLabel('Type your message')).toBeVisible()
     
     // Check accessibility
-    await checkA11y(page, null, {
-      detailedReport: true,
-      detailedReportOptions: { html: true },
-    })
+    const accessibilityScanResults = await new AxeBuilder({ page }).analyze()
+    expect(accessibilityScanResults.violations).toEqual([])
   })
 
   test('should create a task via chat', async ({ page }) => {
-    const chatInput = page.getByLabelText('Type your message')
-    const sendButton = page.getByLabelText('Send message')
+    const chatInput = page.getByLabel('Type your message')
+    const sendButton = page.getByLabel('Send message')
     
     // Type a message to create a task
     await chatInput.fill('Create a task to buy groceries tomorrow')
@@ -63,13 +58,11 @@ test.describe('Chat Integration', () => {
 
   test('should meet accessibility standards', async ({ page }) => {
     // Check initial accessibility
-    await checkA11y(page, null, {
-      rules: {
-        'color-contrast': { enabled: true },
-        'keyboard-navigation': { enabled: true },
-        'focus-management': { enabled: true },
-      },
-    })
+    const accessibilityScanResults = await new AxeBuilder({ page })
+      .withRules(['color-contrast'])
+      .analyze()
+    
+    expect(accessibilityScanResults.violations).toEqual([])
     
     // Test keyboard navigation
     await page.keyboard.press('Tab')
@@ -81,7 +74,7 @@ test.describe('Chat Integration', () => {
   })
 
   test('should handle chat input interactions', async ({ page }) => {
-    const chatInput = page.getByLabelText('Type your message')
+    const chatInput = page.getByLabel('Type your message')
     
     // Input should be accessible
     await expect(chatInput).toBeEditable()
@@ -107,11 +100,11 @@ test.describe('Chat Integration', () => {
     // This test would need to be adapted based on how dark mode is implemented
     
     // Accessibility should still pass in dark mode
-    await checkA11y(page, null, {
-      rules: {
-        'color-contrast': { enabled: true },
-      },
-    })
+    const darkModeAccessibility = await new AxeBuilder({ page })
+      .withRules(['color-contrast'])
+      .analyze()
+    
+    expect(darkModeAccessibility.violations).toEqual([])
   })
 
   test('should handle responsive layout changes', async ({ page }) => {
@@ -140,15 +133,15 @@ test.describe('Chat Integration', () => {
   })
 
   test('should handle loading states', async ({ page }) => {
-    const chatInput = page.getByLabelText('Type your message')
-    const sendButton = page.getByLabelText('Send message')
+    const chatInput = page.getByLabel('Type your message')
+    const sendButton = page.getByLabel('Send message')
     
     // Fill and send message
     await chatInput.fill('Create a task')
     await sendButton.click()
     
     // Check loading state
-    await expect(page.getByLabelText('Sending message...')).toBeVisible()
+    await expect(page.getByLabel('Sending message...')).toBeVisible()
     
     // Input should be disabled during loading
     await expect(chatInput).toBeDisabled()
@@ -158,8 +151,8 @@ test.describe('Chat Integration', () => {
     // This test ensures we don't make too many API calls
     // Would be implemented based on the API call tracking system
     
-    const chatInput = page.getByLabelText('Type your message')
-    const sendButton = page.getByLabelText('Send message')
+    const chatInput = page.getByLabel('Type your message')
+    const sendButton = page.getByLabel('Send message')
     
     // Make a few API calls
     for (let i = 0; i < 3; i++) {

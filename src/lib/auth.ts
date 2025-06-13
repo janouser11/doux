@@ -1,27 +1,61 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+const JWT_SECRET = process.env.SESSION_SECRET || 'default-secret'
 const SESSION_COOKIE_NAME = 'task_session'
 const SESSION_DURATION = 24 * 60 * 60 * 1000 // 24 hours in milliseconds
 
-interface SessionData {
-  hash: string
+interface JWTPayload {
+  authenticated: boolean
   timestamp: number
+  exp: number
 }
 
-// In-memory session store (in production, use Redis or database)
-const sessions = new Map<string, SessionData>()
-
-// Simple hash function for Edge Runtime compatibility
-async function simpleHash(text: string): Promise<string> {
-  const msgUint8 = new TextEncoder().encode(text)
-  const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8)
-  const hashArray = Array.from(new Uint8Array(hashBuffer))
-  const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
-  return hashHex
+// Simple JWT implementation for Edge Runtime compatibility
+async function createJWT(payload: JWTPayload): Promise<string> {
+  const header = { alg: 'HS256', typ: 'JWT' }
+  const encodedHeader = btoa(JSON.stringify(header)).replace(/=/g, '')
+  const encodedPayload = btoa(JSON.stringify(payload)).replace(/=/g, '')
+  
+  const data = encodedHeader + '.' + encodedPayload
+  const signature = await signHMAC(data, JWT_SECRET)
+  
+  return data + '.' + signature
 }
 
-export async function hashPassword(password: string, timestamp: number): Promise<string> {
-  return await simpleHash(password + timestamp.toString())
+async function verifyJWT(token: string): Promise<JWTPayload | null> {
+  try {
+    const parts = token.split('.')
+    if (parts.length !== 3) return null
+    
+    const [encodedHeader, encodedPayload, signature] = parts
+    const data = encodedHeader + '.' + encodedPayload
+    
+    const expectedSignature = await signHMAC(data, JWT_SECRET)
+    if (signature !== expectedSignature) return null
+    
+    const payload = JSON.parse(atob(encodedPayload)) as JWTPayload
+    
+    // Check expiration
+    if (Date.now() > payload.exp) return null
+    
+    return payload
+  } catch {
+    return null
+  }
+}
+
+async function signHMAC(data: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  )
+  
+  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(data))
+  const hashArray = Array.from(new Uint8Array(signature))
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
 }
 
 export function validatePassword(password: string): boolean {
@@ -34,50 +68,35 @@ export function validatePassword(password: string): boolean {
 }
 
 export async function createSession(password: string): Promise<string> {
-  const timestamp = Date.now()
-  const hash = await hashPassword(password, timestamp)
-  const sessionId = await simpleHash(hash + Math.random().toString())
-  
-  sessions.set(sessionId, { hash, timestamp })
-  
-  // Clean up old sessions
-  cleanupExpiredSessions()
-  
-  return sessionId
-}
-
-export function validateSession(sessionId: string): boolean {
-  const session = sessions.get(sessionId)
-  if (!session) return false
-  
   const now = Date.now()
-  if (now - session.timestamp > SESSION_DURATION) {
-    sessions.delete(sessionId)
-    return false
+  const payload: JWTPayload = {
+    authenticated: true,
+    timestamp: now,
+    exp: now + SESSION_DURATION
   }
   
-  // Extend session
-  session.timestamp = now
-  return true
+  return await createJWT(payload)
+}
+
+export async function validateSession(token: string): Promise<boolean> {
+  // Development bypass
+  if (process.env.NODE_ENV === 'development' && process.env.SKIP_AUTH === 'true') {
+    return true
+  }
+  
+  const payload = await verifyJWT(token)
+  return payload?.authenticated === true
 }
 
 export function invalidateSession(sessionId: string): void {
-  sessions.delete(sessionId)
+  // JWT tokens are stateless - they expire naturally
+  // In a full implementation, you'd maintain a blacklist
 }
 
-export function cleanupExpiredSessions(): void {
-  const now = Date.now()
-  for (const [sessionId, session] of Array.from(sessions.entries())) {
-    if (now - session.timestamp > SESSION_DURATION) {
-      sessions.delete(sessionId)
-    }
-  }
-}
-
-export function getSessionFromRequest(request: NextRequest): string | null {
+export async function getSessionFromRequest(request: NextRequest): Promise<string | null> {
   // Check cookie first
   const cookieSession = request.cookies.get(SESSION_COOKIE_NAME)?.value
-  if (cookieSession && validateSession(cookieSession)) {
+  if (cookieSession && await validateSession(cookieSession)) {
     return cookieSession
   }
   
@@ -85,7 +104,7 @@ export function getSessionFromRequest(request: NextRequest): string | null {
   const authHeader = request.headers.get('Authorization')
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.substring(7)
-    if (validateSession(token)) {
+    if (await validateSession(token)) {
       return token
     }
   }
@@ -117,8 +136,8 @@ export function createSessionCookie(sessionId: string, isProduction: boolean = f
   }
 }
 
-export function requireAuth(request: NextRequest): NextResponse | null {
-  const sessionId = getSessionFromRequest(request)
+export async function requireAuth(request: NextRequest): Promise<NextResponse | null> {
+  const sessionId = await getSessionFromRequest(request)
   
   if (!sessionId) {
     return NextResponse.json(

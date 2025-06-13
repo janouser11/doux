@@ -8,19 +8,26 @@ import { AuthForm } from '@/components/auth/AuthForm'
 import { useTasks } from '@/hooks/useTasks'
 
 export default function Home() {
-  const [isAuthenticated, setIsAuthenticated] = useState(true) // Auth disabled for now
-  const [isLoading, setIsLoading] = useState(false)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const taskState = useTasks()
   
-  // Authentication temporarily disabled for testing
-  // useEffect(() => {
-  //   checkAuth()
-  // }, [])
+  useEffect(() => {
+    checkAuth()
+  }, [])
   
   const checkAuth = async () => {
     try {
-      const response = await fetch('/api/tasks?limit=1')
-      setIsAuthenticated(response.ok)
+      // Check if we have a session cookie
+      const hasCookie = document.cookie.includes('task_session=')
+      
+      if (hasCookie) {
+        // Validate the cookie by making a simple API call
+        const response = await fetch('/api/tasks?limit=1')
+        setIsAuthenticated(response.ok)
+      } else {
+        setIsAuthenticated(false)
+      }
     } catch (error) {
       console.error('Auth check error:', error)
       setIsAuthenticated(false)

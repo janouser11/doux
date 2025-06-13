@@ -1,6 +1,6 @@
 export type Priority = 'low' | 'medium' | 'high' | 'urgent'
 export type Status = 'inbox' | 'active' | 'completed' | 'archived'
-export type ActionType = 'create' | 'update' | 'delete' | 'query' | 'bulk_update'
+export type ActionType = 'create' | 'update' | 'delete' | 'query' | 'bulk_update' | 'bulk_delete'
 
 export interface TaskMetadata {
   tags?: string[]

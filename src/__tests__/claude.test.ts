@@ -95,7 +95,7 @@ describe('Claude Integration', () => {
             text: 'I\'ll create a task for buying groceries tomorrow.'
           }
         ]
-      })
+      } as any)
 
       const recentTasks: Task[] = []
       const result = await processMessage('create a task to buy groceries tomorrow', recentTasks, 'UTC')

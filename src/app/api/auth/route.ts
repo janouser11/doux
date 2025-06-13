@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { validatePassword, createSession, createSessionCookie, checkRateLimit } from '@/lib/auth-server'
+import { validatePassword, createSession, createSessionCookie, checkRateLimit } from '@/lib/auth'
 
 export async function POST(request: NextRequest) {
   try {
@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
       )
     }
     
-    const sessionId = createSession(password)
+    const sessionId = await createSession(password)
     const isProduction = process.env.NODE_ENV === 'production'
     const sessionCookie = createSessionCookie(sessionId, isProduction)
     

@@ -63,9 +63,16 @@ export function AppLayout({ children }: AppLayoutProps) {
               <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
                 Doux
               </h1>
-              <span className="px-2 py-1 text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded-full">
-                {process.env.NEXT_PUBLIC_APP_VERSION || '0.1.1'} Beta
-              </span>
+              <div className="flex items-center space-x-2">
+                <span className="px-2 py-1 text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded-full">
+                  {process.env.NEXT_PUBLIC_APP_VERSION || '0.1.1'} Beta
+                </span>
+                {process.env.NODE_ENV === 'development' && (
+                  <span className="px-2 py-1 text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 rounded-full">
+                    DEV MODE
+                  </span>
+                )}
+              </div>
             </div>
           </div>
         </div>

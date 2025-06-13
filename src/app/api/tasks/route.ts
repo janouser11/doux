@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { TaskService } from '@/lib/db'
 import { TasksResponse } from '@/types'
-import { requireAuth } from '@/lib/auth-server'
+import { requireAuth } from '@/lib/auth'
 
 export async function GET(request: NextRequest) {
-  // Auth temporarily disabled for testing
-  // const authError = requireAuth(request)
-  // if (authError) return authError
+  const authError = await requireAuth(request)
+  if (authError) return authError
   
   try {
     const { searchParams } = new URL(request.url)
@@ -54,9 +53,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  // Auth temporarily disabled for testing
-  // const authError = requireAuth(request)
-  // if (authError) return authError
+  const authError = await requireAuth(request)
+  if (authError) return authError
   
   try {
     const task = await request.json()

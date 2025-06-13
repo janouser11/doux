@@ -1,0 +1,6 @@
+# Claude Code Notes
+
+## Important Reminders
+- DO NOT add Claude as co-author in commit messages
+- DO NOT include "🤖 Generated with [Claude Code]" footer
+- Keep commit messages clean and simple
