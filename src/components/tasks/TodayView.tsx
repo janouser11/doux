@@ -1,0 +1,208 @@
+'use client'
+
+import { Task, ChatMessage } from '@/types'
+import { TaskList } from './TaskList'
+import { ChatInterface } from '@/components/chat/ChatInterface'
+import { format } from 'date-fns'
+import { useState, useEffect } from 'react'
+
+interface TodayViewProps {
+  initialTasks?: Task[]
+}
+
+export function TodayView({ initialTasks = [] }: TodayViewProps) {
+  const [tasks, setTasks] = useState<Task[]>(initialTasks)
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  
+  const today = format(new Date(), 'EEEE, MMMM d')
+  const activeTasks = tasks.filter(task => task.status !== 'completed' && task.status !== 'archived')
+  const completedToday = tasks.filter(task => task.status === 'completed')
+  
+  // Load tasks on component mount
+  useEffect(() => {
+    loadTasks()
+  }, [])
+  
+  const loadTasks = async () => {
+    try {
+      const response = await fetch('/api/tasks?view=today')
+      if (!response.ok) throw new Error('Failed to load tasks')
+      
+      const data = await response.json()
+      setTasks(data.tasks || [])
+    } catch (error) {
+      console.error('Error loading tasks:', error)
+      setError('Failed to load tasks')
+    }
+  }
+  
+  const handleSendMessage = async (message: string) => {
+    setIsLoading(true)
+    setError(null)
+    
+    // Add user message
+    const userMessage: ChatMessage = {
+      id: Date.now().toString(),
+      role: 'user',
+      content: message,
+      timestamp: new Date().toISOString(),
+    }
+    setMessages(prev => [...prev, userMessage])
+    
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      })
+      
+      if (!response.ok) {
+        throw new Error('Failed to process message')
+      }
+      
+      const data = await response.json()
+      
+      // Add assistant message
+      const assistantMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: data.response,
+        timestamp: new Date().toISOString(),
+        operation_performed: data.operation.type !== 'none' ? {
+          type: data.operation.type,
+          task_ids: data.operation.affected_tasks.map((t: Task) => t.id!),
+        } : undefined,
+      }
+      setMessages(prev => [...prev, assistantMessage])
+      
+      // Update tasks if operation was performed
+      if (data.operation.type !== 'none' && data.operation.affected_tasks.length > 0) {
+        await loadTasks() // Reload tasks to get fresh data
+      }
+      
+    } catch (error) {
+      console.error('Error sending message:', error)
+      
+      const errorMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        role: 'assistant',
+        content: 'Sorry, I encountered an error processing your request. Please try again.',
+        timestamp: new Date().toISOString(),
+      }
+      setMessages(prev => [...prev, errorMessage])
+      setError('Failed to process message')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+  
+  const handleUpdateTask = async (id: string, updates: Partial<Task>) => {
+    try {
+      const response = await fetch(`/api/task/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updates),
+      })
+      
+      if (!response.ok) throw new Error('Failed to update task')
+      
+      const updatedTask = await response.json()
+      setTasks(prev => prev.map(task => task.id === id ? updatedTask : task))
+      
+    } catch (error) {
+      console.error('Error updating task:', error)
+      setError('Failed to update task')
+    }
+  }
+  
+  const handleDeleteTask = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this task?')) return
+    
+    try {
+      const response = await fetch(`/api/task/${id}`, {
+        method: 'DELETE',
+      })
+      
+      if (!response.ok) throw new Error('Failed to delete task')
+      
+      setTasks(prev => prev.filter(task => task.id !== id))
+      
+    } catch (error) {
+      console.error('Error deleting task:', error)
+      setError('Failed to delete task')
+    }
+  }
+  
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">
+            Today, {today}
+          </h1>
+          <div className="mt-2 flex items-center space-x-4 text-sm text-gray-600">
+            <span>{activeTasks.length} active</span>
+            <span>•</span>
+            <span>{completedToday.length} completed</span>
+          </div>
+        </div>
+        
+        {/* Error Display */}
+        {error && (
+          <div className="mb-6 bg-red-100 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+            {error}
+            <button
+              onClick={() => setError(null)}
+              className="ml-2 underline hover:no-underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+        
+        {/* Main Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Tasks Column */}
+          <div className="lg:col-span-2">
+            <div className="bg-white rounded-lg shadow-sm border p-6">
+              <TaskList
+                tasks={tasks}
+                onUpdate={handleUpdateTask}
+                onDelete={handleDeleteTask}
+                showCompleted={true}
+              />
+            </div>
+          </div>
+          
+          {/* Chat Column */}
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-lg shadow-sm border">
+              <div className="p-4 border-b">
+                <h2 className="font-semibold text-gray-900">Task Assistant</h2>
+                <p className="text-sm text-gray-600">
+                  Tell me what you&apos;d like to do
+                </p>
+              </div>
+              
+              <ChatInterface
+                messages={messages}
+                onSendMessage={handleSendMessage}
+                isLoading={isLoading}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

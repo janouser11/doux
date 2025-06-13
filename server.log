@@ -1,0 +1,92 @@
+
+> doux@0.1.0 dev
+> next dev -H 0.0.0.0
+
+  ▲ Next.js 14.2.30
+  - Local:        http://localhost:3000
+  - Network:      http://0.0.0.0:3000
+  - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1079ms
+ ✓ Compiled /src/middleware in 280ms (72 modules)
+ ○ Compiling / ...
+ ✓ Compiled / in 1769ms (563 modules)
+ GET / 200 in 2020ms
+ ✓ Compiled in 234ms (289 modules)
+ GET / 200 in 17ms
+ GET / 200 in 15ms
+ GET / 200 in 16ms
+ GET / 200 in 17ms
+ ✓ Compiled /api/tasks in 479ms (440 modules)
+ GET /api/tasks?limit=1 401 in 586ms
+ ✓ Compiled in 181ms (729 modules)
+ ✓ Compiled in 118ms (729 modules)
+ GET / 200 in 91ms
+ GET / 200 in 13ms
+ GET / 200 in 15ms
+ ✓ Compiled /_not-found in 144ms (718 modules)
+ GET /.well-known/appspecific/com.chrome.devtools.json 404 in 237ms
+ GET / 200 in 24ms
+ GET /.well-known/appspecific/com.chrome.devtools.json 404 in 29ms
+ ✓ Compiled in 53ms (72 modules)
+ ✓ Compiled in 146ms (566 modules)
+ GET / 200 in 129ms
+ GET /.well-known/appspecific/com.chrome.devtools.json 404 in 33ms
+ ⚠ Cross origin request detected from 127.0.0.1 to /_next/* resource. In a future major version of Next.js, you will need to explicitly configure "allowedDevOrigins" in next.config to allow this.
+Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins
+ ✓ Compiled /api/tasks in 62ms (441 modules)
+ GET /api/tasks?limit=1 401 in 147ms
+ GET /api/tasks?limit=1 401 in 6ms
+ ✓ Compiled /api/auth in 67ms (443 modules)
+ POST /api/auth 200 in 100ms
+Tasks API error: Error: Failed to fetch tasks: TypeError: fetch failed
+    at TaskService.getTasks (webpack-internal:///(rsc)/./src/lib/db.ts:71:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async GET (webpack-internal:///(rsc)/./src/app/api/tasks/route.ts:41:24)
+    at async /Users/ajanousek/github/doux/node_modules/next/dist/compiled/next-server/app-route.runtime.dev.js:6:57228
+    at async eT.execute (/Users/ajanousek/github/doux/node_modules/next/dist/compiled/next-server/app-route.runtime.dev.js:6:46851)
+    at async eT.handle (/Users/ajanousek/github/doux/node_modules/next/dist/compiled/next-server/app-route.runtime.dev.js:6:58760)
+    at async doRender (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:1496:28)
+    at async DevServer.renderPageComponent (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:1962:32)
+    at async DevServer.pipeImpl (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (/Users/ajanousek/github/doux/node_modules/next/dist/server/next-server.js:272:17)
+    at async DevServer.handleRequestImpl (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:818:17)
+    at async /Users/ajanousek/github/doux/node_modules/next/dist/server/dev/next-dev-server.js:339:20
+    at async Span.traceAsyncFn (/Users/ajanousek/github/doux/node_modules/next/dist/trace/trace.js:154:20)
+    at async DevServer.handleRequest (/Users/ajanousek/github/doux/node_modules/next/dist/server/dev/next-dev-server.js:336:24)
+    at async invokeRender (/Users/ajanousek/github/doux/node_modules/next/dist/server/lib/router-server.js:179:21)
+    at async handleRequest (/Users/ajanousek/github/doux/node_modules/next/dist/server/lib/router-server.js:359:24)
+    at async requestHandlerImpl (/Users/ajanousek/github/doux/node_modules/next/dist/server/lib/router-server.js:383:13)
+    at async Server.requestListener (/Users/ajanousek/github/doux/node_modules/next/dist/server/lib/start-server.js:141:13)
+ GET /api/tasks?view=today 500 in 55ms
+Tasks API error: Error: Failed to fetch tasks: TypeError: fetch failed
+    at TaskService.getTasks (webpack-internal:///(rsc)/./src/lib/db.ts:71:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async GET (webpack-internal:///(rsc)/./src/app/api/tasks/route.ts:41:24)
+    at async /Users/ajanousek/github/doux/node_modules/next/dist/compiled/next-server/app-route.runtime.dev.js:6:57228
+    at async eT.execute (/Users/ajanousek/github/doux/node_modules/next/dist/compiled/next-server/app-route.runtime.dev.js:6:46851)
+    at async eT.handle (/Users/ajanousek/github/doux/node_modules/next/dist/compiled/next-server/app-route.runtime.dev.js:6:58760)
+    at async doRender (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:1366:42)
+    at async cacheEntry.responseCache.get.routeKind (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:1588:28)
+    at async DevServer.renderToResponseWithComponentsImpl (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:1496:28)
+    at async DevServer.renderPageComponent (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:1924:24)
+    at async DevServer.renderToResponseImpl (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:1962:32)
+    at async DevServer.pipeImpl (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:922:25)
+    at async NextNodeServer.handleCatchallRenderRequest (/Users/ajanousek/github/doux/node_modules/next/dist/server/next-server.js:272:17)
+    at async DevServer.handleRequestImpl (/Users/ajanousek/github/doux/node_modules/next/dist/server/base-server.js:818:17)
+    at async /Users/ajanousek/github/doux/node_modules/next/dist/server/dev/next-dev-server.js:339:20
+    at async Span.traceAsyncFn (/Users/ajanousek/github/doux/node_modules/next/dist/trace/trace.js:154:20)
+    at async DevServer.handleRequest (/Users/ajanousek/github/doux/node_modules/next/dist/server/dev/next-dev-server.js:336:24)
+    at async invokeRender (/Users/ajanousek/github/doux/node_modules/next/dist/server/lib/router-server.js:179:21)
+    at async handleRequest (/Users/ajanousek/github/doux/node_modules/next/dist/server/lib/router-server.js:359:24)
+    at async requestHandlerImpl (/Users/ajanousek/github/doux/node_modules/next/dist/server/lib/router-server.js:383:13)
+    at async Server.requestListener (/Users/ajanousek/github/doux/node_modules/next/dist/server/lib/start-server.js:141:13)
+ GET /api/tasks?view=today 500 in 13ms
+ ○ Compiling /api/chat ...
+ ✓ Compiled /api/chat in 522ms (520 modules)
+ POST /api/chat 401 in 607ms
+ POST /api/chat 401 in 7ms

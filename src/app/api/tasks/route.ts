@@ -1,0 +1,96 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { TaskService } from '@/lib/db'
+import { TasksResponse } from '@/types'
+import { requireAuth } from '@/lib/auth-server'
+
+export async function GET(request: NextRequest) {
+  // Check authentication
+  const authError = requireAuth(request)
+  if (authError) return authError
+  
+  try {
+    const { searchParams } = new URL(request.url)
+    
+    const view = searchParams.get('view') as 'today' | 'week' | 'inbox' | 'all' || 'all'
+    const status = searchParams.get('status') || undefined
+    const priority = searchParams.get('priority') || undefined
+    const search = searchParams.get('search') || undefined
+    const limit = parseInt(searchParams.get('limit') || '50')
+    const offset = parseInt(searchParams.get('offset') || '0')
+    
+    // Validate parameters
+    if (limit > 200) {
+      return NextResponse.json(
+        { error: 'bad_request', message: 'Limit cannot exceed 200' },
+        { status: 400 }
+      )
+    }
+    
+    if (offset < 0 || limit < 1) {
+      return NextResponse.json(
+        { error: 'bad_request', message: 'Invalid offset or limit' },
+        { status: 400 }
+      )
+    }
+    
+    const result: TasksResponse = await TaskService.getTasks({
+      view,
+      status,
+      priority,
+      search,
+      limit,
+      offset,
+    })
+    
+    return NextResponse.json(result)
+    
+  } catch (error) {
+    console.error('Tasks API error:', error)
+    return NextResponse.json(
+      { error: 'internal_error', message: 'Failed to fetch tasks' },
+      { status: 500 }
+    )
+  }
+}
+
+export async function POST(request: NextRequest) {
+  // Check authentication
+  const authError = requireAuth(request)
+  if (authError) return authError
+  
+  try {
+    const task = await request.json()
+    
+    if (!task.title || typeof task.title !== 'string' || task.title.trim().length === 0) {
+      return NextResponse.json(
+        { error: 'bad_request', message: 'Task title is required' },
+        { status: 400 }
+      )
+    }
+    
+    if (task.title.length > 500) {
+      return NextResponse.json(
+        { error: 'bad_request', message: 'Task title too long (max 500 characters)' },
+        { status: 400 }
+      )
+    }
+    
+    const createdTask = await TaskService.createTask({
+      title: task.title.trim(),
+      description: task.description?.trim() || undefined,
+      due_date: task.due_date || undefined,
+      priority: task.priority || 'medium',
+      status: task.status || 'inbox',
+      metadata: task.metadata || {},
+    })
+    
+    return NextResponse.json(createdTask, { status: 201 })
+    
+  } catch (error) {
+    console.error('Create task error:', error)
+    return NextResponse.json(
+      { error: 'internal_error', message: 'Failed to create task' },
+      { status: 500 }
+    )
+  }
+}

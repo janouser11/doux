@@ -1,0 +1,175 @@
+'use client'
+
+import { Task } from '@/types'
+import { TaskCard } from './TaskCard'
+import { useState, useMemo } from 'react'
+import { isToday, isPast } from 'date-fns'
+
+interface TaskListProps {
+  tasks: Task[]
+  onUpdate: (id: string, updates: Partial<Task>) => void
+  onDelete: (id: string) => void
+  showCompleted?: boolean
+}
+
+export function TaskList({ tasks, onUpdate, onDelete, showCompleted = false }: TaskListProps) {
+  const [completedExpanded, setCompletedExpanded] = useState(false)
+  
+  const groupedTasks = useMemo(() => {
+    const groups = {
+      overdue: [] as Task[],
+      urgent: [] as Task[],
+      high: [] as Task[],
+      normal: [] as Task[],
+      completed: [] as Task[],
+    }
+    
+    tasks.forEach(task => {
+      if (task.status === 'completed') {
+        groups.completed.push(task)
+      } else if (task.due_date && isPast(new Date(task.due_date))) {
+        groups.overdue.push(task)
+      } else if (task.priority === 'urgent') {
+        groups.urgent.push(task)
+      } else if (task.priority === 'high') {
+        groups.high.push(task)
+      } else {
+        groups.normal.push(task)
+      }
+    })
+    
+    return groups
+  }, [tasks])
+  
+  const activeTasks = [
+    ...groupedTasks.overdue,
+    ...groupedTasks.urgent,
+    ...groupedTasks.high,
+    ...groupedTasks.normal,
+  ]
+  
+  if (tasks.length === 0) {
+    return (
+      <div className="text-center py-12 text-gray-500">
+        <div className="text-4xl mb-4">🎯</div>
+        <p className="text-lg">No tasks yet</p>
+        <p className="text-sm">Start by creating your first task!</p>
+      </div>
+    )
+  }
+  
+  return (
+    <div className="space-y-6">
+      {/* Overdue Section */}
+      {groupedTasks.overdue.length > 0 && (
+        <section>
+          <div className="bg-red-100 border border-red-200 rounded-lg p-3 mb-4">
+            <h2 className="text-red-800 font-semibold flex items-center">
+              ⚠️ Overdue ({groupedTasks.overdue.length})
+            </h2>
+          </div>
+          <div className="space-y-3">
+            {groupedTasks.overdue.map(task => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                onUpdate={onUpdate}
+                onDelete={onDelete}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      
+      {/* Urgent Section */}
+      {groupedTasks.urgent.length > 0 && (
+        <section>
+          <h2 className="text-red-700 font-semibold mb-3 flex items-center">
+            🔥 Urgent ({groupedTasks.urgent.length})
+          </h2>
+          <div className="space-y-3">
+            {groupedTasks.urgent.map(task => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                onUpdate={onUpdate}
+                onDelete={onDelete}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      
+      {/* High Priority Section */}
+      {groupedTasks.high.length > 0 && (
+        <section>
+          <h2 className="text-orange-700 font-semibold mb-3 flex items-center">
+            📈 High Priority ({groupedTasks.high.length})
+          </h2>
+          <div className="space-y-3">
+            {groupedTasks.high.map(task => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                onUpdate={onUpdate}
+                onDelete={onDelete}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      
+      {/* Normal Tasks Section */}
+      {groupedTasks.normal.length > 0 && (
+        <section>
+          <h2 className="text-gray-700 font-semibold mb-3 flex items-center">
+            📝 Tasks ({groupedTasks.normal.length})
+          </h2>
+          <div className="space-y-3">
+            {groupedTasks.normal.map(task => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                onUpdate={onUpdate}
+                onDelete={onDelete}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+      
+      {/* Completed Section */}
+      {showCompleted && groupedTasks.completed.length > 0 && (
+        <section>
+          <button
+            onClick={() => setCompletedExpanded(!completedExpanded)}
+            className="text-green-700 font-semibold mb-3 flex items-center hover:text-green-800 transition-colors"
+          >
+            {completedExpanded ? '📂' : '📁'} Completed ({groupedTasks.completed.length})
+          </button>
+          
+          {completedExpanded && (
+            <div className="space-y-3 opacity-75">
+              {groupedTasks.completed.map(task => (
+                <TaskCard
+                  key={task.id}
+                  task={task}
+                  onUpdate={onUpdate}
+                  onDelete={onDelete}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+      
+      {activeTasks.length === 0 && groupedTasks.completed.length > 0 && (
+        <div className="text-center py-8 text-green-600">
+          <div className="text-4xl mb-4">🎉</div>
+          <p className="text-lg font-semibold">All done!</p>
+          <p className="text-sm">You&apos;ve completed all your tasks.</p>
+        </div>
+      )}
+    </div>
+  )
+}
