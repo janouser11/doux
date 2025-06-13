@@ -3,7 +3,6 @@
 import { Task, Priority, Status } from '@/types'
 import { format, isToday, isPast } from 'date-fns'
 import { Button } from '@/components/ui/Button'
-import { useState } from 'react'
 
 interface TaskCardProps {
   task: Task
@@ -25,8 +24,14 @@ const statusColors: Record<Status, string> = {
   archived: 'text-gray-400',
 }
 
+const statusLabels: Record<Status, string> = {
+  inbox: 'todo',
+  active: 'active',
+  completed: 'completed',
+  archived: 'archived',
+}
+
 export function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {
-  const [showActions, setShowActions] = useState(false)
   
   const handleStatusToggle = () => {
     const newStatus = task.status === 'completed' ? 'active' : 'completed'
@@ -45,8 +50,6 @@ export function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {
   return (
     <div
       className={`border-l-4 p-4 rounded-r-lg shadow-sm hover:shadow-md transition-shadow ${priorityColors[task.priority]} ${isOverdue ? 'bg-red-100' : ''}`}
-      onMouseEnter={() => setShowActions(true)}
-      onMouseLeave={() => setShowActions(false)}
     >
       <div className="flex items-start justify-between">
         <div className="flex items-start space-x-3 flex-1">
@@ -80,46 +83,27 @@ export function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {
               </span>
               
               <span className="capitalize">
-                {task.status}
+                {statusLabels[task.status]}
               </span>
             </div>
           </div>
         </div>
         
-        {showActions && (
-          <div className="flex items-center space-x-2 ml-4">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onUpdate(task.id!, { 
-                priority: task.priority === 'urgent' ? 'high' : 'urgent' 
-              })}
-              title="Toggle priority"
-            >
-              {task.priority === 'urgent' ? '⬇️' : '⬆️'}
-            </Button>
-            
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onUpdate(task.id!, { 
-                status: task.status === 'active' ? 'inbox' : 'active' 
-              })}
-              title="Toggle status"
-            >
-              {task.status === 'active' ? '📥' : '🏃'}
-            </Button>
-            
+        <div className="flex items-center ml-4">
+          <div className="relative group">
             <Button
               variant="danger"
               size="sm"
               onClick={() => onDelete(task.id!)}
-              title="Delete task"
+              aria-label="Delete task permanently"
             >
-              🗑️
+              <span className="text-sm">×</span>
             </Button>
+            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+              Delete task
+            </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   )

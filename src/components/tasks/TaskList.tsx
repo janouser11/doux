@@ -123,7 +123,7 @@ export function TaskList({ tasks, onUpdate, onDelete, showCompleted = false }: T
       {groupedTasks.normal.length > 0 && (
         <section>
           <h2 className="text-gray-700 font-semibold mb-3 flex items-center">
-            📝 Tasks ({groupedTasks.normal.length})
+            Tasks ({groupedTasks.normal.length})
           </h2>
           <div className="space-y-3">
             {groupedTasks.normal.map(task => (

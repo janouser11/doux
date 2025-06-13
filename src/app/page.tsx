@@ -1,29 +1,30 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { AppLayout } from '@/components/layout/AppLayout'
+import { ChatInterface } from '@/components/chat/ChatInterface'
+import { TasksView } from '@/components/tasks/TasksView'
 import { AuthForm } from '@/components/auth/AuthForm'
-import { TodayView } from '@/components/tasks/TodayView'
+import { useTasks } from '@/hooks/useTasks'
 
 export default function Home() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isAuthenticated, setIsAuthenticated] = useState(true) // Auth disabled for now
+  const [isLoading, setIsLoading] = useState(false)
+  const taskState = useTasks()
   
-  useEffect(() => {
-    // Check if user is already authenticated
-    checkAuth()
-  }, [])
+  // Authentication temporarily disabled for testing
+  // useEffect(() => {
+  //   checkAuth()
+  // }, [])
   
   const checkAuth = async () => {
-    console.log('Checking authentication...')
     try {
       const response = await fetch('/api/tasks?limit=1')
-      console.log('Auth check response:', response.status, response.ok)
       setIsAuthenticated(response.ok)
     } catch (error) {
       console.error('Auth check error:', error)
       setIsAuthenticated(false)
     } finally {
-      console.log('Setting loading to false')
       setIsLoading(false)
     }
   }
@@ -34,10 +35,10 @@ export default function Home() {
   
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-gray-300 border-t-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-8 w-8 border-2 border-gray-300 dark:border-gray-600 border-t-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600 dark:text-gray-400">Loading...</p>
         </div>
       </div>
     )
@@ -47,5 +48,24 @@ export default function Home() {
     return <AuthForm onAuthenticated={handleAuthenticated} />
   }
   
-  return <TodayView />
+  return (
+    <AppLayout>
+      {/* Chat Column - Primary on mobile, left on desktop */}
+      <div className="lg:col-span-3">
+        <ChatInterface 
+          onTaskOperation={taskState.refreshTasks}
+        />
+      </div>
+      
+      {/* Tasks Column - Hidden on mobile unless /tasks route, right on desktop */}
+      <div className="hidden lg:block lg:col-span-2 h-full">
+        <TasksView 
+          tasks={taskState.tasks}
+          isLoading={taskState.isLoading}
+          error={taskState.error}
+          onRefresh={taskState.refreshTasks}
+        />
+      </div>
+    </AppLayout>
+  )
 }

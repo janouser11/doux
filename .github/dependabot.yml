@@ -1,0 +1,58 @@
+version: 2
+updates:
+  # Enable version updates for npm
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 10
+    reviewers:
+      - "ajanousek"  # Replace with your GitHub username
+    assignees:
+      - "ajanousek"  # Replace with your GitHub username
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps-dev"
+      include: "scope"
+    groups:
+      # Group React-related updates
+      react:
+        patterns:
+          - "react"
+          - "react-*"
+          - "@types/react*"
+      # Group testing dependencies
+      testing:
+        patterns:
+          - "*jest*"
+          - "@testing-library/*"
+          - "playwright"
+          - "@playwright/*"
+          - "msw"
+      # Group build tools
+      build-tools:
+        patterns:
+          - "next"
+          - "typescript"
+          - "eslint*"
+          - "postcss"
+          - "tailwindcss"
+          - "autoprefixer"
+      # Group Supabase related
+      supabase:
+        patterns:
+          - "@supabase/*"
+          - "supabase"
+
+  # Enable version updates for GitHub Actions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    commit-message:
+      prefix: "ci"
+      include: "scope"

@@ -37,8 +37,8 @@ export class TaskService {
 
   static async getTasks(params: {
     view?: 'today' | 'week' | 'inbox' | 'all'
-    status?: string
-    priority?: string
+    status?: string | string[]
+    priority?: string | string[]
     search?: string
     limit?: number
     offset?: number
@@ -68,10 +68,18 @@ export class TaskService {
 
     // Apply additional filters
     if (status) {
-      query = query.eq('status', status)
+      if (Array.isArray(status)) {
+        query = query.in('status', status)
+      } else {
+        query = query.eq('status', status)
+      }
     }
     if (priority) {
-      query = query.eq('priority', priority)
+      if (Array.isArray(priority)) {
+        query = query.in('priority', priority)
+      } else {
+        query = query.eq('priority', priority)
+      }
     }
     if (search) {
       query = query.or(`title.ilike.%${search}%,description.ilike.%${search}%`)

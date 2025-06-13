@@ -1,0 +1,125 @@
+'use client'
+
+/**
+ * AppLayout - Main application layout component
+ * Provides responsive layout with chat-first design and mobile tab navigation
+ * Meets WCAG AAA accessibility standards
+ */
+
+import { useState, useEffect } from 'react'
+import { useRouter, usePathname } from 'next/navigation'
+
+interface AppLayoutProps {
+  children: React.ReactNode
+}
+
+export function AppLayout({ children }: AppLayoutProps) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const [currentTab, setCurrentTab] = useState<'chat' | 'tasks'>('chat')
+  const [isMobile, setIsMobile] = useState(false)
+
+  // Detect mobile/tablet breakpoint
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024) // lg breakpoint
+    }
+    
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
+  // Set current tab based on pathname
+  useEffect(() => {
+    if (pathname === '/tasks') {
+      setCurrentTab('tasks')
+    } else {
+      setCurrentTab('chat')
+    }
+  }, [pathname])
+
+  const handleTabChange = (tab: 'chat' | 'tasks') => {
+    setCurrentTab(tab)
+    
+    // On desktop, stay on same route with split view
+    // On mobile/tablet, navigate to dedicated routes
+    if (isMobile) {
+      if (tab === 'tasks') {
+        router.push('/tasks')
+      } else {
+        router.push('/')
+      }
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex flex-col">
+      {/* Header */}
+      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-3">
+              <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+                Doux
+              </h1>
+              <span className="px-2 py-1 text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded-full">
+                {process.env.NEXT_PUBLIC_APP_VERSION || '0.1.1'} Beta
+              </span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile/Tablet Navigation */}
+      {isMobile && (
+        <nav 
+          className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700"
+          role="tablist"
+          aria-label="Main navigation"
+        >
+          <div className="flex h-12 md:h-14">
+            <button
+              className={`flex-1 min-h-[44px] px-4 text-sm font-medium border-b-2 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 ${
+                currentTab === 'chat'
+                  ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'
+                  : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700/50'
+              }`}
+              onClick={() => handleTabChange('chat')}
+              role="tab"
+              aria-selected={currentTab === 'chat'}
+              aria-controls="chat-panel"
+              id="chat-tab"
+            >
+              Chat
+            </button>
+            <button
+              className={`flex-1 min-h-[44px] px-4 text-sm font-medium border-b-2 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 ${
+                currentTab === 'tasks'
+                  ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'
+                  : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700/50'
+              }`}
+              onClick={() => handleTabChange('tasks')}
+              role="tab"
+              aria-selected={currentTab === 'tasks'}
+              aria-controls="tasks-panel"
+              id="tasks-tab"
+            >
+              Tasks
+            </button>
+          </div>
+        </nav>
+      )}
+
+      {/* Main Content */}
+      <main className="flex-1">
+        <div className="h-[calc(100vh-4rem)] lg:grid lg:grid-cols-5 lg:gap-6 lg:max-w-7xl lg:mx-auto lg:px-6 lg:py-6">
+          {children}
+        </div>
+      </main>
+    </div>
+  )
+}
+
+// Export for backward compatibility
+export default AppLayout

@@ -9,12 +9,15 @@ Doux is a personal conversational task manager built with Next.js, Supabase, and
 ## Development Commands
 
 **Setup:**
+
 ```bash
 npm install
 cp .env.example .env.local  # Then fill in your environment variables
+cp .env.example .env.test   # Then fill in test environment variables
 ```
 
 **Development:**
+
 ```bash
 npm run dev          # Start development server
 npm run build        # Build for production
@@ -23,22 +26,35 @@ npm run lint         # Run ESLint
 npm run typecheck    # Run TypeScript compiler check
 ```
 
+**Testing:**
+
+```bash
+npm run test         # Run unit tests in watch mode
+npm run test:ci      # Run tests with coverage for CI
+npm run test:e2e     # Run end-to-end tests
+npm run dev:test     # Start test server on port 3001
+```
+
 **Database:**
+
 - Run `database.sql` in your Supabase SQL Editor to set up the schema
 - Supabase handles migrations and real-time subscriptions
 
 ## Architecture Overview
 
 ### Tech Stack
+
 - **Frontend**: Next.js 14 App Router, TypeScript, Tailwind CSS
 - **Backend**: Next.js API Routes with custom authentication
 - **Database**: Supabase (PostgreSQL) with real-time features
 - **AI**: Claude AI (Anthropic) for natural language processing
 - **Auth**: Custom session-based authentication with rate limiting
+- **Testing**: Jest + React Testing Library + Playwright + MSW
 
 ### Key Components
 
 **API Routes** (`src/app/api/`):
+
 - `/auth` - Password authentication and session management
 - `/chat` - Claude AI integration for natural language task processing
 - `/tasks` - CRUD operations for tasks
@@ -47,13 +63,16 @@ npm run typecheck    # Run TypeScript compiler check
 - `/summary` - Task statistics and productivity metrics
 
 **Core Components** (`src/components/`):
-- `TodayView` - Main dashboard showing today's tasks
+
+- `AppLayout` - Responsive chat-first layout with mobile tab navigation
+- `TodayView` - Task dashboard (sidebar on desktop, full-screen on mobile)
 - `TaskCard` - Individual task display with quick actions
 - `TaskList` - Grouped task display (overdue, urgent, high, normal, completed)
-- `ChatInterface` - Natural language task management interface
+- `ChatInterface` - Natural language task management interface (primary UI)
 - `AuthForm` - Password authentication
 
 **Library Functions** (`src/lib/`):
+
 - `claude.ts` - Claude AI integration with fallback parsing
 - `db.ts` - Database operations using Supabase client
 - `auth.ts` - Session management and rate limiting
@@ -62,15 +81,18 @@ npm run typecheck    # Run TypeScript compiler check
 ### Database Schema
 
 **Tasks Table:**
+
 - Stores all task data with metadata in JSONB format
 - Automatic timestamps and completion tracking
 - Indexed for performance on common queries
 
 **Conversations Table:**
+
 - Stores chat history as JSONB arrays
 - Tracks task operations performed in each message
 
 ### Authentication Flow
+
 1. Password validation against `SITE_PASSWORD` environment variable
 2. Session creation with SHA256 hash and timestamp
 3. HTTP-only cookie with 24-hour expiry
@@ -78,66 +100,223 @@ npm run typecheck    # Run TypeScript compiler check
 5. Rate limiting: 5 login attempts per hour, 100 API requests per minute
 
 ### Claude AI Integration
+
 - Processes natural language into structured task operations
 - Uses function calling with `task_operations` tool
 - Fallback to basic keyword parsing if Claude API fails
 - Context includes recent tasks and user patterns
 - Handles create, update, delete, query, and bulk operations
+- **Safety limits**: Max 10 API calls per test run to prevent credit consumption
+
+## Testing Strategy
+
+### Test Infrastructure
+
+- **Unit Tests**: Jest + React Testing Library for components and utilities
+- **Integration Tests**: Playwright for full CRUD workflows
+- **API Mocking**: MSW (Mock Service Worker) for reliable testing
+- **Safety Mechanisms**: Request counting to prevent API credit abuse
+
+### Test Data Isolation
+
+**Isolation Strategy:**
+
+- **Test Prefixes**: Tasks: `__test__[timestamp]_[title]`, Sessions: `test_session_[hash]`
+- **Database**: Same Supabase project with logical separation via prefixes
+- **Lifecycle**: Setup clears orphaned data, execution uses prefixes, teardown bulk deletes
+- **Protection**: RLS policies hide test data, visual indicators, 24-hour auto-cleanup
+
+### Test File Structure
+
+```
+src/
+├── __tests__/          # Unit tests
+│   ├── components/     # Component tests
+│   ├── api/           # API route tests
+│   └── lib/           # Library function tests
+├── test/              # Test utilities
+│   ├── mocks/         # MSW handlers
+│   ├── fixtures/      # Test data
+│   └── utils/         # Test helpers
+e2e/                   # End-to-end tests
+├── auth.spec.ts
+├── task-crud.spec.ts
+└── chat-integration.spec.ts
+```
+
+### Testing Requirements
+
+- **Coverage**: >80% for new components
+- **API Safety**: Max 10 Claude API calls per test run
+- **CRUD Testing**: Create → Read → Update → Delete sequence (cleanup last)
+- **Accessibility**: WCAG AAA compliance testing for all interactive elements
+
+## Architecture Specifications
+
+### Layout Component Integration
+
+**Component Hierarchy:**
+
+```
+app/layout.tsx (Server Component)
+├── Metadata handling, font loading, global styles
+└── {children}
+    └── AppLayout.tsx (Client Component)
+        ├── Header
+        ├── Navigation (mobile only)
+        ├── Content wrapper
+        └── {page-specific content}
+```
+
+**Responsibility Boundaries:**
+
+- **app/layout.tsx**: Server-side metadata, fonts, HTML structure
+- **components/AppLayout.tsx**: Client-side navigation, responsive layout, mobile tabs
+- **Page Components**: Data fetching, content rendering, SEO metadata
+
+### Mobile Navigation Architecture
+
+**URL Structure:**
+
+- `/` - Primary route (chat interface, default)
+- `/tasks` - Dedicated tasks view for mobile/tablet
+- Desktop (1024px+): Single route with split view, `/tasks` redirects
+
+**Route Behavior by Device:**
+
+- **Mobile (0-767px)**: Separate routes with bottom tab navigation
+- **Tablet (768-1023px)**: Separate routes with enhanced spacing
+- **Desktop (1024px+)**: Split view on `/` route only
+
+### Responsive Design System
+
+**Breakpoint Strategy:**
+
+- **Mobile**: 0-767px (base styles, no prefix)
+- **Tablet**: 768-1023px (`md:` prefix)
+- **Desktop**: 1024px+ (`lg:` prefix)
+- **Wide Desktop**: 1280px+ (`xl:` prefix)
+
+**Layout Behavior:**
+
+- **Mobile**: Single column, bottom tabs, fixed chat input, 44px touch targets
+- **Tablet**: Single column with padding, larger touch targets
+- **Desktop**: Two-column split (60/40), sidebar scrolls independently
+- **Max content width**: 1280px
+
+### Chat Input Positioning
+
+**Mobile/Tablet**: `position: fixed` to viewport bottom with safe area padding
+**Desktop**: `position: sticky` within chat container, bottom of chat column
+**Mobile Keyboard**: Visual viewport API for iOS, window resize for Android
+
+### Styling Specifications
+
+**Text Contrast (WCAG AAA):**
+
+- **Light Mode**: Gray 900 text, Gray 600 placeholder (12.6:1 ratio)
+- **Dark Mode**: Gray 100 text, Gray 400 placeholder (12.6:1 ratio)
+
+**Focus States:**
+
+- Ring width: 2px, Blue 500/400 color, 2px offset
+- Logical tab order, focus trap in modals
+
+**Component Classes:**
+
+- **Chat Input**: `min-h-[80px] md:min-h-[100px]`, `px-4 py-3 md:px-5 md:py-4`
+- **Task Cards**: `p-3 md:p-4`, `min-h-[44px]` touch targets
+- **Navigation Tabs**: `h-12 md:h-14`, `border-b-2` active indicator
 
 ## Environment Variables Required
 
 ```bash
-# Supabase
+# Development (.env.local)
 NEXT_PUBLIC_SUPABASE_URL=https://[project].supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=[key]
 SUPABASE_SERVICE_KEY=[key]
-
-# Claude AI
 CLAUDE_API_KEY=sk-ant-[key]
-
-# Security
 SITE_PASSWORD=[12+ character password]
 SESSION_SECRET=[32 character random string]
-
-# App
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 NODE_ENV=development
+
+# Testing (.env.test)
+NEXT_PUBLIC_SUPABASE_URL=https://test.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=test-anon-key
+SUPABASE_SERVICE_KEY=test-service-key
+CLAUDE_API_KEY=test-claude-key
+SITE_PASSWORD=test-password-123
+SESSION_SECRET=test-session-secret-32-chars-long
+NODE_ENV=test
+TEST_MODE=true
+MAX_TEST_API_CALLS=10
 ```
 
 ## Development Workflow
 
+### TDD Approach
+
+1. **Write Tests First**: Create failing tests for new features
+2. **Implement Minimum**: Write just enough code to pass tests
+3. **Refactor**: Improve code while keeping tests green
+4. **Safety Checks**: Ensure API usage stays within limits
+
+### Standard Workflow
+
 1. **Database First**: Set up Supabase and run `database.sql`
-2. **Environment**: Copy `.env.example` to `.env.local` and fill values
-3. **Local Development**: `npm run dev` and test with sample tasks
-4. **API Testing**: Use the chat interface to test Claude integration
-5. **Type Safety**: Run `npm run typecheck` before commits
-6. **Production**: Deploy to Vercel with environment variables
+2. **Environment**: Copy `.env.example` to both `.env.local` and `.env.test`
+3. **Test Setup**: Run `npm run test:ci` to verify test infrastructure
+4. **Local Development**: `npm run dev` and test with sample tasks
+5. **API Testing**: Use chat interface to test Claude integration
+6. **E2E Testing**: Run `npm run test:e2e` for full workflow validation
+7. **Type Safety**: Run `npm run typecheck` before commits
+8. **Production**: Deploy to Vercel with environment variables
 
 ## Common Tasks
 
-**Adding New Task Fields:**
+### Adding New Task Fields
+
 1. Update database schema in `database.sql`
-2. Update TypeScript types in `src/types/index.ts`
-3. Modify `TaskService` methods in `src/lib/db.ts`
-4. Update UI components as needed
+2. **Write tests first** for new field handling
+3. Update TypeScript types in `src/types/index.ts`
+4. Modify `TaskService` methods in `src/lib/db.ts`
+5. Update UI components with tests
+6. Run test suite to verify changes
 
-**Modifying Claude Behavior:**
-1. Edit system prompt template in `src/lib/claude.ts`
-2. Update function schema for `task_operations`
-3. Test with various natural language inputs
+### Modifying Claude Behavior
 
-**Adding New API Endpoints:**
-1. Create route file in `src/app/api/`
-2. Add authentication middleware check
-3. Implement rate limiting if needed
-4. Add TypeScript types for request/response
+1. **Write integration tests** for new behavior
+2. Edit system prompt template in `src/lib/claude.ts`
+3. Update function schema for `task_operations`
+4. Test with various natural language inputs
+5. Verify API usage stays within safety limits
+
+### Adding New API Endpoints
+
+1. **Write API tests first** using MSW mocks
+2. Create route file in `src/app/api/`
+3. Add authentication middleware check
+4. Implement rate limiting if needed
+5. Add TypeScript types for request/response
+6. Update integration tests
+
+### UI Component Updates
+
+1. **Write accessibility tests** for interactive elements
+2. **Write unit tests** for component behavior
+3. Implement component changes
+4. Verify WCAG AA compliance
+5. Test responsive behavior on mobile/desktop
+6. Update visual regression tests if needed
 
 ## Performance Considerations
 
-- Database queries are optimized with indexes
+- Database queries optimized with indexes
 - Claude API responses cached for 5 minutes on identical queries
 - Real-time updates via Supabase subscriptions
 - Optimistic UI updates for better responsiveness
+- **API rate limiting** to prevent credit exhaustion during development
 
 ## Security Notes
 
@@ -146,3 +325,42 @@ NODE_ENV=development
 - Passwords hashed with SHA256 + timestamp
 - Security headers set via middleware
 - SQL injection prevented by Supabase parameterized queries
+- **Test isolation**: Separate database and API keys for testing
+
+## Testing Safety Mechanisms
+
+### API Usage Limits
+
+- **Claude API**: Maximum 10 calls per test run
+- **Request Counter**: Automatically tracks and enforces limits
+- **Test Cleanup**: Always delete test data (CRUD tests end with delete)
+- **Fail Fast**: Tests abort if limits exceeded
+
+### Test Data Management
+
+- All test tasks prefixed with `[TEST]` for easy identification
+- Automatic cleanup in `afterEach` hooks
+- Separate test database to prevent data pollution
+- Mock responses for unit tests to avoid real API calls
+
+## Success Criteria
+
+- **Accessibility**: All interactive elements meet WCAG AA standards
+- **Test Coverage**: >80% code coverage for new components
+- **API Safety**: No test run exceeds 10 Claude API calls
+- **Performance**: Chat input responds in <100ms
+- **Mobile UX**: Touch targets ≥44x44px, smooth tab transitions
+- **Stability**: All tests pass consistently in CI/CD
+
+## 🚧 FUTURE FEATURE: Multi-Tenant Architecture
+
+**Status**: Planned for implementation after current UI/testing phase
+**Breaking Change**: Will require data migration (existing data will be wiped)
+
+[Paste the entire Opus specification here]
+
+## Implementation Priority
+
+1. ✅ Current: UI improvements + testing infrastructure
+2. 🔄 Next: Multi-tenant with Google OAuth + credit protection
+3. 📋 Future: Analytics dashboard, billing integration

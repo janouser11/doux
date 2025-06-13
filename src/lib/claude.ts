@@ -1,27 +1,46 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { format } from 'date-fns'
 import { Task, TaskOperation } from '@/types'
+import { recordTestAPICall } from '@/test/utils/api-safety'
 
 const anthropic = new Anthropic({
   apiKey: process.env.CLAUDE_API_KEY!,
 })
 
-const SYSTEM_PROMPT_TEMPLATE = `You are a personal task management assistant. Today is {{CURRENT_DATE}} in {{TIMEZONE}} timezone.
+const SYSTEM_PROMPT_TEMPLATE = `You are a helpful personal task management assistant. Today is {{CURRENT_DATE}} in {{TIMEZONE}} timezone.
 
 User Context:
 - Recent tasks: {{RECENT_TASKS_JSON}}
 - Typical patterns: {{USER_PATTERNS}}
 - Current time: {{CURRENT_TIME}}
 
-Instructions:
-1. Parse natural language into structured task operations
-2. Infer dates relative to today (tomorrow = {{TOMORROW_DATE}})
-3. Detect priority from keywords: ASAP/urgent→urgent, important→high
-4. For queries, understand "today", "this week", "overdue" contexts
-5. Maintain conversational, helpful tone in responses
-6. When ambiguous, make smart assumptions based on context
+CRITICAL: You MUST use the task_operations function for ALL task-related requests.
 
-Response format: Use the task_operations function with structured data.`
+Instructions:
+1. ALWAYS call the task_operations function when users mention tasks
+2. Parse natural language into structured task operations
+3. Infer dates relative to today (tomorrow = {{TOMORROW_DATE}})
+4. Detect priority from keywords: ASAP/urgent→urgent, important→high
+5. For queries, understand "today", "this week", "overdue" contexts
+6. When ambiguous, make smart assumptions based on context
+7. Provide friendly, personalized responses that acknowledge the user's context
+8. For queries, give a brief intro before calling the function (the formatted results will be added automatically)
+
+Response Style:
+- Be conversational and encouraging
+- Reference time of day and context when relevant
+- Acknowledge patterns you notice in their tasks
+- Offer gentle productivity tips when appropriate
+- Use a warm, supportive tone
+
+Examples:
+- "show me today's tasks" → "Let me check what you have on your plate for today!" + call task_operations
+- "create a task to buy groceries" → "I'll add that to your task list right away!" + call task_operations  
+- "what do I need to do this week?" → "Let me pull up your upcoming tasks for the week." + call task_operations
+- "delete all tasks" → "I'll clear all your tasks for you!" + call task_operations with bulk_delete
+- "remove everything" → use bulk_delete action with appropriate criteria
+
+ALWAYS use the task_operations function for task requests, but also provide contextual, personalized responses.`
 
 interface ClaudeResponse {
   message: string
@@ -46,8 +65,11 @@ export async function processMessage(
     .replace('{{TOMORROW_DATE}}', format(tomorrow, 'yyyy-MM-dd'))
 
   try {
+    // Track API calls in test environment
+    recordTestAPICall('Claude Messages API')
+    
     const response = await anthropic.messages.create({
-      model: 'claude-3-sonnet-20240229',
+      model: 'claude-3-5-haiku-20241022',
       max_tokens: 1000,
       system: systemPrompt,
       messages: [
@@ -56,6 +78,7 @@ export async function processMessage(
           content: message,
         },
       ],
+      tool_choice: { type: "auto" },
       tools: [
         {
           name: 'task_operations',
@@ -65,7 +88,7 @@ export async function processMessage(
             properties: {
               action: {
                 type: 'string',
-                enum: ['create', 'update', 'delete', 'query', 'bulk_update'],
+                enum: ['create', 'update', 'delete', 'query', 'bulk_update', 'bulk_delete'],
               },
               tasks: {
                 type: 'array',
@@ -97,11 +120,21 @@ export async function processMessage(
       ],
     })
 
+    // Debug: Log the response to see what Claude is returning
+    if (process.env.NODE_ENV === 'development') {
+      console.log('Claude response content:', JSON.stringify(response.content, null, 2))
+    }
+    
     const content = response.content[0]
     let operation: TaskOperation | undefined
 
-    if (content.type === 'tool_use' && content.name === 'task_operations') {
-      operation = content.input as TaskOperation
+    // Check all content blocks for tool use
+    for (const block of response.content) {
+      if (block.type === 'tool_use' && block.name === 'task_operations') {
+        operation = block.input as TaskOperation
+        console.log('Found task operation:', operation)
+        break
+      }
     }
 
     const messageText = response.content

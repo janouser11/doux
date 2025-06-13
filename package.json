@@ -1,13 +1,25 @@
 {
   "name": "doux",
-  "version": "0.1.0",
+  "version": "0.2.0-beta.1",
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
-    "build": "next build",
+    "dev:test": "NODE_ENV=test next dev -H 0.0.0.0 -p 3001",
+    "build": "node scripts/smart-version.js && next build",
+    "build:smart": "node scripts/smart-version.js && next build",
+    "build:simple": "node scripts/set-version.js && next build",
+    "build:time": "node scripts/time-based-version.js && next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "NODE_ENV=test jest --watch",
+    "test:ci": "NODE_ENV=test jest --coverage --watchAll=false",
+    "test:integration": "NODE_ENV=test jest --testPathPattern=integration --runInBand",
+    "test:e2e": "NODE_ENV=test playwright test",
+    "test:e2e:ui": "NODE_ENV=test playwright test --ui",
+    "version:patch": "node scripts/bump-version.js patch",
+    "version:minor": "node scripts/bump-version.js minor",
+    "version:major": "node scripts/bump-version.js major"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.24.0",
@@ -22,14 +34,28 @@
     "uuid": "^11.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@jest/globals": "^30.0.0",
+    "@playwright/test": "^1.53.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/jest": "^29.5.14",
     "@types/node": "^20.0.0",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "autoprefixer": "^10.0.1",
     "eslint": "^8",
     "eslint-config-next": "14.0.0",
+    "jest": "^30.0.0",
+    "jest-environment-jsdom": "^30.0.0",
+    "jest-environment-node": "^30.0.0",
+    "msw": "^2.10.2",
+    "node-fetch": "^3.3.2",
     "postcss": "^8",
     "tailwindcss": "^3.4.0",
-    "typescript": "^5.0.0"
+    "ts-jest": "^29.4.0",
+    "typescript": "^5.0.0",
+    "undici": "^6.21.3"
   }
 }

@@ -1,19 +1,18 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { Button } from '@/components/ui/Button'
+import { ChatInput } from './ChatInput'
 import { ChatMessage } from '@/types'
 
 interface ChatInterfaceProps {
-  messages: ChatMessage[]
-  onSendMessage: (message: string) => void
-  isLoading: boolean
+  className?: string
+  onTaskOperation?: () => void
 }
 
-export function ChatInterface({ messages, onSendMessage, isLoading }: ChatInterfaceProps) {
-  const [input, setInput] = useState('')
+export function ChatInterface({ className = "", onTaskOperation }: ChatInterfaceProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLTextAreaElement>(null)
   
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -23,25 +22,86 @@ export function ChatInterface({ messages, onSendMessage, isLoading }: ChatInterf
     scrollToBottom()
   }, [messages])
   
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (input.trim() && !isLoading) {
-      onSendMessage(input.trim())
-      setInput('')
+  const handleSendMessage = async (messageContent: string) => {
+    if (!messageContent.trim() || isLoading) return
+
+    const userMessage: ChatMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content: messageContent,
+      timestamp: new Date().toISOString(),
     }
-  }
-  
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleSubmit(e)
+
+    setMessages(prev => [...prev, userMessage])
+    setIsLoading(true)
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: messageContent,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      })
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
+      }
+
+      const data = await response.json()
+
+      const assistantMessage: ChatMessage = {
+        id: `assistant-${Date.now()}`,
+        role: 'assistant',
+        content: data.response,
+        timestamp: new Date().toISOString(),
+        operation_performed: data.operation,
+      }
+
+      setMessages(prev => [...prev, assistantMessage])
+      
+      // Trigger task refresh only for create/update/delete operations, not queries
+      if (data.operation && data.operation.count > 0 && data.operation.type !== 'query') {
+        onTaskOperation?.()
+      }
+    } catch (error) {
+      console.error('Failed to send message:', error)
+      
+      const errorMessage: ChatMessage = {
+        id: `error-${Date.now()}`,
+        role: 'assistant',
+        content: 'Sorry, I encountered an error processing your request. Please try again.',
+        timestamp: new Date().toISOString(),
+      }
+
+      setMessages(prev => [...prev, errorMessage])
+    } finally {
+      setIsLoading(false)
     }
   }
   
   return (
-    <div className="flex flex-col h-full max-h-[600px]">
+    <div className={`flex flex-col bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm ${className}`} style={{ height: 'calc(100vh - 140px)' }}>
+      {/* Header */}
+      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-t-lg">
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
+          💬 Task Assistant
+        </h2>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+          Ask me to create, update, or find your tasks
+        </p>
+      </div>
+
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 rounded-t-lg">
+      <div 
+        className="flex-1 overflow-y-auto p-4 space-y-4"
+        role="log"
+        aria-label="Chat messages"
+        aria-live="polite"
+      >
         {messages.length === 0 ? (
           <div className="text-center text-gray-500 py-8">
             <div className="text-4xl mb-4">💬</div>
@@ -101,36 +161,12 @@ export function ChatInterface({ messages, onSendMessage, isLoading }: ChatInterf
         <div ref={messagesEndRef} />
       </div>
       
-      {/* Input */}
-      <form onSubmit={handleSubmit} className="p-4 bg-white border-t rounded-b-lg">
-        <div className="flex space-x-2">
-          <textarea
-            ref={inputRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Tell me what you'd like to do..."
-            className="flex-1 min-h-[44px] max-h-32 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-            disabled={isLoading}
-            rows={1}
-          />
-          <Button
-            type="submit"
-            disabled={!input.trim() || isLoading}
-            className="px-6"
-          >
-            {isLoading ? (
-              <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
-            ) : (
-              'Send'
-            )}
-          </Button>
-        </div>
-        
-        <div className="text-xs text-gray-500 mt-2">
-          Press Enter to send, Shift+Enter for new line
-        </div>
-      </form>
+      {/* Chat Input */}
+      <ChatInput
+        onSendMessage={handleSendMessage}
+        isLoading={isLoading}
+        placeholder="Tell me what you'd like to do..."
+      />
     </div>
   )
 }
