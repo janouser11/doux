@@ -62,23 +62,12 @@ export function validatePassword(password: string): boolean {
   const sitePassword = process.env.SITE_PASSWORD?.trim()
   const inputPassword = password?.trim()
   
-  console.log('DEBUG: Received password:', JSON.stringify(inputPassword))
-  console.log('DEBUG: Expected password:', JSON.stringify(sitePassword))
-  console.log('DEBUG: Password lengths:', inputPassword?.length, 'vs', sitePassword?.length)
-  console.log('DEBUG: Passwords match:', inputPassword === sitePassword)
-  console.log('DEBUG: All env vars:', Object.keys(process.env).filter(k => k.includes('PASS')))
-  
   if (!sitePassword) {
     console.error('SITE_PASSWORD environment variable not set')
     return false
   }
   
-  // Temporary: also allow 'password' hardcoded for debugging
-  if (inputPassword === 'password' || inputPassword === sitePassword) {
-    return true
-  }
-  
-  return false
+  return inputPassword === sitePassword
 }
 
 export async function createSession(password: string): Promise<string> {
