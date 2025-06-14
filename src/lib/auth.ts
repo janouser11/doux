@@ -60,6 +60,9 @@ async function signHMAC(data: string, secret: string): Promise<string> {
 
 export function validatePassword(password: string): boolean {
   const sitePassword = process.env.SITE_PASSWORD
+  console.log('DEBUG: Received password:', JSON.stringify(password))
+  console.log('DEBUG: Expected password:', JSON.stringify(sitePassword))
+  console.log('DEBUG: Passwords match:', password === sitePassword)
   if (!sitePassword) {
     console.error('SITE_PASSWORD environment variable not set')
     return false
