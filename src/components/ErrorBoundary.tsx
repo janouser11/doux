@@ -1,32 +1,36 @@
 'use client'
 
-import React, { Component, ErrorInfo, ReactNode } from 'react'
+import React, { Component, ReactNode } from 'react'
 import { Button } from '@/components/ui/Button'
 
-interface Props {
+interface ErrorBoundaryProps {
   children: ReactNode
   fallback?: ReactNode
-  onError?: (error: Error, errorInfo: ErrorInfo) => void
+  onError?: (error: Error, errorInfo: React.ErrorInfo) => void
 }
 
-interface State {
+interface ErrorBoundaryState {
   hasError: boolean
   error?: Error
 }
 
-export class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
+export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
     super(props)
     this.state = { hasError: false }
   }
 
-  static getDerivedStateFromError(error: Error): State {
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { hasError: true, error }
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('ErrorBoundary caught an error:', error, errorInfo)
     this.props.onError?.(error, errorInfo)
+  }
+
+  handleReset = () => {
+    this.setState({ hasError: false, error: undefined })
   }
 
   render() {
@@ -36,11 +40,11 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-6 m-4">
-          <div className="flex items-start space-x-3">
-            <div className="flex-shrink-0">
+        <div className="p-6 bg-red-50 border border-red-200 rounded-lg">
+          <div className="flex items-center space-x-3 mb-4">
+            <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
               <svg 
-                className="w-6 h-6 text-red-600" 
+                className="w-4 h-4 text-red-600" 
                 fill="none" 
                 stroke="currentColor" 
                 viewBox="0 0 24 24"
@@ -49,42 +53,38 @@ export class ErrorBoundary extends Component<Props, State> {
                   strokeLinecap="round" 
                   strokeLinejoin="round" 
                   strokeWidth={2} 
-                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" 
+                  d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" 
                 />
               </svg>
             </div>
-            
-            <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-medium text-red-800">
-                Something went wrong
-              </h3>
-              <p className="mt-1 text-sm text-red-700">
-                This component encountered an error and couldn&apos;t render properly.
-              </p>
-              
-              {process.env.NODE_ENV === 'development' && this.state.error && (
-                <details className="mt-3">
-                  <summary className="text-sm font-medium text-red-800 cursor-pointer">
-                    Error Details (Development)
-                  </summary>
-                  <pre className="mt-2 text-xs text-red-600 whitespace-pre-wrap break-words bg-red-100 p-2 rounded">
-                    {this.state.error.message}
-                    {this.state.error.stack && `\n\n${this.state.error.stack}`}
-                  </pre>
-                </details>
-              )}
-            </div>
+            <h3 className="text-lg font-semibold text-red-800">
+              Something went wrong
+            </h3>
           </div>
           
-          <div className="mt-4">
-            <Button 
-              size="sm"
-              variant="outline"
-              onClick={() => this.setState({ hasError: false, error: undefined })}
-            >
-              Try again
-            </Button>
-          </div>
+          <p className="text-red-700 mb-4">
+            This component encountered an error. Please try again.
+          </p>
+          
+          {process.env.NODE_ENV === 'development' && this.state.error && (
+            <details className="mb-4 p-3 bg-white rounded border">
+              <summary className="font-medium text-red-800 cursor-pointer">
+                Error Details (Development)
+              </summary>
+              <pre className="mt-2 text-sm text-red-600 whitespace-pre-wrap break-words">
+                {this.state.error.message}
+                {this.state.error.stack && `\n\n${this.state.error.stack}`}
+              </pre>
+            </details>
+          )}
+          
+          <Button 
+            onClick={this.handleReset}
+            variant="outline"
+            size="sm"
+          >
+            Try again
+          </Button>
         </div>
       )
     }
@@ -93,10 +93,14 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 }
 
-// Hook version for functional components
+// Hook-based error handler for functional components
 export function useErrorHandler() {
-  return (error: Error, errorInfo: ErrorInfo) => {
-    console.error('Component error:', error, errorInfo)
-    // In a real app, you might want to send this to an error reporting service
+  const handleError = (error: Error, errorInfo?: React.ErrorInfo) => {
+    console.error('Error caught by error handler:', error, errorInfo)
+    
+    // You can integrate with error reporting services here
+    // e.g., Sentry, LogRocket, etc.
   }
+
+  return handleError
 }

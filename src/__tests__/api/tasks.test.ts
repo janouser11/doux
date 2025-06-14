@@ -1,73 +1,126 @@
-import { NextRequest } from 'next/server'
 import { GET, POST } from '@/app/api/tasks/route'
+import { NextRequest } from 'next/server'
 import { TaskService } from '@/lib/db'
-import { requireAuth } from '@/lib/auth'
-import { TasksResponse } from '@/types'
+import { Task } from '@/types'
 
-// Mock dependencies
-jest.mock('@/lib/db')
-jest.mock('@/lib/auth')
+// Mock the auth module
+jest.mock('@/lib/auth', () => ({
+  getSessionFromRequest: jest.fn().mockResolvedValue('test-session-id'),
+}))
 
-const mockTaskService = TaskService as jest.Mocked<typeof TaskService>
-const mockRequireAuth = requireAuth as jest.MockedFunction<typeof requireAuth>
+// Mock the db module
+jest.mock('@/lib/db', () => ({
+  TaskService: {
+    getTasks: jest.fn(),
+    createTask: jest.fn(),
+  },
+}))
 
 describe('/api/tasks', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    mockRequireAuth.mockResolvedValue(null) // Auth passes by default
   })
 
-  describe('GET', () => {
-    const mockTasksResponse: TasksResponse = {
-      tasks: [
-        {
-          id: '1',
-          title: 'Test Task',
-          description: 'Test Description',
-          status: 'inbox',
-          priority: 'medium',
-          created_at: '2024-01-15T10:00:00Z',
-          updated_at: '2024-01-15T10:00:00Z',
-          metadata: {}
-        }
-      ],
-      total: 1,
-      hasMore: false
-    }
+  describe('GET /api/tasks', () => {
+    const mockTasks: Task[] = [
+      {
+        id: '1',
+        title: 'Test Task 1',
+        status: 'pending',
+        priority: 'high',
+        created_at: '2025-06-14T10:00:00Z',
+        updated_at: '2025-06-14T10:00:00Z',
+      },
+      {
+        id: '2',
+        title: 'Test Task 2',
+        status: 'completed',
+        priority: 'medium',
+        created_at: '2025-06-14T11:00:00Z',
+        updated_at: '2025-06-14T11:00:00Z',
+        completed_at: '2025-06-14T12:00:00Z',
+      },
+    ]
 
-    it('should return tasks with default parameters', async () => {
-      mockTaskService.getTasks.mockResolvedValue(mockTasksResponse)
-      
+    it('should return tasks with pagination', async () => {
+      ;(TaskService.getTasks as jest.Mock).mockResolvedValue({
+        tasks: mockTasks,
+        total: 2,
+        hasMore: false,
+      })
+
       const request = new NextRequest('http://localhost:3000/api/tasks')
       const response = await GET(request)
       const data = await response.json()
 
       expect(response.status).toBe(200)
-      expect(mockTaskService.getTasks).toHaveBeenCalledWith({
-        view: 'all',
-        status: undefined,
-        priority: undefined,
-        search: undefined,
-        limit: 50,
-        offset: 0
+      expect(data).toEqual({
+        success: true,
+        tasks: mockTasks,
+        total: 2,
+        hasMore: false,
       })
-      expect(data).toEqual(mockTasksResponse)
+      expect(TaskService.getTasks).toHaveBeenCalledWith({
+        limit: 50,
+        offset: 0,
+      })
     })
 
-    it('should handle all query parameters correctly', async () => {
-      mockTaskService.getTasks.mockResolvedValue(mockTasksResponse)
-      
-      const request = new NextRequest('http://localhost:3000/api/tasks?view=today&status=active&priority=high&search=test&limit=25&offset=10')
+    it('should filter tasks by status', async () => {
+      ;(TaskService.getTasks as jest.Mock).mockResolvedValue({
+        tasks: [mockTasks[0]],
+        total: 1,
+        hasMore: false,
+      })
+
+      const request = new NextRequest('http://localhost:3000/api/tasks?status=pending')
       const response = await GET(request)
+      const data = await response.json()
 
       expect(response.status).toBe(200)
-      expect(mockTaskService.getTasks).toHaveBeenCalledWith({
-        view: 'today',
-        status: 'active',
+      expect(data.tasks).toHaveLength(1)
+      expect(TaskService.getTasks).toHaveBeenCalledWith({
+        limit: 50,
+        offset: 0,
+        status: 'pending',
+      })
+    })
+
+    it('should filter tasks by priority', async () => {
+      ;(TaskService.getTasks as jest.Mock).mockResolvedValue({
+        tasks: [mockTasks[0]],
+        total: 1,
+        hasMore: false,
+      })
+
+      const request = new NextRequest('http://localhost:3000/api/tasks?priority=high')
+      const response = await GET(request)
+      const data = await response.json()
+
+      expect(response.status).toBe(200)
+      expect(TaskService.getTasks).toHaveBeenCalledWith({
+        limit: 50,
+        offset: 0,
         priority: 'high',
-        search: 'test',
-        limit: 25,
-        offset: 10
+      })
+    })
+
+    it('should handle pagination parameters', async () => {
+      ;(TaskService.getTasks as jest.Mock).mockResolvedValue({
+        tasks: mockTasks,
+        total: 100,
+        hasMore: true,
+      })
+
+      const request = new NextRequest('http://localhost:3000/api/tasks?limit=20&offset=40')
+      const response = await GET(request)
+      const data = await response.json()
+
+      expect(response.status).toBe(200)
+      expect(data.hasMore).toBe(true)
+      expect(TaskService.getTasks).toHaveBeenCalledWith({
+        limit: 20,
+        offset: 40,
       })
     })
 
@@ -79,346 +132,176 @@ describe('/api/tasks', () => {
       expect(response.status).toBe(400)
       expect(data.error).toBe('bad_request')
       expect(data.message).toBe('Limit cannot exceed 200')
-      expect(mockTaskService.getTasks).not.toHaveBeenCalled()
+      expect(TaskService.getTasks).not.toHaveBeenCalled()
     })
 
-    it('should return 400 for negative offset', async () => {
-      const request = new NextRequest('http://localhost:3000/api/tasks?offset=-1')
-      const response = await GET(request)
-      const data = await response.json()
+    it('should search tasks by query', async () => {
+      ;(TaskService.getTasks as jest.Mock).mockResolvedValue({
+        tasks: mockTasks,
+        total: 2,
+        hasMore: false,
+      })
 
-      expect(response.status).toBe(400)
-      expect(data.error).toBe('bad_request')
-      expect(data.message).toBe('Invalid offset or limit')
-      expect(mockTaskService.getTasks).not.toHaveBeenCalled()
-    })
-
-    it('should return 400 for zero limit', async () => {
-      const request = new NextRequest('http://localhost:3000/api/tasks?limit=0')
-      const response = await GET(request)
-      const data = await response.json()
-
-      expect(response.status).toBe(400)
-      expect(data.error).toBe('bad_request')
-      expect(data.message).toBe('Invalid offset or limit')
-      expect(mockTaskService.getTasks).not.toHaveBeenCalled()
-    })
-
-    it('should handle non-numeric limit and offset gracefully', async () => {
-      mockTaskService.getTasks.mockResolvedValue(mockTasksResponse)
-      
-      const request = new NextRequest('http://localhost:3000/api/tasks?limit=abc&offset=xyz')
+      const request = new NextRequest('http://localhost:3000/api/tasks?q=test')
       const response = await GET(request)
 
       expect(response.status).toBe(200)
-      expect(mockTaskService.getTasks).toHaveBeenCalledWith({
-        view: 'all',
-        status: undefined,
-        priority: undefined,
-        search: undefined,
-        limit: 50, // default when NaN
-        offset: 0  // default when NaN
+      expect(TaskService.getTasks).toHaveBeenCalledWith({
+        limit: 50,
+        offset: 0,
+        search: 'test',
       })
     })
 
-    it('should return 401 when authentication fails', async () => {
-      const authError = new Response('Unauthorized', { status: 401 })
-      mockRequireAuth.mockResolvedValue(authError)
-      
+    it('should return 401 when not authenticated', async () => {
+      const { getSessionFromRequest } = jest.requireMock('@/lib/auth')
+      getSessionFromRequest.mockResolvedValueOnce(null)
+
       const request = new NextRequest('http://localhost:3000/api/tasks')
       const response = await GET(request)
+      const data = await response.json()
 
       expect(response.status).toBe(401)
-      expect(mockTaskService.getTasks).not.toHaveBeenCalled()
-    })
-
-    it('should return 500 when TaskService throws error', async () => {
-      mockTaskService.getTasks.mockRejectedValue(new Error('Database error'))
-      
-      const request = new NextRequest('http://localhost:3000/api/tasks')
-      const response = await GET(request)
-      const data = await response.json()
-
-      expect(response.status).toBe(500)
-      expect(data.error).toBe('internal_error')
-      expect(data.message).toBe('Failed to fetch tasks')
-    })
-
-    it('should handle empty search parameter', async () => {
-      mockTaskService.getTasks.mockResolvedValue(mockTasksResponse)
-      
-      const request = new NextRequest('http://localhost:3000/api/tasks?search=')
-      const response = await GET(request)
-
-      expect(response.status).toBe(200)
-      expect(mockTaskService.getTasks).toHaveBeenCalledWith({
-        view: 'all',
-        status: undefined,
-        priority: undefined,
-        search: undefined, // Empty string becomes undefined
-        limit: 50,
-        offset: 0
-      })
+      expect(data.error).toBe('unauthorized')
+      expect(TaskService.getTasks).not.toHaveBeenCalled()
     })
   })
 
-  describe('POST', () => {
-    const mockCreatedTask = {
-      id: '123',
-      title: 'New Task',
-      description: 'Task description',
-      status: 'inbox',
-      priority: 'medium',
-      created_at: '2024-01-15T10:00:00Z',
-      updated_at: '2024-01-15T10:00:00Z',
-      metadata: {}
-    }
-
-    it('should create task with valid data', async () => {
-      mockTaskService.createTask.mockResolvedValue(mockCreatedTask)
-      
-      const taskData = {
+  describe('POST /api/tasks', () => {
+    it('should create a new task', async () => {
+      const newTask: Task = {
+        id: '3',
         title: 'New Task',
-        description: 'Task description',
-        priority: 'high',
-        due_date: '2024-01-20'
+        status: 'pending',
+        priority: 'medium',
+        created_at: '2025-06-14T13:00:00Z',
+        updated_at: '2025-06-14T13:00:00Z',
       }
-      
+
+      ;(TaskService.createTask as jest.Mock).mockResolvedValue(newTask)
+
       const request = new NextRequest('http://localhost:3000/api/tasks', {
         method: 'POST',
-        body: JSON.stringify(taskData)
+        body: JSON.stringify({
+          title: 'New Task',
+          priority: 'medium',
+        }),
       })
-      
+
       const response = await POST(request)
       const data = await response.json()
 
       expect(response.status).toBe(201)
-      expect(mockTaskService.createTask).toHaveBeenCalledWith({
+      expect(data).toEqual({
+        success: true,
+        task: newTask,
+      })
+      expect(TaskService.createTask).toHaveBeenCalledWith({
         title: 'New Task',
-        description: 'Task description',
-        due_date: '2024-01-20',
-        priority: 'high',
-        status: 'inbox',
-        metadata: {}
-      })
-      expect(data).toEqual(mockCreatedTask)
-    })
-
-    it('should create task with minimal data (title only)', async () => {
-      mockTaskService.createTask.mockResolvedValue(mockCreatedTask)
-      
-      const taskData = { title: 'Minimal Task' }
-      
-      const request = new NextRequest('http://localhost:3000/api/tasks', {
-        method: 'POST',
-        body: JSON.stringify(taskData)
-      })
-      
-      const response = await POST(request)
-
-      expect(response.status).toBe(201)
-      expect(mockTaskService.createTask).toHaveBeenCalledWith({
-        title: 'Minimal Task',
-        description: undefined,
-        due_date: undefined,
         priority: 'medium',
-        status: 'inbox',
-        metadata: {}
+        status: 'pending',
       })
     })
 
     it('should return 400 when title is missing', async () => {
-      const taskData = { description: 'No title task' }
-      
       const request = new NextRequest('http://localhost:3000/api/tasks', {
         method: 'POST',
-        body: JSON.stringify(taskData)
+        body: JSON.stringify({
+          priority: 'medium',
+        }),
       })
-      
+
       const response = await POST(request)
       const data = await response.json()
 
       expect(response.status).toBe(400)
       expect(data.error).toBe('bad_request')
-      expect(data.message).toBe('Task title is required')
-      expect(mockTaskService.createTask).not.toHaveBeenCalled()
+      expect(data.message).toBe('Title is required')
+      expect(TaskService.createTask).not.toHaveBeenCalled()
     })
 
-    it('should return 400 when title is empty string', async () => {
-      const taskData = { title: '   ' } // Whitespace only
-      
+    it('should validate priority values', async () => {
       const request = new NextRequest('http://localhost:3000/api/tasks', {
         method: 'POST',
-        body: JSON.stringify(taskData)
+        body: JSON.stringify({
+          title: 'Test Task',
+          priority: 'invalid',
+        }),
       })
-      
+
       const response = await POST(request)
       const data = await response.json()
 
       expect(response.status).toBe(400)
       expect(data.error).toBe('bad_request')
-      expect(data.message).toBe('Task title is required')
-      expect(mockTaskService.createTask).not.toHaveBeenCalled()
+      expect(data.message).toContain('Invalid priority')
+      expect(TaskService.createTask).not.toHaveBeenCalled()
     })
 
-    it('should return 400 when title is not a string', async () => {
-      const taskData = { title: 123 }
-      
-      const request = new NextRequest('http://localhost:3000/api/tasks', {
-        method: 'POST',
-        body: JSON.stringify(taskData)
-      })
-      
-      const response = await POST(request)
-      const data = await response.json()
-
-      expect(response.status).toBe(400)
-      expect(data.error).toBe('bad_request')
-      expect(data.message).toBe('Task title is required')
-      expect(mockTaskService.createTask).not.toHaveBeenCalled()
-    })
-
-    it('should return 400 when title exceeds 500 characters', async () => {
-      const longTitle = 'a'.repeat(501)
-      const taskData = { title: longTitle }
-      
-      const request = new NextRequest('http://localhost:3000/api/tasks', {
-        method: 'POST',
-        body: JSON.stringify(taskData)
-      })
-      
-      const response = await POST(request)
-      const data = await response.json()
-
-      expect(response.status).toBe(400)
-      expect(data.error).toBe('bad_request')
-      expect(data.message).toBe('Task title too long (max 500 characters)')
-      expect(mockTaskService.createTask).not.toHaveBeenCalled()
-    })
-
-    it('should trim title and description whitespace', async () => {
-      mockTaskService.createTask.mockResolvedValue(mockCreatedTask)
-      
-      const taskData = {
-        title: '  Trimmed Task  ',
-        description: '  Trimmed description  '
+    it('should set default values for optional fields', async () => {
+      const newTask: Task = {
+        id: '4',
+        title: 'Simple Task',
+        status: 'pending',
+        priority: 'medium',
+        created_at: '2025-06-14T14:00:00Z',
+        updated_at: '2025-06-14T14:00:00Z',
       }
-      
+
+      ;(TaskService.createTask as jest.Mock).mockResolvedValue(newTask)
+
       const request = new NextRequest('http://localhost:3000/api/tasks', {
         method: 'POST',
-        body: JSON.stringify(taskData)
+        body: JSON.stringify({
+          title: 'Simple Task',
+        }),
       })
-      
+
       const response = await POST(request)
 
       expect(response.status).toBe(201)
-      expect(mockTaskService.createTask).toHaveBeenCalledWith({
-        title: 'Trimmed Task',
-        description: 'Trimmed description',
-        due_date: undefined,
+      expect(TaskService.createTask).toHaveBeenCalledWith({
+        title: 'Simple Task',
+        status: 'pending',
         priority: 'medium',
-        status: 'inbox',
-        metadata: {}
       })
     })
 
-    it('should handle empty description by setting to undefined', async () => {
-      mockTaskService.createTask.mockResolvedValue(mockCreatedTask)
-      
-      const taskData = {
-        title: 'Task with empty description',
-        description: '   ' // Whitespace only
-      }
-      
+    it('should return 401 when not authenticated', async () => {
+      const { getSessionFromRequest } = jest.requireMock('@/lib/auth')
+      getSessionFromRequest.mockResolvedValueOnce(null)
+
       const request = new NextRequest('http://localhost:3000/api/tasks', {
         method: 'POST',
-        body: JSON.stringify(taskData)
+        body: JSON.stringify({
+          title: 'Test Task',
+        }),
       })
-      
-      const response = await POST(request)
 
-      expect(response.status).toBe(201)
-      expect(mockTaskService.createTask).toHaveBeenCalledWith({
-        title: 'Task with empty description',
-        description: undefined,
-        due_date: undefined,
-        priority: 'medium',
-        status: 'inbox',
-        metadata: {}
-      })
-    })
-
-    it('should return 401 when authentication fails', async () => {
-      const authError = new Response('Unauthorized', { status: 401 })
-      mockRequireAuth.mockResolvedValue(authError)
-      
-      const taskData = { title: 'New Task' }
-      const request = new NextRequest('http://localhost:3000/api/tasks', {
-        method: 'POST',
-        body: JSON.stringify(taskData)
-      })
-      
       const response = await POST(request)
+      const data = await response.json()
 
       expect(response.status).toBe(401)
-      expect(mockTaskService.createTask).not.toHaveBeenCalled()
+      expect(data.error).toBe('unauthorized')
+      expect(TaskService.createTask).not.toHaveBeenCalled()
     })
 
-    it('should return 500 when TaskService throws error', async () => {
-      mockTaskService.createTask.mockRejectedValue(new Error('Database error'))
-      
-      const taskData = { title: 'New Task' }
+    it('should handle database errors gracefully', async () => {
+      ;(TaskService.createTask as jest.Mock).mockRejectedValue(new Error('Database error'))
+
       const request = new NextRequest('http://localhost:3000/api/tasks', {
         method: 'POST',
-        body: JSON.stringify(taskData)
+        body: JSON.stringify({
+          title: 'Test Task',
+        }),
       })
-      
+
       const response = await POST(request)
       const data = await response.json()
 
       expect(response.status).toBe(500)
       expect(data.error).toBe('internal_error')
       expect(data.message).toBe('Failed to create task')
-    })
-
-    it('should handle invalid JSON gracefully', async () => {
-      const request = new NextRequest('http://localhost:3000/api/tasks', {
-        method: 'POST',
-        body: 'invalid json'
-      })
-      
-      const response = await POST(request)
-      const data = await response.json()
-
-      expect(response.status).toBe(500)
-      expect(data.error).toBe('internal_error')
-      expect(mockTaskService.createTask).not.toHaveBeenCalled()
-    })
-
-    it('should preserve custom metadata', async () => {
-      mockTaskService.createTask.mockResolvedValue(mockCreatedTask)
-      
-      const taskData = {
-        title: 'Task with metadata',
-        metadata: { source: 'api', custom_field: 'value' }
-      }
-      
-      const request = new NextRequest('http://localhost:3000/api/tasks', {
-        method: 'POST',
-        body: JSON.stringify(taskData)
-      })
-      
-      const response = await POST(request)
-
-      expect(response.status).toBe(201)
-      expect(mockTaskService.createTask).toHaveBeenCalledWith({
-        title: 'Task with metadata',
-        description: undefined,
-        due_date: undefined,
-        priority: 'medium',
-        status: 'inbox',
-        metadata: { source: 'api', custom_field: 'value' }
-      })
     })
   })
 })

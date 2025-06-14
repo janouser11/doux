@@ -17,9 +17,9 @@ export default function TasksErrorPage({ error, reset }: TasksErrorPageProps) {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="max-w-md w-full space-y-8 text-center">
         <div className="space-y-4">
-          <div className="mx-auto w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center">
+          <div className="mx-auto w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
             <svg 
-              className="w-8 h-8 text-orange-600" 
+              className="w-8 h-8 text-red-600" 
               fill="none" 
               stroke="currentColor" 
               viewBox="0 0 24 24"
@@ -28,7 +28,7 @@ export default function TasksErrorPage({ error, reset }: TasksErrorPageProps) {
                 strokeLinecap="round" 
                 strokeLinejoin="round" 
                 strokeWidth={2} 
-                d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" 
+                d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002 2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" 
               />
             </svg>
           </div>
@@ -43,11 +43,11 @@ export default function TasksErrorPage({ error, reset }: TasksErrorPageProps) {
           </div>
           
           {process.env.NODE_ENV === 'development' && (
-            <details className="text-left bg-orange-50 p-4 rounded-lg border border-orange-200">
-              <summary className="font-medium text-orange-800 cursor-pointer">
+            <details className="text-left bg-red-50 p-4 rounded-lg border border-red-200">
+              <summary className="font-medium text-red-800 cursor-pointer">
                 Error Details (Development)
               </summary>
-              <pre className="mt-2 text-sm text-orange-700 whitespace-pre-wrap break-words">
+              <pre className="mt-2 text-sm text-red-700 whitespace-pre-wrap break-words">
                 {error.message}
                 {error.stack && `\n\n${error.stack}`}
               </pre>
@@ -68,8 +68,12 @@ export default function TasksErrorPage({ error, reset }: TasksErrorPageProps) {
             onClick={() => window.location.href = '/'}
             className="w-full"
           >
-            Back to chat
+            Go to chat
           </Button>
+          
+          <p className="text-sm text-gray-500">
+            Your data is safe. Try refreshing the page or contact support if the issue persists.
+          </p>
         </div>
       </div>
     </div>
