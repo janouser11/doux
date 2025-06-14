@@ -68,6 +68,10 @@ export async function processMessage(
     // Track API calls in test environment
     recordTestAPICall('Claude Messages API')
     
+    console.log('Making Claude API call with message:', message)
+    console.log('API Key present:', !!process.env.CLAUDE_API_KEY)
+    console.log('API Key prefix:', process.env.CLAUDE_API_KEY?.substring(0, 10))
+    
     const response = await anthropic.messages.create({
       model: 'claude-3-5-haiku-20241022',
       max_tokens: 1000,
@@ -78,46 +82,47 @@ export async function processMessage(
           content: message,
         },
       ],
-      tool_choice: { type: "auto" },
-      tools: [
-        {
-          name: 'task_operations',
-          description: 'Parse natural language into task management operations',
-          input_schema: {
-            type: 'object',
-            properties: {
-              action: {
-                type: 'string',
-                enum: ['create', 'update', 'delete', 'query', 'bulk_update', 'bulk_delete'],
-              },
-              tasks: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    id: { type: 'string' },
-                    title: { type: 'string' },
-                    description: { type: 'string' },
-                    due_date: { type: 'string' },
-                    priority: {
-                      type: 'string',
-                      enum: ['low', 'medium', 'high', 'urgent'],
-                    },
-                    status: {
-                      type: 'string',
-                      enum: ['inbox', 'active', 'completed', 'archived'],
-                    },
-                    metadata: { type: 'object' },
-                  },
-                },
-              },
-              query_params: { type: 'object' },
-              bulk_criteria: { type: 'object' },
-            },
-            required: ['action'],
-          },
-        },
-      ],
+      // Temporarily disable tools to test basic functionality
+      // tool_choice: { type: "auto" },
+      // tools: [
+      //   {
+      //     name: 'task_operations',
+      //     description: 'Parse natural language into task management operations',
+      //     input_schema: {
+      //       type: 'object',
+      //       properties: {
+      //         action: {
+      //           type: 'string',
+      //           enum: ['create', 'update', 'delete', 'query', 'bulk_update', 'bulk_delete'],
+      //         },
+      //         tasks: {
+      //           type: 'array',
+      //           items: {
+      //             type: 'object',
+      //             properties: {
+      //               id: { type: 'string' },
+      //               title: { type: 'string' },
+      //               description: { type: 'string' },
+      //               due_date: { type: 'string' },
+      //               priority: {
+      //                 type: 'string',
+      //                 enum: ['low', 'medium', 'high', 'urgent'],
+      //               },
+      //               status: {
+      //                 type: 'string',
+      //                 enum: ['inbox', 'active', 'completed', 'archived'],
+      //               },
+      //               metadata: { type: 'object' },
+      //             },
+      //           },
+      //         },
+      //         query_params: { type: 'object' },
+      //         bulk_criteria: { type: 'object' },
+      //       },
+      //       required: ['action'],
+      //     },
+      //   },
+      // ],
     })
 
     // Debug: Log the response to see what Claude is returning
@@ -148,6 +153,8 @@ export async function processMessage(
     }
   } catch (error) {
     console.error('Claude API error:', error)
+    console.error('Error details:', error instanceof Error ? error.message : String(error))
+    console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace')
     return {
       message: 'Sorry, I encountered an error processing your request. Please try again.',
     }
