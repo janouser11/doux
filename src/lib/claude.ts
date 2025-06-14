@@ -82,47 +82,46 @@ export async function processMessage(
           content: message,
         },
       ],
-      // Temporarily disable tools to test basic functionality
-      // tool_choice: { type: "auto" },
-      // tools: [
-      //   {
-      //     name: 'task_operations',
-      //     description: 'Parse natural language into task management operations',
-      //     input_schema: {
-      //       type: 'object',
-      //       properties: {
-      //         action: {
-      //           type: 'string',
-      //           enum: ['create', 'update', 'delete', 'query', 'bulk_update', 'bulk_delete'],
-      //         },
-      //         tasks: {
-      //           type: 'array',
-      //           items: {
-      //             type: 'object',
-      //             properties: {
-      //               id: { type: 'string' },
-      //               title: { type: 'string' },
-      //               description: { type: 'string' },
-      //               due_date: { type: 'string' },
-      //               priority: {
-      //                 type: 'string',
-      //                 enum: ['low', 'medium', 'high', 'urgent'],
-      //               },
-      //               status: {
-      //                 type: 'string',
-      //                 enum: ['inbox', 'active', 'completed', 'archived'],
-      //               },
-      //               metadata: { type: 'object' },
-      //             },
-      //           },
-      //         },
-      //         query_params: { type: 'object' },
-      //         bulk_criteria: { type: 'object' },
-      //       },
-      //       required: ['action'],
-      //     },
-      //   },
-      // ],
+      tool_choice: { type: "auto" },
+      tools: [
+        {
+          name: 'task_operations',
+          description: 'Parse natural language into task management operations',
+          input_schema: {
+            type: 'object',
+            properties: {
+              action: {
+                type: 'string',
+                enum: ['create', 'update', 'delete', 'query', 'bulk_update', 'bulk_delete'],
+              },
+              tasks: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'string' },
+                    title: { type: 'string' },
+                    description: { type: 'string' },
+                    due_date: { type: 'string' },
+                    priority: {
+                      type: 'string',
+                      enum: ['low', 'medium', 'high', 'urgent'],
+                    },
+                    status: {
+                      type: 'string',
+                      enum: ['inbox', 'active', 'completed', 'archived'],
+                    },
+                    metadata: { type: 'object' },
+                  },
+                },
+              },
+              query_params: { type: 'object' },
+              bulk_criteria: { type: 'object' },
+            },
+            required: ['action'],
+          },
+        },
+      ],
     })
 
     // Debug: Log the response to see what Claude is returning

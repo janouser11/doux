@@ -20,21 +20,51 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
   const activeTasks = tasks.filter(task => task.status !== 'completed' && task.status !== 'archived')
   const completedToday = tasks.filter(task => task.status === 'completed')
   
-  // Load tasks on component mount
+  // Load tasks on component mount with retry logic
   useEffect(() => {
-    loadTasks()
+    loadTasksWithRetry()
   }, [])
+
+  const loadTasksWithRetry = async (retries = 3) => {
+    for (let i = 0; i < retries; i++) {
+      try {
+        await loadTasks()
+        return // Success, exit retry loop
+      } catch (error) {
+        console.log(`Task loading attempt ${i + 1} failed:`, error)
+        if (i === retries - 1) {
+          // Last attempt failed
+          setError('Failed to load tasks after multiple attempts')
+        } else {
+          // Wait before retrying (exponential backoff)
+          await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, i)))
+        }
+      }
+    }
+  }
   
   const loadTasks = async () => {
     try {
-      const response = await fetch('/api/tasks?view=today')
-      if (!response.ok) throw new Error('Failed to load tasks')
+      const response = await fetch('/api/tasks?view=today', {
+        credentials: 'include', // Ensure cookies are sent
+        headers: {
+          'Cache-Control': 'no-cache',
+        }
+      })
+      
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error('Authentication required - please refresh the page')
+        }
+        throw new Error(`Failed to load tasks: ${response.status} ${response.statusText}`)
+      }
       
       const data = await response.json()
       setTasks(data.tasks || [])
+      setError(null) // Clear any previous errors
     } catch (error) {
       console.error('Error loading tasks:', error)
-      setError('Failed to load tasks')
+      throw error // Re-throw for retry logic
     }
   }
   

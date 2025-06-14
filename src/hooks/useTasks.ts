@@ -16,9 +16,18 @@ export function useTasks() {
       setIsLoading(true)
       setError(null)
       
-      const response = await fetch('/api/tasks')
+      const response = await fetch('/api/tasks', {
+        credentials: 'include', // Ensure cookies are sent
+        headers: {
+          'Cache-Control': 'no-cache',
+        }
+      })
+      
       if (!response.ok) {
-        throw new Error(`Failed to load tasks: ${response.status}`)
+        if (response.status === 401) {
+          throw new Error('Authentication required - please log in again')
+        }
+        throw new Error(`Failed to load tasks: ${response.status} ${response.statusText}`)
       }
       
       const data = await response.json()
