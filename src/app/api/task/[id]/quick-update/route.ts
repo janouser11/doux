@@ -8,8 +8,9 @@ const VALID_PRIORITIES: Priority[] = ['low', 'medium', 'high', 'urgent']
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params
   // Auth temporarily disabled for testing
   // const authError = requireAuth(request)
   // if (authError) return authError
@@ -55,7 +56,7 @@ export async function POST(
       )
     }
     
-    const updatedTask = await TaskService.updateTask(params.id, updates)
+    const updatedTask = await TaskService.updateTask(id, updates)
     return NextResponse.json(updatedTask)
     
   } catch (error) {

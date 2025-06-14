@@ -4,13 +4,14 @@ import { requireAuth } from '@/lib/auth'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params
   const authError = await requireAuth(request)
   if (authError) return authError
   
   try {
-    const task = await TaskService.getTaskById(params.id)
+    const task = await TaskService.getTaskById(id)
     
     if (!task) {
       return NextResponse.json(
@@ -32,8 +33,9 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params
   const authError = await requireAuth(request)
   if (authError) return authError
   
@@ -61,7 +63,7 @@ export async function PUT(
       updates.description = updates.description.trim() || null
     }
     
-    const updatedTask = await TaskService.updateTask(params.id, updates)
+    const updatedTask = await TaskService.updateTask(id, updates)
     return NextResponse.json(updatedTask)
     
   } catch (error) {
@@ -83,13 +85,14 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params
   const authError = await requireAuth(request)
   if (authError) return authError
   
   try {
-    await TaskService.deleteTask(params.id)
+    await TaskService.deleteTask(id)
     return NextResponse.json({ message: 'Task deleted successfully' })
     
   } catch (error) {

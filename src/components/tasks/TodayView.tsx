@@ -23,7 +23,7 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
   // Load tasks on component mount with retry logic
   useEffect(() => {
     loadTasksWithRetry()
-  }, [])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadTasksWithRetry = async (retries = 3) => {
     for (let i = 0; i < retries; i++) {

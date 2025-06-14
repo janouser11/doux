@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     }
     
     // Rate limiting for login attempts
-    const clientIp = request.ip || request.headers.get('x-forwarded-for') || 'unknown'
+    const clientIp = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown'
     const rateLimit = checkRateLimit(`auth:${clientIp}`, 5, 60 * 60 * 1000) // 5 attempts per hour
     
     if (!rateLimit.allowed) {
