@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## ⚠️ IMPORTANT REMINDERS
+
+**Git Commit Messages**: DO NOT include "Co-Authored-By: Claude" or any co-authoring credits in commit messages. User has specifically requested to avoid this.
+
 ## Project Overview
 
 Doux is a personal conversational task manager built with Next.js, Supabase, and Claude AI. Users interact with Claude through natural language to manage their tasks.
