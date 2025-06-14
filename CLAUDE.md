@@ -259,6 +259,20 @@ MAX_TEST_API_CALLS=10
 
 ## Development Workflow
 
+### Git Branch Strategy
+
+**Branches:**
+- `main` - Production branch, auto-deploys to production
+- `staging` - Staging branch for testing before production
+- Feature branches: `feature/feature-name` for new features
+
+**Workflow:**
+1. Create feature branch from `main`: `git checkout -b feature/my-feature`
+2. Develop and test locally
+3. Merge to `staging` for integration testing
+4. Deploy staging for review and QA
+5. Merge to `main` for production deployment
+
 ### TDD Approach
 
 1. **Write Tests First**: Create failing tests for new features
@@ -275,7 +289,8 @@ MAX_TEST_API_CALLS=10
 5. **API Testing**: Use chat interface to test Claude integration
 6. **E2E Testing**: Run `npm run test:e2e` for full workflow validation
 7. **Type Safety**: Run `npm run typecheck` before commits
-8. **Production**: Deploy to Vercel with environment variables
+8. **Staging**: Merge to `staging` branch for integration testing
+9. **Production**: Merge to `main` branch for production deployment
 
 ## Common Tasks
 
@@ -363,8 +378,53 @@ MAX_TEST_API_CALLS=10
 
 [Paste the entire Opus specification here]
 
+## Deployment Configuration
+
+### Environment Setup
+
+**Production (`main` branch):**
+- Auto-deploys to: `https://doux.vercel.app`
+- Environment variables configured in Vercel dashboard
+- Uses production Supabase project
+- Real Claude API integration
+
+**Staging (`staging` branch):**  
+- Auto-deploys to: `https://doux-staging.vercel.app` (if configured)
+- Uses same environment variables as production
+- Shared Supabase project with environment isolation
+- Real Claude API with rate limiting
+
+**Development (local):**
+- Runs on `http://localhost:3000`
+- Uses `.env.local` configuration
+- Shared Supabase project with test prefixes
+- Claude API with safety limits
+
+### Environment Isolation
+
+Since staging and production share the same database:
+
+1. **Task Prefixes**: Development tasks use `[DEV]` prefix
+2. **Session Isolation**: Different session cookies by domain
+3. **Rate Limiting**: Separate rate limit buckets by environment
+4. **API Safety**: Test mode limits Claude API calls
+
+### Deployment Commands
+
+```bash
+# Deploy to staging
+git checkout staging
+git merge main  # or git merge feature/branch-name
+git push
+
+# Deploy to production  
+git checkout main
+git merge staging
+git push
+```
+
 ## Implementation Priority
 
 1. ✅ Current: UI improvements + testing infrastructure
-2. 🔄 Next: Multi-tenant with Google OAuth + credit protection
+2. 🔄 Next: Multi-tenant with Google OAuth + credit protection  
 3. 📋 Future: Analytics dashboard, billing integration
