@@ -53,6 +53,8 @@ class DeploymentTester {
 
   private async testAuthentication(): Promise<void> {
     console.log('Testing authentication...')
+    console.log('Using password:', JSON.stringify(this.config.password))
+    console.log('Using URL:', this.config.baseUrl)
     
     const response = await fetch(`${this.config.baseUrl}/api/auth`, {
       method: 'POST',
