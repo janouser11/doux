@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback, memo } from 'react'
 import { ChatInput } from './ChatInput'
 import { ChatMessage } from '@/types'
 
@@ -9,20 +9,20 @@ interface ChatInterfaceProps {
   onTaskOperation?: () => void
 }
 
-export function ChatInterface({ className = "", onTaskOperation }: ChatInterfaceProps) {
+export const ChatInterface = memo(function ChatInterface({ className = "", onTaskOperation }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   
-  const scrollToBottom = () => {
+  const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }
+  }, [])
   
   useEffect(() => {
     scrollToBottom()
-  }, [messages])
+  }, [messages, scrollToBottom])
   
-  const handleSendMessage = async (messageContent: string) => {
+  const handleSendMessage = useCallback(async (messageContent: string) => {
     if (!messageContent.trim() || isLoading) return
 
     const userMessage: ChatMessage = {
@@ -81,7 +81,7 @@ export function ChatInterface({ className = "", onTaskOperation }: ChatInterface
     } finally {
       setIsLoading(false)
     }
-  }
+  }, [isLoading, onTaskOperation])
   
   return (
     <div className={`flex flex-col bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm ${className}`} style={{ height: 'calc(100vh - 140px)' }}>
@@ -169,4 +169,4 @@ export function ChatInterface({ className = "", onTaskOperation }: ChatInterface
       />
     </div>
   )
-}
+})

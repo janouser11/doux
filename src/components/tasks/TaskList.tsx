@@ -2,7 +2,7 @@
 
 import { Task } from '@/types'
 import { TaskCard } from './TaskCard'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, memo, useCallback } from 'react'
 import { isToday, isPast } from 'date-fns'
 
 interface TaskListProps {
@@ -12,8 +12,12 @@ interface TaskListProps {
   showCompleted?: boolean
 }
 
-export function TaskList({ tasks, onUpdate, onDelete, showCompleted = false }: TaskListProps) {
+export const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, showCompleted = false }: TaskListProps) {
   const [completedExpanded, setCompletedExpanded] = useState(false)
+  
+  const toggleCompletedExpanded = useCallback(() => {
+    setCompletedExpanded(prev => !prev)
+  }, [])
   
   const groupedTasks = useMemo(() => {
     const groups = {
@@ -142,7 +146,7 @@ export function TaskList({ tasks, onUpdate, onDelete, showCompleted = false }: T
       {showCompleted && groupedTasks.completed.length > 0 && (
         <section>
           <button
-            onClick={() => setCompletedExpanded(!completedExpanded)}
+            onClick={toggleCompletedExpanded}
             className="text-green-700 font-semibold mb-3 flex items-center hover:text-green-800 transition-colors"
           >
             {completedExpanded ? '📂' : '📁'} Completed ({groupedTasks.completed.length})
@@ -172,4 +176,4 @@ export function TaskList({ tasks, onUpdate, onDelete, showCompleted = false }: T
       )}
     </div>
   )
-}
+})

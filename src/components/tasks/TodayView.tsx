@@ -4,7 +4,7 @@ import { Task, ChatMessage } from '@/types'
 import { TaskList } from './TaskList'
 import { ChatInterface } from '@/components/chat/ChatInterface'
 import { format } from 'date-fns'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 interface TodayViewProps {
   initialTasks?: Task[]
@@ -20,30 +20,7 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
   const activeTasks = tasks.filter(task => task.status !== 'completed' && task.status !== 'archived')
   const completedToday = tasks.filter(task => task.status === 'completed')
   
-  // Load tasks on component mount with retry logic
-  useEffect(() => {
-    loadTasksWithRetry()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const loadTasksWithRetry = async (retries = 3) => {
-    for (let i = 0; i < retries; i++) {
-      try {
-        await loadTasks()
-        return // Success, exit retry loop
-      } catch (error) {
-        console.log(`Task loading attempt ${i + 1} failed:`, error)
-        if (i === retries - 1) {
-          // Last attempt failed
-          setError('Failed to load tasks after multiple attempts')
-        } else {
-          // Wait before retrying (exponential backoff)
-          await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, i)))
-        }
-      }
-    }
-  }
-  
-  const loadTasks = async () => {
+  const loadTasks = useCallback(async () => {
     try {
       const response = await fetch('/api/tasks?view=today', {
         credentials: 'include', // Ensure cookies are sent
@@ -66,7 +43,30 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
       console.error('Error loading tasks:', error)
       throw error // Re-throw for retry logic
     }
-  }
+  }, [])
+  
+  const loadTasksWithRetry = useCallback(async (retries = 3) => {
+    for (let i = 0; i < retries; i++) {
+      try {
+        await loadTasks()
+        return // Success, exit retry loop
+      } catch (error) {
+        console.log(`Task loading attempt ${i + 1} failed:`, error)
+        if (i === retries - 1) {
+          // Last attempt failed
+          setError('Failed to load tasks after multiple attempts')
+        } else {
+          // Wait before retrying (exponential backoff)
+          await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, i)))
+        }
+      }
+    }
+  }, [loadTasks])
+
+  // Load tasks on component mount with retry logic
+  useEffect(() => {
+    loadTasksWithRetry()
+  }, [loadTasksWithRetry])
   
   const handleSendMessage = async (message: string) => {
     setIsLoading(true)
@@ -112,9 +112,32 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
       }
       setMessages(prev => [...prev, assistantMessage])
       
-      // Update tasks if operation was performed
+      // Optimistic update for chat operations
       if (data.operation.type !== 'none' && data.operation.affected_tasks.length > 0) {
-        await loadTasks() // Reload tasks to get fresh data
+        const { type, affected_tasks } = data.operation
+        
+        if (type === 'create') {
+          // Add new tasks optimistically
+          setTasks(prev => [...prev, ...affected_tasks])
+        } else if (type === 'update') {
+          // Update existing tasks optimistically
+          setTasks(prev => prev.map(task => {
+            const updatedTask = affected_tasks.find((t: Task) => t.id === task.id)
+            return updatedTask ? updatedTask : task
+          }))
+        } else if (type === 'delete') {
+          // Remove deleted tasks optimistically
+          const deletedIds = affected_tasks.map((t: Task) => t.id)
+          setTasks(prev => prev.filter(task => !deletedIds.includes(task.id)))
+        }
+        
+        // Verify with server after optimistic update
+        try {
+          await loadTasks()
+        } catch (verifyError) {
+          console.warn('Failed to verify optimistic update:', verifyError)
+          // Continue with optimistic state if verification fails
+        }
       }
       
     } catch (error) {
@@ -133,7 +156,14 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
     }
   }
   
-  const handleUpdateTask = async (id: string, updates: Partial<Task>) => {
+  const handleUpdateTask = useCallback(async (id: string, updates: Partial<Task>) => {
+    // Optimistic update - update UI immediately
+    setTasks(prev => prev.map(task => 
+      task.id === id 
+        ? { ...task, ...updates, updated_at: new Date().toISOString() }
+        : task
+    ))
+    
     try {
       const response = await fetch(`/api/task/${id}`, {
         method: 'PUT',
@@ -146,16 +176,31 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
       if (!response.ok) throw new Error('Failed to update task')
       
       const updatedTask = await response.json()
+      // Update with server response (in case server made additional changes)
       setTasks(prev => prev.map(task => task.id === id ? updatedTask : task))
       
     } catch (error) {
       console.error('Error updating task:', error)
       setError('Failed to update task')
+      
+      // Rollback optimistic update on error
+      try {
+        await loadTasks() // Reload to get the correct state
+      } catch (loadError) {
+        console.error('Error rolling back optimistic update:', loadError)
+      }
     }
-  }
+  }, [loadTasks])
   
-  const handleDeleteTask = async (id: string) => {
+  const handleDeleteTask = useCallback(async (id: string) => {
     if (!confirm('Are you sure you want to delete this task?')) return
+    
+    // Store the task for potential rollback
+    const taskToDelete = tasks.find(task => task.id === id)
+    if (!taskToDelete) return
+    
+    // Optimistic update - remove from UI immediately
+    setTasks(prev => prev.filter(task => task.id !== id))
     
     try {
       const response = await fetch(`/api/task/${id}`, {
@@ -164,13 +209,18 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
       
       if (!response.ok) throw new Error('Failed to delete task')
       
-      setTasks(prev => prev.filter(task => task.id !== id))
+      // Success - the optimistic update was correct
       
     } catch (error) {
       console.error('Error deleting task:', error)
       setError('Failed to delete task')
+      
+      // Rollback optimistic update on error
+      setTasks(prev => [...prev, taskToDelete].sort((a, b) => 
+        new Date(a.created_at || '').getTime() - new Date(b.created_at || '').getTime()
+      ))
     }
-  }
+  }, [tasks])
   
   return (
     <div className="min-h-screen bg-gray-50">

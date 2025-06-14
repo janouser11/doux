@@ -2,8 +2,7 @@
 import '@testing-library/jest-dom'
 import { jest } from '@jest/globals'
 
-// Add Node.js polyfills for Anthropic SDK
-import '@anthropic-ai/sdk/shims/node'
+// Add Node.js polyfills for Anthropic SDK - removed as not needed in newer versions
 
 // Mock Next.js Request/Response for API route tests
 global.Request = jest.fn()
