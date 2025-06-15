@@ -3,10 +3,12 @@ import { Task, TasksResponse, SummaryStats } from '@/types'
 import { format, startOfDay, endOfDay, startOfWeek, endOfWeek } from 'date-fns'
 
 export class TaskService {
-  static async createTask(task: Omit<Task, 'id' | 'created_at' | 'updated_at'>): Promise<Task> {
+  static async createTask(task: Omit<Task, 'id' | 'created_at' | 'updated_at'>, tenantId?: string): Promise<Task> {
+    const taskData = tenantId ? { ...task, tenant_id: tenantId } : task
+    
     const { data, error } = await supabaseAdmin
       .from('tasks')
-      .insert([task])
+      .insert([taskData])
       .select()
       .single()
 
@@ -14,11 +16,18 @@ export class TaskService {
     return data
   }
 
-  static async updateTask(id: string, updates: Partial<Task>): Promise<Task> {
-    const { data, error } = await supabaseAdmin
+  static async updateTask(id: string, updates: Partial<Task>, tenantId?: string): Promise<Task> {
+    let query = supabaseAdmin
       .from('tasks')
       .update(updates)
       .eq('id', id)
+    
+    // Add tenant isolation if tenantId provided
+    if (tenantId) {
+      query = query.eq('tenant_id', tenantId)
+    }
+    
+    const { data, error } = await query
       .select()
       .single()
 
@@ -26,11 +35,18 @@ export class TaskService {
     return data
   }
 
-  static async deleteTask(id: string): Promise<void> {
-    const { error } = await supabaseAdmin
+  static async deleteTask(id: string, tenantId?: string): Promise<void> {
+    let query = supabaseAdmin
       .from('tasks')
       .delete()
       .eq('id', id)
+    
+    // Add tenant isolation if tenantId provided
+    if (tenantId) {
+      query = query.eq('tenant_id', tenantId)
+    }
+
+    const { error } = await query
 
     if (error) throw new Error(`Failed to delete task: ${error.message}`)
   }
@@ -42,12 +58,17 @@ export class TaskService {
     search?: string
     limit?: number
     offset?: number
-  } = {}): Promise<TasksResponse> {
+  } = {}, tenantId?: string): Promise<TasksResponse> {
     const { view = 'all', status, priority, search, limit = 50, offset = 0 } = params
 
     let query = supabaseAdmin
       .from('tasks')
       .select('*', { count: 'exact' })
+    
+    // Add tenant isolation if tenantId provided
+    if (tenantId) {
+      query = query.eq('tenant_id', tenantId)
+    }
 
     // Apply view filters
     if (view === 'today') {
@@ -104,12 +125,18 @@ export class TaskService {
     }
   }
 
-  static async getTaskById(id: string): Promise<Task | null> {
-    const { data, error } = await supabaseAdmin
+  static async getTaskById(id: string, tenantId?: string): Promise<Task | null> {
+    let query = supabaseAdmin
       .from('tasks')
       .select('*')
       .eq('id', id)
-      .single()
+    
+    // Add tenant isolation if tenantId provided
+    if (tenantId) {
+      query = query.eq('tenant_id', tenantId)
+    }
+
+    const { data, error } = await query.single()
 
     if (error) {
       if (error.code === 'PGRST116') return null // Not found
@@ -119,7 +146,7 @@ export class TaskService {
     return data
   }
 
-  static async getSummary(date: string, type: 'daily' | 'weekly' = 'daily'): Promise<SummaryStats> {
+  static async getSummary(date: string, type: 'daily' | 'weekly' = 'daily', tenantId?: string): Promise<SummaryStats> {
     const targetDate = new Date(date)
     let startDate: Date
     let endDate: Date
@@ -133,11 +160,18 @@ export class TaskService {
     }
 
     // Get tasks for the period
-    const { data: tasks, error } = await supabaseAdmin
+    let query = supabaseAdmin
       .from('tasks')
       .select('*')
       .gte('created_at', startDate.toISOString())
       .lte('created_at', endDate.toISOString())
+
+    // Add tenant isolation if tenantId provided
+    if (tenantId) {
+      query = query.eq('tenant_id', tenantId)
+    }
+
+    const { data: tasks, error } = await query
 
     if (error) throw new Error(`Failed to fetch summary: ${error.message}`)
 
@@ -171,12 +205,19 @@ export class TaskService {
     }
   }
 
-  static async getRecentTasks(limit: number = 5): Promise<Task[]> {
-    const { data, error } = await supabaseAdmin
+  static async getRecentTasks(limit: number = 5, tenantId?: string): Promise<Task[]> {
+    let query = supabaseAdmin
       .from('tasks')
       .select('*')
       .order('created_at', { ascending: false })
       .limit(limit)
+
+    // Add tenant isolation if tenantId provided
+    if (tenantId) {
+      query = query.eq('tenant_id', tenantId)
+    }
+
+    const { data, error } = await query
 
     if (error) throw new Error(`Failed to fetch recent tasks: ${error.message}`)
     return data || []

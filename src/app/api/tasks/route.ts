@@ -1,11 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { TaskService } from '@/lib/db'
 import { TasksResponse } from '@/types'
-import { requireAuth } from '@/lib/auth'
+import { getServerSession } from 'next-auth'
+import { authOptions, requireAuthentication } from '@/lib/auth-nextauth'
 
 export async function GET(request: NextRequest) {
-  const authError = await requireAuth(request)
-  if (authError) return authError
+  // Get session from NextAuth
+  const session = await getServerSession(authOptions)
+  
+  // Check authentication
+  try {
+    requireAuthentication(session)
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'unauthorized', message: 'Authentication required' },
+      { status: 401 }
+    )
+  }
+  
+  const tenantId = session.user.tenant_id
   
   try {
     const { searchParams } = new URL(request.url)
@@ -39,7 +52,7 @@ export async function GET(request: NextRequest) {
       search,
       limit,
       offset,
-    })
+    }, tenantId)
     
     return NextResponse.json(result)
     
@@ -53,8 +66,20 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const authError = await requireAuth(request)
-  if (authError) return authError
+  // Get session from NextAuth
+  const session = await getServerSession(authOptions)
+  
+  // Check authentication
+  try {
+    requireAuthentication(session)
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'unauthorized', message: 'Authentication required' },
+      { status: 401 }
+    )
+  }
+  
+  const tenantId = session.user.tenant_id
   
   try {
     const task = await request.json()
@@ -80,7 +105,7 @@ export async function POST(request: NextRequest) {
       priority: task.priority || 'medium',
       status: task.status || 'inbox',
       metadata: task.metadata || {},
-    })
+    }, tenantId)
     
     return NextResponse.json(createdTask, { status: 201 })
     

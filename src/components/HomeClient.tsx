@@ -1,30 +1,20 @@
 'use client'
 
-import { useState } from 'react'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { ChatInterface } from '@/components/chat/ChatInterface'
 import { TasksView } from '@/components/tasks/TasksView'
-import { AuthForm } from '@/components/auth/AuthForm'
 import { useTasks } from '@/hooks/useTasks'
+import { Session } from 'next-auth'
 
 interface HomeClientProps {
-  initialAuth: boolean
+  session: Session
 }
 
-export function HomeClient({ initialAuth }: HomeClientProps) {
-  const [isAuthenticated, setIsAuthenticated] = useState(initialAuth)
+export function HomeClient({ session }: HomeClientProps) {
   const taskState = useTasks()
   
-  const handleAuthenticated = () => {
-    setIsAuthenticated(true)
-  }
-  
-  if (!isAuthenticated) {
-    return <AuthForm onAuthenticated={handleAuthenticated} />
-  }
-  
   return (
-    <AppLayout>
+    <AppLayout session={session}>
       {/* Chat Column - Primary on mobile, left on desktop */}
       <div className="lg:col-span-3">
         <ChatInterface 

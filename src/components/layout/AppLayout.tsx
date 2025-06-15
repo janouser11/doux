@@ -8,12 +8,16 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
+import { Session } from 'next-auth'
+import { signOut } from 'next-auth/react'
+import { CreditDisplay } from '@/components/ui/CreditDisplay'
 
 interface AppLayoutProps {
   children: React.ReactNode
+  session: Session
 }
 
-export function AppLayout({ children }: AppLayoutProps) {
+export function AppLayout({ children, session }: AppLayoutProps) {
   const router = useRouter()
   const pathname = usePathname()
   const [currentTab, setCurrentTab] = useState<'chat' | 'tasks'>('chat')
@@ -72,6 +76,34 @@ export function AppLayout({ children }: AppLayoutProps) {
                     DEV MODE
                   </span>
                 )}
+              </div>
+            </div>
+            
+            {/* User Info and Credits */}
+            <div className="flex items-center space-x-4">
+              <CreditDisplay tenantId={session.user.tenant_id} />
+              <div className="flex items-center space-x-3">
+                {session.user.image && (
+                  <img
+                    src={session.user.image}
+                    alt={session.user.name || 'User'}
+                    className="w-8 h-8 rounded-full"
+                  />
+                )}
+                <div className="hidden sm:flex flex-col">
+                  <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                    {session.user.name}
+                  </span>
+                  <span className="text-xs text-gray-500 dark:text-gray-400">
+                    {session.user.email}
+                  </span>
+                </div>
+                <button
+                  onClick={() => signOut({ callbackUrl: '/auth/signin' })}
+                  className="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 px-2 py-1 rounded"
+                >
+                  Sign out
+                </button>
               </div>
             </div>
           </div>

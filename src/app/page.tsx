@@ -1,8 +1,15 @@
-import { getServerAuth } from '@/lib/auth-server-utils'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth-nextauth'
+import { redirect } from 'next/navigation'
 import { HomeClient } from '@/components/HomeClient'
 
 export default async function Home() {
-  const { isAuthenticated } = await getServerAuth()
+  const session = await getServerSession(authOptions)
   
-  return <HomeClient initialAuth={isAuthenticated} />
+  // Redirect to sign-in if not authenticated
+  if (!session?.user?.tenant_id) {
+    redirect('/auth/signin')
+  }
+  
+  return <HomeClient session={session} />
 }

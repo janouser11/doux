@@ -1,17 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { TaskService } from '@/lib/db'
-import { requireAuth } from '@/lib/auth'
+import { getServerSession } from 'next-auth'
+import { authOptions, requireAuthentication } from '@/lib/auth-nextauth'
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
-  const authError = await requireAuth(request)
-  if (authError) return authError
+  
+  // Get session from NextAuth
+  const session = await getServerSession(authOptions)
+  
+  // Check authentication
+  try {
+    requireAuthentication(session)
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'unauthorized', message: 'Authentication required' },
+      { status: 401 }
+    )
+  }
+  
+  const tenantId = session.user.tenant_id
   
   try {
-    const task = await TaskService.getTaskById(id)
+    const task = await TaskService.getTaskById(id, tenantId)
     
     if (!task) {
       return NextResponse.json(
@@ -36,8 +50,21 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
-  const authError = await requireAuth(request)
-  if (authError) return authError
+  
+  // Get session from NextAuth
+  const session = await getServerSession(authOptions)
+  
+  // Check authentication
+  try {
+    requireAuthentication(session)
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'unauthorized', message: 'Authentication required' },
+      { status: 401 }
+    )
+  }
+  
+  const tenantId = session.user.tenant_id
   
   try {
     const updates = await request.json()
@@ -63,7 +90,7 @@ export async function PUT(
       updates.description = updates.description.trim() || null
     }
     
-    const updatedTask = await TaskService.updateTask(id, updates)
+    const updatedTask = await TaskService.updateTask(id, updates, tenantId)
     return NextResponse.json(updatedTask)
     
   } catch (error) {
@@ -88,11 +115,24 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
-  const authError = await requireAuth(request)
-  if (authError) return authError
+  
+  // Get session from NextAuth
+  const session = await getServerSession(authOptions)
+  
+  // Check authentication
+  try {
+    requireAuthentication(session)
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'unauthorized', message: 'Authentication required' },
+      { status: 401 }
+    )
+  }
+  
+  const tenantId = session.user.tenant_id
   
   try {
-    await TaskService.deleteTask(id)
+    await TaskService.deleteTask(id, tenantId)
     return NextResponse.json({ message: 'Task deleted successfully' })
     
   } catch (error) {

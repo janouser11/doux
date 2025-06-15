@@ -244,26 +244,34 @@ app/layout.tsx (Server Component)
 ## Environment Variables Required
 
 ```bash
-# Development (.env.local)
+# Development (.env.local) - Multi-Tenant with Google OAuth
 NEXT_PUBLIC_SUPABASE_URL=https://[project].supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=[key]
 SUPABASE_SERVICE_KEY=[key]
 CLAUDE_API_KEY=sk-ant-[key]
-SITE_PASSWORD=[12+ character password]
-SESSION_SECRET=[32 character random string]
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 NODE_ENV=development
+
+# NextAuth.js OAuth Configuration
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=[32+ character random string]
+GOOGLE_CLIENT_ID=[google-oauth-client-id]
+GOOGLE_CLIENT_SECRET=[google-oauth-client-secret]
 
 # Testing (.env.test)
 NEXT_PUBLIC_SUPABASE_URL=https://test.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=test-anon-key
 SUPABASE_SERVICE_KEY=test-service-key
 CLAUDE_API_KEY=test-claude-key
-SITE_PASSWORD=test-password-123
-SESSION_SECRET=test-session-secret-32-chars-long
 NODE_ENV=test
 TEST_MODE=true
 MAX_TEST_API_CALLS=10
+
+# NextAuth.js Testing
+NEXTAUTH_URL=http://localhost:3001
+NEXTAUTH_SECRET=test-nextauth-secret-32-chars-long
+GOOGLE_CLIENT_ID=test-google-client-id
+GOOGLE_CLIENT_SECRET=test-google-client-secret
 ```
 
 ## Development Workflow

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { TaskService } from '@/lib/db'
 import { Status, Priority } from '@/types'
-import { requireAuth } from '@/lib/auth-server'
+import { getServerSession } from 'next-auth'
+import { authOptions, requireAuthentication } from '@/lib/auth-nextauth'
 
 const VALID_STATUSES: Status[] = ['inbox', 'active', 'completed', 'archived']
 const VALID_PRIORITIES: Priority[] = ['low', 'medium', 'high', 'urgent']
@@ -11,9 +12,21 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params
-  // Auth temporarily disabled for testing
-  // const authError = requireAuth(request)
-  // if (authError) return authError
+  
+  // Get session from NextAuth
+  const session = await getServerSession(authOptions)
+  
+  // Check authentication
+  try {
+    requireAuthentication(session)
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'unauthorized', message: 'Authentication required' },
+      { status: 401 }
+    )
+  }
+  
+  const tenantId = session.user.tenant_id
   
   try {
     const { status, priority } = await request.json()
@@ -56,7 +69,7 @@ export async function POST(
       )
     }
     
-    const updatedTask = await TaskService.updateTask(id, updates)
+    const updatedTask = await TaskService.updateTask(id, updates, tenantId)
     return NextResponse.json(updatedTask)
     
   } catch (error) {

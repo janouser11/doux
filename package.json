@@ -23,11 +23,13 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.54.0",
+    "@next-auth/supabase-adapter": "^0.2.1",
     "@supabase/supabase-js": "^2.38.0",
     "@types/uuid": "^10.0.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "next": "^15.3.3",
+    "next-auth": "^4.24.11",
     "react": "^19",
     "react-dom": "^19",
     "tailwind-merge": "^3.3.1",

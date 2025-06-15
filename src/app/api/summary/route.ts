@@ -1,11 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { TaskService } from '@/lib/db'
 import { format, isValid, parseISO } from 'date-fns'
-import { requireAuth } from '@/lib/auth'
+import { getServerSession } from 'next-auth'
+import { authOptions, requireAuthentication } from '@/lib/auth-nextauth'
 
 export async function GET(request: NextRequest) {
-  const authError = await requireAuth(request)
-  if (authError) return authError
+  // Get session from NextAuth
+  const session = await getServerSession(authOptions)
+  
+  // Check authentication
+  try {
+    requireAuthentication(session)
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'unauthorized', message: 'Authentication required' },
+      { status: 401 }
+    )
+  }
+  
+  const tenantId = session.user.tenant_id
   
   try {
     const { searchParams } = new URL(request.url)
@@ -34,7 +47,7 @@ export async function GET(request: NextRequest) {
       )
     }
     
-    const summary = await TaskService.getSummary(date, type)
+    const summary = await TaskService.getSummary(date, type, tenantId)
     return NextResponse.json(summary)
     
   } catch (error) {
