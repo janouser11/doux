@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## ⚠️ IMPORTANT REMINDERS
 
-**Git Commit Messages**: DO NOT include "Co-Authored-By: Claude" or any co-authoring credits in commit messages. User has specifically requested to avoid this.
+**Git Commit Messages**: DO NOT include "Co-Authored-By: Claude" or any co-authoring credits in commit messages. Use clean, standard git attribution with only the human developer as author.
 
 ## Project Overview
 
@@ -261,17 +261,26 @@ MAX_TEST_API_CALLS=10
 
 ### Git Branch Strategy
 
+**Simplified Two-Branch Workflow:**
+```
+main ──────────► Production (doux.today)
+↑ PR + Review
+dev ──────────► Preview Environment (testing)
+↑ Feature PRs
+feature/* ────► Local Development
+```
+
 **Branches:**
-- `main` - Production branch, auto-deploys to production
-- `staging` - Staging branch for testing before production
+- `main` - Production branch, auto-deploys to doux.today
+- `dev` - Development branch, auto-deploys to preview environment
 - Feature branches: `feature/feature-name` for new features
 
 **Workflow:**
-1. Create feature branch from `main`: `git checkout -b feature/my-feature`
+1. Create feature branch from `dev`: `git checkout -b feature/my-feature`
 2. Develop and test locally
-3. Merge to `staging` for integration testing
-4. Deploy staging for review and QA
-5. Merge to `main` for production deployment
+3. Create PR to merge feature → `dev`
+4. Test on preview environment
+5. Create PR to merge `dev` → `main` for production deployment
 
 ### TDD Approach
 
@@ -289,8 +298,8 @@ MAX_TEST_API_CALLS=10
 5. **API Testing**: Use chat interface to test Claude integration
 6. **E2E Testing**: Run `npm run test:e2e` for full workflow validation
 7. **Type Safety**: Run `npm run typecheck` before commits
-8. **Staging**: Merge to `staging` branch for integration testing
-9. **Production**: Merge to `main` branch for production deployment
+8. **Preview**: Create PR to merge to `dev` branch for preview testing
+9. **Production**: Create PR to merge `dev` to `main` for production deployment
 
 ## Common Tasks
 
@@ -383,13 +392,13 @@ MAX_TEST_API_CALLS=10
 ### Environment Setup
 
 **Production (`main` branch):**
-- Auto-deploys to: `https://doux.vercel.app`
+- Auto-deploys to: `https://doux.today`
 - Environment variables configured in Vercel dashboard
 - Uses production Supabase project
 - Real Claude API integration
 
-**Staging (`staging` branch):**  
-- Auto-deploys to: `https://doux-staging.vercel.app` (if configured)
+**Preview (`dev` branch):**  
+- Auto-deploys to: Preview URL (configured in Vercel)
 - Uses same environment variables as production
 - Shared Supabase project with environment isolation
 - Real Claude API with rate limiting
@@ -402,7 +411,7 @@ MAX_TEST_API_CALLS=10
 
 ### Environment Isolation
 
-Since staging and production share the same database:
+Since preview and production share the same database:
 
 1. **Task Prefixes**: Development tasks use `[DEV]` prefix
 2. **Session Isolation**: Different session cookies by domain
@@ -412,15 +421,14 @@ Since staging and production share the same database:
 ### Deployment Commands
 
 ```bash
-# Deploy to staging
-git checkout staging
-git merge main  # or git merge feature/branch-name
+# Deploy to preview (dev branch)
+git checkout dev
+git merge feature/my-feature  # or develop directly on dev
 git push
 
-# Deploy to production  
-git checkout main
-git merge staging
-git push
+# Deploy to production (via PR)
+# Create PR from dev → main
+# Review and merge PR to deploy to production
 ```
 
 ## Implementation Priority
