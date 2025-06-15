@@ -4,7 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## ⚠️ IMPORTANT REMINDERS
 
-**Git Commit Messages**: DO NOT include "Co-Authored-By: Claude" or any co-authoring credits in commit messages. Use clean, standard git attribution with only the human developer as author.
+**Git Commit Messages**: 
+- DO NOT include "Co-Authored-By: Claude" or any co-authoring credits in commit messages
+- Use clean, standard git attribution with only the human developer as author
+- Do not include "🤖 Generated with [Claude Code]" or similar markers
+- Keep commit messages professional and concise
+
+**Branch Management**:
+- ONLY use `dev` and `main` branches (no staging branch exists)
+- Always create feature branches from `dev`, not `main`
+- Use PRs for merging: feature → dev → main
 
 ## Project Overview
 
@@ -374,11 +383,36 @@ feature/* ────► Local Development
 ## Success Criteria
 
 - **Accessibility**: All interactive elements meet WCAG AA standards
-- **Test Coverage**: >80% code coverage for new components
+- **Test Coverage**: >80% code coverage for new components (currently ~11% overall)
 - **API Safety**: No test run exceeds 10 Claude API calls
 - **Performance**: Chat input responds in <100ms
 - **Mobile UX**: Touch targets ≥44x44px, smooth tab transitions
 - **Stability**: All tests pass consistently in CI/CD
+
+## Quick Reference
+
+### Common Commands
+```bash
+# Start development
+git checkout dev
+npm run dev
+
+# Run tests
+npm run test:ci      # All tests with coverage
+npm run typecheck    # TypeScript checks
+npm run lint         # ESLint
+
+# Create feature
+git checkout -b feature/my-feature
+
+# Deploy to preview
+git checkout dev
+git merge feature/my-feature
+git push
+
+# Deploy to production (via PR)
+# Create PR: dev → main on GitHub
+```
 
 ## 🚧 FUTURE FEATURE: Multi-Tenant Architecture
 
