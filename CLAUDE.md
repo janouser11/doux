@@ -4,7 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## ⚠️ IMPORTANT REMINDERS
 
-**Git Commit Messages**: DO NOT include "Co-Authored-By: Claude" or any co-authoring credits in commit messages. User has specifically requested to avoid this.
+**Git Commit Messages**: 
+- DO NOT include "Co-Authored-By: Claude" or any co-authoring credits in commit messages
+- Use clean, standard git attribution with only the human developer as author
+- Do not include "🤖 Generated with [Claude Code]" or similar markers
+- Keep commit messages professional and concise
+
+**Branch Management**:
+- ONLY use `dev` and `main` branches (no staging branch exists)
+- Always create feature branches from `dev`, not `main`
+- Use PRs for merging: feature → dev → main
 
 ## Project Overview
 
@@ -235,43 +244,60 @@ app/layout.tsx (Server Component)
 ## Environment Variables Required
 
 ```bash
-# Development (.env.local)
+# Development (.env.local) - Multi-Tenant with Google OAuth
 NEXT_PUBLIC_SUPABASE_URL=https://[project].supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=[key]
 SUPABASE_SERVICE_KEY=[key]
 CLAUDE_API_KEY=sk-ant-[key]
-SITE_PASSWORD=[12+ character password]
-SESSION_SECRET=[32 character random string]
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 NODE_ENV=development
+
+# NextAuth.js OAuth Configuration
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=[32+ character random string]
+GOOGLE_CLIENT_ID=[google-oauth-client-id]
+GOOGLE_CLIENT_SECRET=[google-oauth-client-secret]
 
 # Testing (.env.test)
 NEXT_PUBLIC_SUPABASE_URL=https://test.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=test-anon-key
 SUPABASE_SERVICE_KEY=test-service-key
 CLAUDE_API_KEY=test-claude-key
-SITE_PASSWORD=test-password-123
-SESSION_SECRET=test-session-secret-32-chars-long
 NODE_ENV=test
 TEST_MODE=true
 MAX_TEST_API_CALLS=10
+
+# NextAuth.js Testing
+NEXTAUTH_URL=http://localhost:3001
+NEXTAUTH_SECRET=test-nextauth-secret-32-chars-long
+GOOGLE_CLIENT_ID=test-google-client-id
+GOOGLE_CLIENT_SECRET=test-google-client-secret
 ```
 
 ## Development Workflow
 
 ### Git Branch Strategy
 
+**Simplified Two-Branch Workflow:**
+```
+main ──────────► Production (doux.today)
+↑ PR + Review
+dev ──────────► Preview Environment (testing)
+↑ Feature PRs
+feature/* ────► Local Development
+```
+
 **Branches:**
-- `main` - Production branch, auto-deploys to production
-- `staging` - Staging branch for testing before production
+- `main` - Production branch, auto-deploys to doux.today
+- `dev` - Development branch, auto-deploys to preview environment
 - Feature branches: `feature/feature-name` for new features
 
 **Workflow:**
-1. Create feature branch from `main`: `git checkout -b feature/my-feature`
+1. Create feature branch from `dev`: `git checkout -b feature/my-feature`
 2. Develop and test locally
-3. Merge to `staging` for integration testing
-4. Deploy staging for review and QA
-5. Merge to `main` for production deployment
+3. Create PR to merge feature → `dev`
+4. Test on preview environment
+5. Create PR to merge `dev` → `main` for production deployment
 
 ### TDD Approach
 
@@ -289,8 +315,8 @@ MAX_TEST_API_CALLS=10
 5. **API Testing**: Use chat interface to test Claude integration
 6. **E2E Testing**: Run `npm run test:e2e` for full workflow validation
 7. **Type Safety**: Run `npm run typecheck` before commits
-8. **Staging**: Merge to `staging` branch for integration testing
-9. **Production**: Merge to `main` branch for production deployment
+8. **Preview**: Create PR to merge to `dev` branch for preview testing
+9. **Production**: Create PR to merge `dev` to `main` for production deployment
 
 ## Common Tasks
 
@@ -365,11 +391,36 @@ MAX_TEST_API_CALLS=10
 ## Success Criteria
 
 - **Accessibility**: All interactive elements meet WCAG AA standards
-- **Test Coverage**: >80% code coverage for new components
+- **Test Coverage**: >80% code coverage for new components (currently ~11% overall)
 - **API Safety**: No test run exceeds 10 Claude API calls
 - **Performance**: Chat input responds in <100ms
 - **Mobile UX**: Touch targets ≥44x44px, smooth tab transitions
 - **Stability**: All tests pass consistently in CI/CD
+
+## Quick Reference
+
+### Common Commands
+```bash
+# Start development
+git checkout dev
+npm run dev
+
+# Run tests
+npm run test:ci      # All tests with coverage
+npm run typecheck    # TypeScript checks
+npm run lint         # ESLint
+
+# Create feature
+git checkout -b feature/my-feature
+
+# Deploy to preview
+git checkout dev
+git merge feature/my-feature
+git push
+
+# Deploy to production (via PR)
+# Create PR: dev → main on GitHub
+```
 
 ## 🚧 FUTURE FEATURE: Multi-Tenant Architecture
 
@@ -383,13 +434,13 @@ MAX_TEST_API_CALLS=10
 ### Environment Setup
 
 **Production (`main` branch):**
-- Auto-deploys to: `https://doux.vercel.app`
+- Auto-deploys to: `https://doux.today`
 - Environment variables configured in Vercel dashboard
 - Uses production Supabase project
 - Real Claude API integration
 
-**Staging (`staging` branch):**  
-- Auto-deploys to: `https://doux-staging.vercel.app` (if configured)
+**Preview (`dev` branch):**  
+- Auto-deploys to: Preview URL (configured in Vercel)
 - Uses same environment variables as production
 - Shared Supabase project with environment isolation
 - Real Claude API with rate limiting
@@ -402,7 +453,7 @@ MAX_TEST_API_CALLS=10
 
 ### Environment Isolation
 
-Since staging and production share the same database:
+Since preview and production share the same database:
 
 1. **Task Prefixes**: Development tasks use `[DEV]` prefix
 2. **Session Isolation**: Different session cookies by domain
@@ -412,15 +463,14 @@ Since staging and production share the same database:
 ### Deployment Commands
 
 ```bash
-# Deploy to staging
-git checkout staging
-git merge main  # or git merge feature/branch-name
+# Deploy to preview (dev branch)
+git checkout dev
+git merge feature/my-feature  # or develop directly on dev
 git push
 
-# Deploy to production  
-git checkout main
-git merge staging
-git push
+# Deploy to production (via PR)
+# Create PR from dev → main
+# Review and merge PR to deploy to production
 ```
 
 ## Implementation Priority

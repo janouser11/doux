@@ -16,6 +16,7 @@ export interface TaskMetadata {
 
 export interface Task {
   id?: string
+  tenant_id?: string
   title: string
   description?: string
   due_date?: string

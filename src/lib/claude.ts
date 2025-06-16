@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { format } from 'date-fns'
 import { Task, TaskOperation } from '@/types'
 import { recordTestAPICall } from '@/test/utils/api-safety'
+import { checkAndDeductCredit } from './credits'
 
 const anthropic = new Anthropic({
   apiKey: process.env.CLAUDE_API_KEY!,
@@ -50,7 +51,8 @@ interface ClaudeResponse {
 export async function processMessage(
   message: string,
   recentTasks: Task[] = [],
-  timezone: string = 'UTC'
+  timezone: string = 'UTC',
+  tenantId?: string
 ): Promise<ClaudeResponse> {
   const now = new Date()
   const tomorrow = new Date(now)
@@ -65,6 +67,23 @@ export async function processMessage(
     .replace('{{TOMORROW_DATE}}', format(tomorrow, 'yyyy-MM-dd'))
 
   try {
+    // Check credit limit before making API call (multi-tenant mode)
+    if (tenantId) {
+      try {
+        const creditResult = await checkAndDeductCredit(tenantId, 'claude_api_call')
+        if (!creditResult.allowed) {
+          return {
+            message: `🚫 ${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily credits. Please try again tomorrow or upgrade your plan.`
+          }
+        }
+      } catch (error) {
+        console.error('Credit check failed:', error)
+        return {
+          message: 'Sorry, there was an issue checking your account usage. Please try again later.'
+        }
+      }
+    }
+
     // Track API calls in test environment
     recordTestAPICall('Claude Messages API')
     

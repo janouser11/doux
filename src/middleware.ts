@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getToken } from 'next-auth/jwt'
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   
   // Add security headers
@@ -16,6 +17,50 @@ export function middleware(request: NextRequest) {
       'Content-Security-Policy',
       "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';"
     )
+  }
+
+  // Public routes that don't require authentication
+  const publicPaths = [
+    '/auth/signin',
+    '/auth/error',
+    '/api/auth',
+  ]
+  
+  // Check if this is a public path
+  const isPublicPath = publicPaths.some(path => pathname.startsWith(path))
+  
+  // Skip auth check for public paths, static files, and health checks
+  if (isPublicPath || 
+      pathname.startsWith('/_next') || 
+      pathname.startsWith('/api/health') ||
+      pathname === '/favicon.ico') {
+    return response
+  }
+
+  // Get the token from NextAuth
+  const token = await getToken({ 
+    req: request, 
+    secret: process.env.NEXTAUTH_SECRET 
+  })
+
+  // If no token and trying to access protected route, redirect to sign in
+  if (!token) {
+    const signInUrl = new URL('/auth/signin', request.url)
+    signInUrl.searchParams.set('callbackUrl', request.url)
+    return NextResponse.redirect(signInUrl)
+  }
+
+  // If token exists but no tenant_id, something went wrong
+  if (!token.tenant_id) {
+    console.error('Token exists but no tenant_id found:', token)
+    const signInUrl = new URL('/auth/signin', request.url)
+    signInUrl.searchParams.set('error', 'no-tenant')
+    return NextResponse.redirect(signInUrl)
+  }
+
+  // Add tenant_id to request headers for API routes
+  if (pathname.startsWith('/api/')) {
+    response.headers.set('x-tenant-id', token.tenant_id as string)
   }
   
   return response

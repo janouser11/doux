@@ -2,12 +2,27 @@ import { NextRequest, NextResponse } from 'next/server'
 import { processMessage, parseBasicKeywords } from '@/lib/claude'
 import { TaskService } from '@/lib/db'
 import { TaskOperation, Task, ChatResponse } from '@/types'
-import { requireAuth } from '@/lib/auth'
+import { getServerSession } from 'next-auth'
+import { authOptions, requireAuthentication } from '@/lib/auth-nextauth'
+import { supabaseAdmin } from '@/lib/supabase'
 import { v4 as uuidv4 } from 'uuid'
 
 export async function POST(request: NextRequest) {
-  const authError = await requireAuth(request)
-  if (authError) return authError
+  // Get session from NextAuth
+  const session = await getServerSession(authOptions)
+  
+  // Check authentication
+  let authenticatedSession
+  try {
+    authenticatedSession = requireAuthentication(session)
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'unauthorized', message: 'Authentication required' },
+      { status: 401 }
+    )
+  }
+  
+  const tenantId = authenticatedSession.user.tenant_id
   
   try {
     const { message, conversation_id, timezone = 'UTC' } = await request.json()
@@ -19,15 +34,15 @@ export async function POST(request: NextRequest) {
       )
     }
     
-    // Get recent tasks for context
-    const recentTasks = await TaskService.getRecentTasks(5)
+    // Get recent tasks for context (scoped to tenant)
+    const recentTasks = await TaskService.getRecentTasks(5, tenantId)
     
     let claudeResponse
     let operation: TaskOperation | undefined
     
     try {
-      // Try Claude API first
-      claudeResponse = await processMessage(message, recentTasks, timezone)
+      // Try Claude API first (with credit checking)
+      claudeResponse = await processMessage(message, recentTasks, timezone, tenantId)
       operation = claudeResponse.operation
     } catch (error) {
       console.error('Claude API failed, using fallback:', error)
@@ -60,7 +75,7 @@ export async function POST(request: NextRequest) {
                   priority: task.priority || 'medium',
                   status: task.status || 'inbox',
                   metadata: task.metadata || {},
-                })
+                }, tenantId)
                 affectedTasks.push(createdTask)
               }
             }
@@ -70,7 +85,7 @@ export async function POST(request: NextRequest) {
             if (operation.tasks) {
               for (const task of operation.tasks) {
                 if (task.id) {
-                  const updatedTask = await TaskService.updateTask(task.id, task)
+                  const updatedTask = await TaskService.updateTask(task.id, task, tenantId)
                   affectedTasks.push(updatedTask)
                 }
               }
@@ -81,7 +96,7 @@ export async function POST(request: NextRequest) {
             if (operation.tasks) {
               for (const task of operation.tasks) {
                 if (task.id) {
-                  await TaskService.deleteTask(task.id)
+                  await TaskService.deleteTask(task.id, tenantId)
                   affectedTasks.push(task)
                 }
               }
@@ -89,7 +104,7 @@ export async function POST(request: NextRequest) {
             break
             
           case 'query':
-            const queryResult = await TaskService.getTasks(operation.query_params || {})
+            const queryResult = await TaskService.getTasks(operation.query_params || {}, tenantId)
             affectedTasks.push(...queryResult.tasks)
             
             // Format query results for chat display
@@ -124,9 +139,9 @@ export async function POST(request: NextRequest) {
           case 'bulk_update':
             // For simplicity, implement basic bulk update
             if (operation.bulk_criteria && operation.tasks?.[0]) {
-              const queryResult = await TaskService.getTasks(operation.bulk_criteria)
+              const queryResult = await TaskService.getTasks(operation.bulk_criteria, tenantId)
               for (const task of queryResult.tasks) {
-                const updatedTask = await TaskService.updateTask(task.id!, operation.tasks[0])
+                const updatedTask = await TaskService.updateTask(task.id!, operation.tasks[0], tenantId)
                 affectedTasks.push(updatedTask)
               }
             }
@@ -135,23 +150,59 @@ export async function POST(request: NextRequest) {
           case 'bulk_delete':
             // Delete tasks matching criteria
             if (operation.bulk_criteria) {
-              const queryResult = await TaskService.getTasks(operation.bulk_criteria)
+              const queryResult = await TaskService.getTasks(operation.bulk_criteria, tenantId)
               for (const task of queryResult.tasks) {
-                await TaskService.deleteTask(task.id!)
+                await TaskService.deleteTask(task.id!, tenantId)
                 affectedTasks.push(task)
               }
             } else {
               // If no criteria, delete all tasks (dangerous but requested)
-              const allTasks = await TaskService.getTasks({})
+              const allTasks = await TaskService.getTasks({}, tenantId)
               for (const task of allTasks.tasks) {
-                await TaskService.deleteTask(task.id!)
+                await TaskService.deleteTask(task.id!, tenantId)
                 affectedTasks.push(task)
               }
             }
             break
         }
+        
+        // Archive task operation for ML training (Phase 4: Analytics)
+        if (operation) {
+          try {
+            await supabaseAdmin.rpc('archive_task_operation', {
+              p_tenant_id: tenantId,
+              p_original_input: message,
+              p_parsed_output: operation,
+              p_task_id: affectedTasks[0]?.id || null,
+              p_operation_type: operation.action,
+              p_success: true,
+              p_error_message: null
+            })
+          } catch (analyticsError) {
+            // Don't fail the main operation if analytics fails
+            console.warn('Analytics tracking failed:', analyticsError)
+          }
+        }
       } catch (dbError) {
         console.error('Database operation failed:', dbError)
+        
+        // Archive failed operation for ML training
+        if (operation) {
+          try {
+            await supabaseAdmin.rpc('archive_task_operation', {
+              p_tenant_id: tenantId,
+              p_original_input: message,
+              p_parsed_output: operation,
+              p_task_id: null,
+              p_operation_type: operation.action,
+              p_success: false,
+              p_error_message: dbError instanceof Error ? dbError.message : String(dbError)
+            })
+          } catch (analyticsError) {
+            console.warn('Analytics tracking failed for error case:', analyticsError)
+          }
+        }
+        
         return NextResponse.json(
           { error: 'internal_error', message: 'Failed to execute task operation' },
           { status: 500 }
