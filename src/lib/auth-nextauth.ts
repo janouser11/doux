@@ -25,12 +25,12 @@ declare module 'next-auth' {
 }
 
 export const authOptions: NextAuthOptions = {
-  providers: [
+  providers: process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
-  ],
+  ] : [],
   
   session: {
     strategy: 'jwt',
@@ -39,6 +39,11 @@ export const authOptions: NextAuthOptions = {
   
   callbacks: {
     async signIn({ user, account, profile }) {
+      // Skip authentication logic in build environment when no providers configured
+      if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+        return false
+      }
+      
       try {
         if (account?.provider === 'google' && profile?.email && user.name) {
           // Get or create tenant using our database function
@@ -68,6 +73,11 @@ export const authOptions: NextAuthOptions = {
     },
     
     async jwt({ token, user, account }) {
+      // Skip in build environment when no providers configured
+      if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+        return token
+      }
+      
       // On sign in, add tenant_id to token
       if (user && account && user.tenant_id) {
         token.tenant_id = user.tenant_id

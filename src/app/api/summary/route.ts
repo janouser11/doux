@@ -22,7 +22,14 @@ export async function GET(request: NextRequest) {
   const tenantId = authenticatedSession.user.tenant_id
   
   try {
-    const { searchParams } = new URL(request.url)
+    // Guard against invalid URLs during build time
+    let searchParams: URLSearchParams;
+    try {
+      searchParams = new URL(request.url).searchParams;
+    } catch (error) {
+      // Fallback for build time - use empty search params
+      searchParams = new URLSearchParams();
+    }
     
     let date = searchParams.get('date')
     const type = searchParams.get('type') as 'daily' | 'weekly' || 'daily'

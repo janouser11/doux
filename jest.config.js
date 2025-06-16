@@ -15,17 +15,6 @@ const customJestConfig = {
   ],
   testPathIgnorePatterns: [
     '<rootDir>/e2e/',
-    'task-quick-update.test.ts',
-    'tasks.test.ts',
-    'task-id.test.ts', 
-    'summary.test.ts',
-    'api.chat.test.ts',
-    'claude.test.ts',
-    'feedback-integration.test.tsx',
-    'quick-update.test.ts',
-    'chat-bulk-operations.test.ts',
-    'integration.test.ts',
-    'FeedbackModal.test.tsx'
   ],
   collectCoverageFrom: [
     'src/**/*.{js,jsx,ts,tsx}',
@@ -46,11 +35,20 @@ const customJestConfig = {
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
     '^jose': '<rootDir>/src/test/mocks/jose-mock.js',
     '^openid-client': '<rootDir>/src/test/mocks/openid-client-mock.js',
-    '^next/server$': '<rootDir>/src/test/mocks/next-server-mock.js'
+    '^next/server$': '<rootDir>/src/test/mocks/next-server-mock.js',
+    '^next-auth$': '<rootDir>/src/test/mocks/next-auth-mock.js',
+    '^next-auth/(.*)$': '<rootDir>/src/test/mocks/next-auth-mock.js',
+    '^@anthropic-ai/sdk$': '<rootDir>/src/test/mocks/anthropic-mock.js'
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(jose|openid-client|oidc-token-hash|@panva|next-auth)/)'
+    'node_modules/(?!(@anthropic-ai|jose|openid-client|oidc-token-hash|@panva|next-auth|@next|uuid)/)'
   ],
+  extensionsToTreatAsEsm: ['.ts', '.tsx'],
+  globals: {
+    'ts-jest': {
+      useESM: true
+    }
+  }
 }
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async

@@ -45,17 +45,27 @@ export async function middleware(request: NextRequest) {
 
   // If no token and trying to access protected route, redirect to sign in
   if (!token) {
-    const signInUrl = new URL('/auth/signin', request.url)
-    signInUrl.searchParams.set('callbackUrl', request.url)
-    return NextResponse.redirect(signInUrl)
+    try {
+      const signInUrl = new URL('/auth/signin', request.url)
+      signInUrl.searchParams.set('callbackUrl', request.url)
+      return NextResponse.redirect(signInUrl)
+    } catch (error) {
+      // Fallback for invalid URLs during build time
+      return NextResponse.redirect('/auth/signin')
+    }
   }
 
   // If token exists but no tenant_id, something went wrong
   if (!token.tenant_id) {
     console.error('Token exists but no tenant_id found:', token)
-    const signInUrl = new URL('/auth/signin', request.url)
-    signInUrl.searchParams.set('error', 'no-tenant')
-    return NextResponse.redirect(signInUrl)
+    try {
+      const signInUrl = new URL('/auth/signin', request.url)
+      signInUrl.searchParams.set('error', 'no-tenant')
+      return NextResponse.redirect(signInUrl)
+    } catch (error) {
+      // Fallback for invalid URLs during build time
+      return NextResponse.redirect('/auth/signin?error=no-tenant')
+    }
   }
 
   // Add tenant_id to request headers for API routes

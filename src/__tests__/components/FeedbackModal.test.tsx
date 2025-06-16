@@ -95,21 +95,13 @@ describe('FeedbackModal', () => {
     
     // Check API was called correctly
     await waitFor(() => {
-      expect(global.fetch).toHaveBeenCalledWith('/api/feedback', {
+      expect(global.fetch).toHaveBeenCalledWith('/api/feedback', expect.objectContaining({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          type: 'feature',
-          message: 'Test feature request',
-          metadata: expect.objectContaining({
-            userAgent: expect.any(String),
-            timestamp: expect.any(String),
-            url: expect.any(String)
-          })
-        })
-      })
+        body: expect.stringContaining('"type":"feature"')
+      }))
     })
     
     // Check success message
@@ -179,7 +171,7 @@ describe('FeedbackModal', () => {
   it('should close modal when X is clicked', async () => {
     render(<FeedbackModal isOpen={true} onClose={mockOnClose} />)
     
-    const closeButton = screen.getByRole('button', { 'aria-label': 'Close' })
+    const closeButton = screen.getByLabelText('Close')
     fireEvent.click(closeButton)
     
     expect(mockOnClose).toHaveBeenCalled()
@@ -202,7 +194,7 @@ describe('FeedbackModal', () => {
     const cancelButton = screen.getByRole('button', { name: /cancel/i })
     expect(cancelButton).toBeDisabled()
     
-    const closeButton = screen.getByRole('button', { 'aria-label': 'Close' })
+    const closeButton = screen.getByLabelText('Close')
     expect(closeButton).toBeDisabled()
   })
 

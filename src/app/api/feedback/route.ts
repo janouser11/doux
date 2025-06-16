@@ -59,7 +59,14 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
+    // Guard against invalid URLs during build time
+    let searchParams: URLSearchParams;
+    try {
+      searchParams = new URL(request.url).searchParams;
+    } catch (error) {
+      // Fallback for build time - use empty search params
+      searchParams = new URLSearchParams();
+    }
     const type = searchParams.get('type');
     const limit = parseInt(searchParams.get('limit') || '50');
 
