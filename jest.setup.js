@@ -1,8 +1,11 @@
 // Jest setup file
 import '@testing-library/jest-dom'
 import { jest } from '@jest/globals'
+import { TextEncoder, TextDecoder } from 'util'
 
-// Add Node.js polyfills for Anthropic SDK - removed as not needed in newer versions
+// Add Node.js polyfills for test environment
+global.TextEncoder = TextEncoder
+global.TextDecoder = TextDecoder
 
 // Mock Next.js Request/Response for API route tests
 global.Request = jest.fn()

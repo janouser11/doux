@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { AlertTriangle, CheckCircle, XCircle } from 'lucide-react'
 
 interface CreditStatus {
   current_usage: number
@@ -61,7 +62,8 @@ export function CreditDisplay({ tenantId }: CreditDisplayProps) {
   if (error || !credits) {
     return (
       <div className="flex items-center space-x-2">
-        <span className="text-sm text-red-500">⚠️ Credits unavailable</span>
+        <AlertTriangle className="w-4 h-4 text-red-500" />
+        <span className="text-sm text-red-500">Credits unavailable</span>
       </div>
     )
   }
@@ -73,14 +75,14 @@ export function CreditDisplay({ tenantId }: CreditDisplayProps) {
   }
 
   const getStatusIcon = () => {
-    if (credits.limit_reached) return '🚫'
-    if (credits.warning_threshold) return '⚠️'
-    return '✅'
+    if (credits.limit_reached) return <XCircle className="w-4 h-4" />
+    if (credits.warning_threshold) return <AlertTriangle className="w-4 h-4" />
+    return <CheckCircle className="w-4 h-4" />
   }
 
   return (
     <div className="flex items-center space-x-2">
-      <span className="text-lg">{getStatusIcon()}</span>
+      <div className={getStatusColor()}>{getStatusIcon()}</div>
       <div className="flex flex-col">
         <span className={`text-sm font-medium ${getStatusColor()}`}>
           {credits.remaining}/{credits.limit} credits

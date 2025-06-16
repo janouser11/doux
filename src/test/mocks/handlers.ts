@@ -221,4 +221,78 @@ export const handlers = [
       completion_rate: mockTasks.length > 0 ? (completed / mockTasks.length) * 100 : 0
     })
   }),
+
+  // Feedback endpoints
+  http.post('http://localhost:3001/api/feedback', async ({ request }) => {
+    const feedback = await request.json() as any
+    
+    // Validate required fields
+    if (!feedback.message || feedback.message.trim() === '') {
+      return HttpResponse.json(
+        { error: 'Message is required' },
+        { status: 400 }
+      )
+    }
+    
+    // Validate type
+    const validTypes = ['bug', 'feature', 'general', 'improvement']
+    if (feedback.type && !validTypes.includes(feedback.type)) {
+      return HttpResponse.json(
+        { error: 'Invalid feedback type' },
+        { status: 400 }
+      )
+    }
+    
+    // Success response
+    return HttpResponse.json({
+      success: true,
+      feedback: {
+        id: `feedback-${Date.now()}`,
+        type: feedback.type || 'general',
+        message: feedback.message,
+        metadata: feedback.metadata || {},
+        created_at: new Date().toISOString()
+      }
+    })
+  }),
+
+  http.get('http://localhost:3001/api/feedback', ({ request }) => {
+    const url = new URL(request.url)
+    const type = url.searchParams.get('type')
+    
+    // Mock feedback data
+    const mockFeedback = [
+      {
+        id: 'feedback-1',
+        type: 'general',
+        message: 'Great app!',
+        metadata: {},
+        created_at: new Date(Date.now() - 86400000).toISOString()
+      },
+      {
+        id: 'feedback-2',
+        type: 'bug',
+        message: 'Found a bug in task creation',
+        metadata: { severity: 'medium' },
+        created_at: new Date(Date.now() - 3600000).toISOString()
+      },
+      {
+        id: 'feedback-3',
+        type: 'feature',
+        message: 'Would love dark mode',
+        metadata: {},
+        created_at: new Date().toISOString()
+      }
+    ]
+    
+    // Filter by type if provided
+    const filtered = type 
+      ? mockFeedback.filter(f => f.type === type)
+      : mockFeedback
+    
+    return HttpResponse.json({
+      success: true,
+      feedback: filtered
+    })
+  }),
 ]

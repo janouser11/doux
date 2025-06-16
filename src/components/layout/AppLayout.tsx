@@ -10,7 +10,9 @@ import { useState, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { Session } from 'next-auth'
 import { signOut } from 'next-auth/react'
+import { MessageCircle } from 'lucide-react'
 import { CreditDisplay } from '@/components/ui/CreditDisplay'
+import { FeedbackModal } from '@/components/ui/FeedbackModal'
 
 interface AppLayoutProps {
   children: React.ReactNode
@@ -22,6 +24,7 @@ export function AppLayout({ children, session }: AppLayoutProps) {
   const pathname = usePathname()
   const [currentTab, setCurrentTab] = useState<'chat' | 'tasks'>('chat')
   const [isMobile, setIsMobile] = useState(false)
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false)
 
   // Detect mobile/tablet breakpoint
   useEffect(() => {
@@ -82,6 +85,16 @@ export function AppLayout({ children, session }: AppLayoutProps) {
             {/* User Info and Credits */}
             <div className="flex items-center space-x-4">
               <CreditDisplay tenantId={session.user.tenant_id} />
+              
+              {/* Feedback Button */}
+              <button
+                onClick={() => setShowFeedbackModal(true)}
+                className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+                title="Send Feedback"
+                aria-label="Send Feedback"
+              >
+                <MessageCircle className="w-5 h-5" />
+              </button>
               <div className="flex items-center space-x-3">
                 {session.user.image && (
                   <img
@@ -156,6 +169,12 @@ export function AppLayout({ children, session }: AppLayoutProps) {
           {children}
         </div>
       </main>
+
+      {/* Feedback Modal */}
+      <FeedbackModal 
+        isOpen={showFeedbackModal} 
+        onClose={() => setShowFeedbackModal(false)} 
+      />
     </div>
   )
 }

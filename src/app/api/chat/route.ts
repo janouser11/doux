@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
             } else {
               // Append a helpful message about having no tasks
               const existingMessage = claudeResponse.message || "I checked your tasks for you."
-              claudeResponse.message = existingMessage + "\n\nYou don't have any tasks matching that criteria. Looks like you're all caught up! 🎉"
+              claudeResponse.message = existingMessage + "\n\nYou don't have any tasks matching that criteria. Looks like you're all caught up!"
             }
             break
             

@@ -6,6 +6,8 @@ import { checkAndDeductCredit } from './credits'
 
 const anthropic = new Anthropic({
   apiKey: process.env.CLAUDE_API_KEY!,
+  // Allow browser-like environments for testing
+  dangerouslyAllowBrowser: process.env.NODE_ENV === 'test',
 })
 
 const SYSTEM_PROMPT_TEMPLATE = `You are a helpful personal task management assistant. Today is {{CURRENT_DATE}} in {{TIMEZONE}} timezone.
@@ -73,7 +75,7 @@ export async function processMessage(
         const creditResult = await checkAndDeductCredit(tenantId, 'claude_api_call')
         if (!creditResult.allowed) {
           return {
-            message: `🚫 ${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily credits. Please try again tomorrow or upgrade your plan.`
+            message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily credits. Please try again tomorrow or upgrade your plan.`
           }
         }
       } catch (error) {
