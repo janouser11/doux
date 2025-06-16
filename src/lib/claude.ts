@@ -6,6 +6,8 @@ import { checkAndDeductCredit } from './credits'
 
 const anthropic = new Anthropic({
   apiKey: process.env.CLAUDE_API_KEY!,
+  // Allow browser-like environments for testing
+  dangerouslyAllowBrowser: process.env.NODE_ENV === 'test',
 })
 
 const SYSTEM_PROMPT_TEMPLATE = `You are a helpful personal task management assistant. Today is {{CURRENT_DATE}} in {{TIMEZONE}} timezone.

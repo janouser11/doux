@@ -32,7 +32,8 @@ const customJestConfig = {
     '^@/(.*)$': '<rootDir>/src/$1',
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
     '^jose': '<rootDir>/src/test/mocks/jose-mock.js',
-    '^openid-client': '<rootDir>/src/test/mocks/openid-client-mock.js'
+    '^openid-client': '<rootDir>/src/test/mocks/openid-client-mock.js',
+    '^next/server$': '<rootDir>/src/test/mocks/next-server-mock.js'
   },
   transformIgnorePatterns: [
     'node_modules/(?!(jose|openid-client|oidc-token-hash|@panva)/)'
