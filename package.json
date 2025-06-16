@@ -19,7 +19,8 @@
     "test:e2e:ui": "NODE_ENV=test playwright test --ui",
     "version:patch": "node scripts/bump-version.js patch",
     "version:minor": "node scripts/bump-version.js minor",
-    "version:major": "node scripts/bump-version.js major"
+    "version:major": "node scripts/bump-version.js major",
+    "deploy": "node scripts/deploy.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.54.0",
@@ -51,6 +52,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.0.1",
+    "chalk": "^4.1.2",
     "eslint": "^8",
     "eslint-config-next": "14.0.0",
     "jest": "^30.0.0",

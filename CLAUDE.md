@@ -58,6 +58,12 @@ npm run test:e2e     # Run end-to-end tests
 npm run dev:test     # Start test server on port 3001
 ```
 
+**Deployment:**
+
+```bash
+npm run deploy       # Automated deployment: dev → CI/CD → main → production
+```
+
 **Database:**
 
 - Run `database.sql` in your Supabase SQL Editor to set up the schema
@@ -130,6 +136,18 @@ npm run dev:test     # Start test server on port 3001
 - Context includes recent tasks and user patterns
 - Handles create, update, delete, query, and bulk operations
 - **Safety limits**: Max 10 API calls per test run to prevent credit consumption
+
+### OAuth Authentication
+
+- **Google OAuth Client**: Single client supports both production and staging
+- **Client ID**: `783838980025-cpellr9ho354tgivu29qqbua3r5fsrrf.apps.googleusercontent.com`
+- **Authorized Origins**: 
+  - Production: `https://doux.today`
+  - Staging: `https://doux-qcinum66a-janouser11s-projects.vercel.app`
+- **Redirect URIs**:
+  - Production: `https://doux.today/api/auth/callback/google`
+  - Staging: `https://doux-qcinum66a-janouser11s-projects.vercel.app/api/auth/callback/google`
+- **Environment Variables**: All OAuth credentials configured in both Production and Preview environments on Vercel
 
 ## Testing Strategy
 
