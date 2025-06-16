@@ -25,7 +25,10 @@ declare module 'next-auth' {
 }
 
 export const authOptions: NextAuthOptions = {
-  providers: process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET ? [
+  providers: (process.env.GOOGLE_CLIENT_ID && 
+              process.env.GOOGLE_CLIENT_SECRET && 
+              process.env.GOOGLE_CLIENT_ID !== 'placeholder-google-client-id' &&
+              process.env.GOOGLE_CLIENT_SECRET !== 'placeholder-google-client-secret') ? [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
@@ -37,10 +40,18 @@ export const authOptions: NextAuthOptions = {
     maxAge: 24 * 60 * 60, // 24 hours
   },
   
+  pages: {
+    signIn: '/auth/signin',
+    error: '/auth/error',
+  },
+  
   callbacks: {
     async signIn({ user, account, profile }) {
       // Skip authentication logic in build environment when no providers configured
-      if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+      if (!process.env.GOOGLE_CLIENT_ID || 
+          !process.env.GOOGLE_CLIENT_SECRET ||
+          process.env.GOOGLE_CLIENT_ID === 'placeholder-google-client-id' ||
+          process.env.GOOGLE_CLIENT_SECRET === 'placeholder-google-client-secret') {
         return false
       }
       
@@ -74,7 +85,10 @@ export const authOptions: NextAuthOptions = {
     
     async jwt({ token, user, account }) {
       // Skip in build environment when no providers configured
-      if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+      if (!process.env.GOOGLE_CLIENT_ID || 
+          !process.env.GOOGLE_CLIENT_SECRET ||
+          process.env.GOOGLE_CLIENT_ID === 'placeholder-google-client-id' ||
+          process.env.GOOGLE_CLIENT_SECRET === 'placeholder-google-client-secret') {
         return token
       }
       
@@ -112,11 +126,6 @@ export const authOptions: NextAuthOptions = {
       
       return session
     },
-  },
-  
-  pages: {
-    signIn: '/auth/signin',
-    error: '/auth/error',
   },
   
   events: {
