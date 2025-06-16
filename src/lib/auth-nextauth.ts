@@ -24,6 +24,11 @@ declare module 'next-auth' {
   }
 }
 
+// Debug environment variables
+console.log('NextAuth Debug - GOOGLE_CLIENT_ID:', process.env.GOOGLE_CLIENT_ID ? `${process.env.GOOGLE_CLIENT_ID.substring(0, 20)}...` : 'undefined')
+console.log('NextAuth Debug - GOOGLE_CLIENT_SECRET:', process.env.GOOGLE_CLIENT_SECRET ? 'defined' : 'undefined')
+console.log('NextAuth Debug - NEXTAUTH_URL:', process.env.NEXTAUTH_URL)
+
 export const authOptions: NextAuthOptions = {
   providers: (process.env.GOOGLE_CLIENT_ID && 
               process.env.GOOGLE_CLIENT_SECRET && 
@@ -32,8 +37,21 @@ export const authOptions: NextAuthOptions = {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      authorization: {
+        url: "https://accounts.google.com/oauth/authorize",
+        params: {
+          scope: "openid email profile",
+          response_type: "code",
+          // Include bypass parameter in the redirect_uri that gets sent to Google
+          redirect_uri: process.env.VERCEL_PROTECTION_BYPASS 
+            ? `${process.env.NEXTAUTH_URL}/api/auth/callback/google?x-vercel-protection-bypass=${process.env.VERCEL_PROTECTION_BYPASS}`
+            : `${process.env.NEXTAUTH_URL}/api/auth/callback/google`
+        }
+      }
     }),
   ] : [],
+  
+  debug: process.env.NODE_ENV === 'development',
   
   session: {
     strategy: 'jwt',
