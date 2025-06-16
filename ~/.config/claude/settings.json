@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allowedTools": [
+      "bash",
+      "read", 
+      "write",
+      "edit",
+      "multiedit",
+      "glob",
+      "grep",
+      "ls",
+      "task",
+      "todoread",
+      "todowrite",
+      "notebookread",
+      "notebookedit",
+      "webfetch",
+      "websearch"
+    ],
+    "deniedTools": []
+  },
+  "includeCoAuthoredBy": false,
+  "cleanupPeriodDays": 30,
+  "env": {
+    "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "false"
+  }
+}

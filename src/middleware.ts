@@ -4,6 +4,31 @@ import { getToken } from 'next-auth/jwt'
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   
+  // Debug logging for all requests
+  console.log('Middleware - Request:', pathname, request.nextUrl.search)
+  console.log('Middleware - VERCEL_PROTECTION_BYPASS exists:', !!process.env.VERCEL_PROTECTION_BYPASS)
+  
+  // Handle Vercel Protection Bypass for all /api/auth requests
+  if (pathname.startsWith('/api/auth')) {
+    console.log('Middleware - Auth request detected:', pathname)
+    
+    if (process.env.VERCEL_PROTECTION_BYPASS) {
+      console.log('Middleware - Bypass env var found:', process.env.VERCEL_PROTECTION_BYPASS.substring(0, 10) + '...')
+      const url = request.nextUrl.clone()
+      
+      if (!url.searchParams.has('x-vercel-protection-bypass')) {
+        console.log('Middleware - Adding bypass parameter to:', url.toString())
+        url.searchParams.set('x-vercel-protection-bypass', process.env.VERCEL_PROTECTION_BYPASS)
+        console.log('Middleware - Redirecting to:', url.toString())
+        return NextResponse.redirect(url)
+      } else {
+        console.log('Middleware - Bypass parameter already exists')
+      }
+    } else {
+      console.log('Middleware - No bypass env var found')
+    }
+  }
+  
   // Add security headers
   const response = NextResponse.next()
   
