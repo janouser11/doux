@@ -1,0 +1,130 @@
+1935867b6fc9c2714e3089cac82bfb7a
+/**
+ * Tests for ChatInput component
+ * Covers accessibility, responsive design, and functionality
+ */ "use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+const _jsxruntime = require("react/jsx-runtime");
+const _react = /*#__PURE__*/ _interop_require_default(require("react"));
+const _react1 = require("@testing-library/react");
+const _userevent = /*#__PURE__*/ _interop_require_default(require("@testing-library/user-event"));
+const _globals = require("@jest/globals");
+const _ChatInput = require("../../components/chat/ChatInput");
+function _interop_require_default(obj) {
+    return obj && obj.__esModule ? obj : {
+        default: obj
+    };
+}
+describe('ChatInput', ()=>{
+    const mockOnSendMessage = _globals.jest.fn();
+    beforeEach(()=>{
+        mockOnSendMessage.mockClear();
+    });
+    test('renders with correct placeholder', ()=>{
+        (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_ChatInput.ChatInput, {
+            onSendMessage: mockOnSendMessage,
+            placeholder: "Test placeholder"
+        }));
+        const textarea = _react1.screen.getByPlaceholderText('Test placeholder');
+        expect(textarea).toBeInTheDocument();
+    });
+    test('sends message when form is submitted', async ()=>{
+        const user = _userevent.default.setup();
+        (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_ChatInput.ChatInput, {
+            onSendMessage: mockOnSendMessage
+        }));
+        const textarea = _react1.screen.getByRole('textbox');
+        const submitButton = _react1.screen.getByRole('button', {
+            name: /send/i
+        });
+        await user.type(textarea, 'Test message');
+        await user.click(submitButton);
+        expect(mockOnSendMessage).toHaveBeenCalledWith('Test message');
+    });
+    test('clears input after sending message', async ()=>{
+        const user = _userevent.default.setup();
+        (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_ChatInput.ChatInput, {
+            onSendMessage: mockOnSendMessage
+        }));
+        const textarea = _react1.screen.getByRole('textbox');
+        await user.type(textarea, 'Test message');
+        await user.click(_react1.screen.getByRole('button', {
+            name: /send/i
+        }));
+        expect(textarea).toHaveValue('');
+    });
+    test('sends message on Enter key press', async ()=>{
+        const user = _userevent.default.setup();
+        (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_ChatInput.ChatInput, {
+            onSendMessage: mockOnSendMessage
+        }));
+        const textarea = _react1.screen.getByRole('textbox');
+        await user.type(textarea, 'Test message{enter}');
+        expect(mockOnSendMessage).toHaveBeenCalledWith('Test message');
+    });
+    test('adds new line on Shift+Enter', async ()=>{
+        const user = _userevent.default.setup();
+        (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_ChatInput.ChatInput, {
+            onSendMessage: mockOnSendMessage
+        }));
+        const textarea = _react1.screen.getByRole('textbox');
+        // Type Line 1, then Shift+Enter, then Line 2
+        await user.type(textarea, 'Line 1');
+        await user.keyboard('{Shift>}{Enter}{/Shift}');
+        await user.type(textarea, 'Line 2');
+        expect(textarea).toHaveValue('Line 1\nLine 2');
+        expect(mockOnSendMessage).not.toHaveBeenCalled();
+    });
+    test('does not send empty messages', async ()=>{
+        const user = _userevent.default.setup();
+        (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_ChatInput.ChatInput, {
+            onSendMessage: mockOnSendMessage
+        }));
+        const submitButton = _react1.screen.getByRole('button', {
+            name: /send/i
+        });
+        await user.click(submitButton);
+        expect(mockOnSendMessage).not.toHaveBeenCalled();
+    });
+    test('does not send whitespace-only messages', async ()=>{
+        const user = _userevent.default.setup();
+        (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_ChatInput.ChatInput, {
+            onSendMessage: mockOnSendMessage
+        }));
+        const textarea = _react1.screen.getByRole('textbox');
+        const submitButton = _react1.screen.getByRole('button', {
+            name: /send/i
+        });
+        await user.type(textarea, '   ');
+        await user.click(submitButton);
+        expect(mockOnSendMessage).not.toHaveBeenCalled();
+    });
+    test('disables input when loading', ()=>{
+        (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_ChatInput.ChatInput, {
+            onSendMessage: mockOnSendMessage,
+            isLoading: true
+        }));
+        const textarea = _react1.screen.getByRole('textbox');
+        const submitButton = _react1.screen.getByRole('button', {
+            name: /send/i
+        });
+        expect(textarea).toBeDisabled();
+        expect(submitButton).toBeDisabled();
+    });
+    test('trims message before sending', async ()=>{
+        const user = _userevent.default.setup();
+        (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_ChatInput.ChatInput, {
+            onSendMessage: mockOnSendMessage
+        }));
+        const textarea = _react1.screen.getByRole('textbox');
+        await user.type(textarea, '  Test message  ');
+        await user.click(_react1.screen.getByRole('button', {
+            name: /send/i
+        }));
+        expect(mockOnSendMessage).toHaveBeenCalledWith('Test message');
+    });
+});
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIi9Vc2Vycy9hamFub3VzZWsvZ2l0aHViL2RvdXgvc3JjL19fdGVzdHNfXy9jb21wb25lbnRzL0NoYXRJbnB1dC50ZXN0LnRzeCJdLCJzb3VyY2VzQ29udGVudCI6WyIvKipcbiAqIFRlc3RzIGZvciBDaGF0SW5wdXQgY29tcG9uZW50XG4gKiBDb3ZlcnMgYWNjZXNzaWJpbGl0eSwgcmVzcG9uc2l2ZSBkZXNpZ24sIGFuZCBmdW5jdGlvbmFsaXR5XG4gKi9cblxuaW1wb3J0IFJlYWN0IGZyb20gJ3JlYWN0J1xuaW1wb3J0IHsgcmVuZGVyLCBzY3JlZW4sIGZpcmVFdmVudCwgd2FpdEZvciB9IGZyb20gJ0B0ZXN0aW5nLWxpYnJhcnkvcmVhY3QnXG5pbXBvcnQgdXNlckV2ZW50IGZyb20gJ0B0ZXN0aW5nLWxpYnJhcnkvdXNlci1ldmVudCdcbmltcG9ydCB7IGplc3QgfSBmcm9tICdAamVzdC9nbG9iYWxzJ1xuaW1wb3J0IHsgQ2hhdElucHV0IH0gZnJvbSAnQC9jb21wb25lbnRzL2NoYXQvQ2hhdElucHV0J1xuXG5kZXNjcmliZSgnQ2hhdElucHV0JywgKCkgPT4ge1xuICBjb25zdCBtb2NrT25TZW5kTWVzc2FnZSA9IGplc3QuZm4oKVxuXG4gIGJlZm9yZUVhY2goKCkgPT4ge1xuICAgIG1vY2tPblNlbmRNZXNzYWdlLm1vY2tDbGVhcigpXG4gIH0pXG5cbiAgdGVzdCgncmVuZGVycyB3aXRoIGNvcnJlY3QgcGxhY2Vob2xkZXInLCAoKSA9PiB7XG4gICAgcmVuZGVyKDxDaGF0SW5wdXQgb25TZW5kTWVzc2FnZT17bW9ja09uU2VuZE1lc3NhZ2V9IHBsYWNlaG9sZGVyPVwiVGVzdCBwbGFjZWhvbGRlclwiIC8+KVxuICAgIFxuICAgIGNvbnN0IHRleHRhcmVhID0gc2NyZWVuLmdldEJ5UGxhY2Vob2xkZXJUZXh0KCdUZXN0IHBsYWNlaG9sZGVyJylcbiAgICBleHBlY3QodGV4dGFyZWEpLnRvQmVJblRoZURvY3VtZW50KClcbiAgfSlcblxuICB0ZXN0KCdzZW5kcyBtZXNzYWdlIHdoZW4gZm9ybSBpcyBzdWJtaXR0ZWQnLCBhc3luYyAoKSA9PiB7XG4gICAgY29uc3QgdXNlciA9IHVzZXJFdmVudC5zZXR1cCgpXG4gICAgcmVuZGVyKDxDaGF0SW5wdXQgb25TZW5kTWVzc2FnZT17bW9ja09uU2VuZE1lc3NhZ2V9IC8+KVxuICAgIFxuICAgIGNvbnN0IHRleHRhcmVhID0gc2NyZWVuLmdldEJ5Um9sZSgndGV4dGJveCcpXG4gICAgY29uc3Qgc3VibWl0QnV0dG9uID0gc2NyZWVuLmdldEJ5Um9sZSgnYnV0dG9uJywgeyBuYW1lOiAvc2VuZC9pIH0pXG4gICAgXG4gICAgYXdhaXQgdXNlci50eXBlKHRleHRhcmVhLCAnVGVzdCBtZXNzYWdlJylcbiAgICBhd2FpdCB1c2VyLmNsaWNrKHN1Ym1pdEJ1dHRvbilcbiAgICBcbiAgICBleHBlY3QobW9ja09uU2VuZE1lc3NhZ2UpLnRvSGF2ZUJlZW5DYWxsZWRXaXRoKCdUZXN0IG1lc3NhZ2UnKVxuICB9KVxuXG4gIHRlc3QoJ2NsZWFycyBpbnB1dCBhZnRlciBzZW5kaW5nIG1lc3NhZ2UnLCBhc3luYyAoKSA9PiB7XG4gICAgY29uc3QgdXNlciA9IHVzZXJFdmVudC5zZXR1cCgpXG4gICAgcmVuZGVyKDxDaGF0SW5wdXQgb25TZW5kTWVzc2FnZT17bW9ja09uU2VuZE1lc3NhZ2V9IC8+KVxuICAgIFxuICAgIGNvbnN0IHRleHRhcmVhID0gc2NyZWVuLmdldEJ5Um9sZSgndGV4dGJveCcpXG4gICAgXG4gICAgYXdhaXQgdXNlci50eXBlKHRleHRhcmVhLCAnVGVzdCBtZXNzYWdlJylcbiAgICBhd2FpdCB1c2VyLmNsaWNrKHNjcmVlbi5nZXRCeVJvbGUoJ2J1dHRvbicsIHsgbmFtZTogL3NlbmQvaSB9KSlcbiAgICBcbiAgICBleHBlY3QodGV4dGFyZWEpLnRvSGF2ZVZhbHVlKCcnKVxuICB9KVxuXG4gIHRlc3QoJ3NlbmRzIG1lc3NhZ2Ugb24gRW50ZXIga2V5IHByZXNzJywgYXN5bmMgKCkgPT4ge1xuICAgIGNvbnN0IHVzZXIgPSB1c2VyRXZlbnQuc2V0dXAoKVxuICAgIHJlbmRlcig8Q2hhdElucHV0IG9uU2VuZE1lc3NhZ2U9e21vY2tPblNlbmRNZXNzYWdlfSAvPilcbiAgICBcbiAgICBjb25zdCB0ZXh0YXJlYSA9IHNjcmVlbi5nZXRCeVJvbGUoJ3RleHRib3gnKVxuICAgIFxuICAgIGF3YWl0IHVzZXIudHlwZSh0ZXh0YXJlYSwgJ1Rlc3QgbWVzc2FnZXtlbnRlcn0nKVxuICAgIFxuICAgIGV4cGVjdChtb2NrT25TZW5kTWVzc2FnZSkudG9IYXZlQmVlbkNhbGxlZFdpdGgoJ1Rlc3QgbWVzc2FnZScpXG4gIH0pXG5cbiAgdGVzdCgnYWRkcyBuZXcgbGluZSBvbiBTaGlmdCtFbnRlcicsIGFzeW5jICgpID0+IHtcbiAgICBjb25zdCB1c2VyID0gdXNlckV2ZW50LnNldHVwKClcbiAgICByZW5kZXIoPENoYXRJbnB1dCBvblNlbmRNZXNzYWdlPXttb2NrT25TZW5kTWVzc2FnZX0gLz4pXG4gICAgXG4gICAgY29uc3QgdGV4dGFyZWEgPSBzY3JlZW4uZ2V0QnlSb2xlKCd0ZXh0Ym94JylcbiAgICBcbiAgICAvLyBUeXBlIExpbmUgMSwgdGhlbiBTaGlmdCtFbnRlciwgdGhlbiBMaW5lIDJcbiAgICBhd2FpdCB1c2VyLnR5cGUodGV4dGFyZWEsICdMaW5lIDEnKVxuICAgIGF3YWl0IHVzZXIua2V5Ym9hcmQoJ3tTaGlmdD59e0VudGVyfXsvU2hpZnR9JylcbiAgICBhd2FpdCB1c2VyLnR5cGUodGV4dGFyZWEsICdMaW5lIDInKVxuICAgIFxuICAgIGV4cGVjdCh0ZXh0YXJlYSkudG9IYXZlVmFsdWUoJ0xpbmUgMVxcbkxpbmUgMicpXG4gICAgZXhwZWN0KG1vY2tPblNlbmRNZXNzYWdlKS5ub3QudG9IYXZlQmVlbkNhbGxlZCgpXG4gIH0pXG5cbiAgdGVzdCgnZG9lcyBub3Qgc2VuZCBlbXB0eSBtZXNzYWdlcycsIGFzeW5jICgpID0+IHtcbiAgICBjb25zdCB1c2VyID0gdXNlckV2ZW50LnNldHVwKClcbiAgICByZW5kZXIoPENoYXRJbnB1dCBvblNlbmRNZXNzYWdlPXttb2NrT25TZW5kTWVzc2FnZX0gLz4pXG4gICAgXG4gICAgY29uc3Qgc3VibWl0QnV0dG9uID0gc2NyZWVuLmdldEJ5Um9sZSgnYnV0dG9uJywgeyBuYW1lOiAvc2VuZC9pIH0pXG4gICAgXG4gICAgYXdhaXQgdXNlci5jbGljayhzdWJtaXRCdXR0b24pXG4gICAgXG4gICAgZXhwZWN0KG1vY2tPblNlbmRNZXNzYWdlKS5ub3QudG9IYXZlQmVlbkNhbGxlZCgpXG4gIH0pXG5cbiAgdGVzdCgnZG9lcyBub3Qgc2VuZCB3aGl0ZXNwYWNlLW9ubHkgbWVzc2FnZXMnLCBhc3luYyAoKSA9PiB7XG4gICAgY29uc3QgdXNlciA9IHVzZXJFdmVudC5zZXR1cCgpXG4gICAgcmVuZGVyKDxDaGF0SW5wdXQgb25TZW5kTWVzc2FnZT17bW9ja09uU2VuZE1lc3NhZ2V9IC8+KVxuICAgIFxuICAgIGNvbnN0IHRleHRhcmVhID0gc2NyZWVuLmdldEJ5Um9sZSgndGV4dGJveCcpXG4gICAgY29uc3Qgc3VibWl0QnV0dG9uID0gc2NyZWVuLmdldEJ5Um9sZSgnYnV0dG9uJywgeyBuYW1lOiAvc2VuZC9pIH0pXG4gICAgXG4gICAgYXdhaXQgdXNlci50eXBlKHRleHRhcmVhLCAnICAgJylcbiAgICBhd2FpdCB1c2VyLmNsaWNrKHN1Ym1pdEJ1dHRvbilcbiAgICBcbiAgICBleHBlY3QobW9ja09uU2VuZE1lc3NhZ2UpLm5vdC50b0hhdmVCZWVuQ2FsbGVkKClcbiAgfSlcblxuICB0ZXN0KCdkaXNhYmxlcyBpbnB1dCB3aGVuIGxvYWRpbmcnLCAoKSA9PiB7XG4gICAgcmVuZGVyKDxDaGF0SW5wdXQgb25TZW5kTWVzc2FnZT17bW9ja09uU2VuZE1lc3NhZ2V9IGlzTG9hZGluZz17dHJ1ZX0gLz4pXG4gICAgXG4gICAgY29uc3QgdGV4dGFyZWEgPSBzY3JlZW4uZ2V0QnlSb2xlKCd0ZXh0Ym94JylcbiAgICBjb25zdCBzdWJtaXRCdXR0b24gPSBzY3JlZW4uZ2V0QnlSb2xlKCdidXR0b24nLCB7IG5hbWU6IC9zZW5kL2kgfSlcbiAgICBcbiAgICBleHBlY3QodGV4dGFyZWEpLnRvQmVEaXNhYmxlZCgpXG4gICAgZXhwZWN0KHN1Ym1pdEJ1dHRvbikudG9CZURpc2FibGVkKClcbiAgfSlcblxuICB0ZXN0KCd0cmltcyBtZXNzYWdlIGJlZm9yZSBzZW5kaW5nJywgYXN5bmMgKCkgPT4ge1xuICAgIGNvbnN0IHVzZXIgPSB1c2VyRXZlbnQuc2V0dXAoKVxuICAgIHJlbmRlcig8Q2hhdElucHV0IG9uU2VuZE1lc3NhZ2U9e21vY2tPblNlbmRNZXNzYWdlfSAvPilcbiAgICBcbiAgICBjb25zdCB0ZXh0YXJlYSA9IHNjcmVlbi5nZXRCeVJvbGUoJ3RleHRib3gnKVxuICAgIFxuICAgIGF3YWl0IHVzZXIudHlwZSh0ZXh0YXJlYSwgJyAgVGVzdCBtZXNzYWdlICAnKVxuICAgIGF3YWl0IHVzZXIuY2xpY2soc2NyZWVuLmdldEJ5Um9sZSgnYnV0dG9uJywgeyBuYW1lOiAvc2VuZC9pIH0pKVxuICAgIFxuICAgIGV4cGVjdChtb2NrT25TZW5kTWVzc2FnZSkudG9IYXZlQmVlbkNhbGxlZFdpdGgoJ1Rlc3QgbWVzc2FnZScpXG4gIH0pXG59KSJdLCJuYW1lcyI6WyJkZXNjcmliZSIsIm1vY2tPblNlbmRNZXNzYWdlIiwiamVzdCIsImZuIiwiYmVmb3JlRWFjaCIsIm1vY2tDbGVhciIsInRlc3QiLCJyZW5kZXIiLCJDaGF0SW5wdXQiLCJvblNlbmRNZXNzYWdlIiwicGxhY2Vob2xkZXIiLCJ0ZXh0YXJlYSIsInNjcmVlbiIsImdldEJ5UGxhY2Vob2xkZXJUZXh0IiwiZXhwZWN0IiwidG9CZUluVGhlRG9jdW1lbnQiLCJ1c2VyIiwidXNlckV2ZW50Iiwic2V0dXAiLCJnZXRCeVJvbGUiLCJzdWJtaXRCdXR0b24iLCJuYW1lIiwidHlwZSIsImNsaWNrIiwidG9IYXZlQmVlbkNhbGxlZFdpdGgiLCJ0b0hhdmVWYWx1ZSIsImtleWJvYXJkIiwibm90IiwidG9IYXZlQmVlbkNhbGxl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

@@ -94,7 +94,7 @@ export async function processMessage(
     console.log('API Key prefix:', process.env.CLAUDE_API_KEY?.substring(0, 10))
     
     const response = await anthropic.messages.create({
-      model: 'claude-3-5-haiku-20241022',
+      model: 'claude-sonnet-4-20250514',
       max_tokens: 1000,
       system: systemPrompt,
       messages: [

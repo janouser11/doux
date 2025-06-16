@@ -13,6 +13,7 @@ import { signOut } from 'next-auth/react'
 import { MessageCircle } from 'lucide-react'
 import { CreditDisplay } from '@/components/ui/CreditDisplay'
 import { FeedbackModal } from '@/components/ui/FeedbackModal'
+import { formatVersionForDisplay } from '@/lib/version-formatter'
 
 interface AppLayoutProps {
   children: React.ReactNode
@@ -73,22 +74,22 @@ export function AppLayout({ children, session }: AppLayoutProps) {
               <div className="flex items-center space-x-2">
                 <span className="px-2 py-1 text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded-full">
                   {(() => {
-                    const version = process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0'
-                    const env = process.env.NODE_ENV
+                    // Get version from env var, or fallback to package.json version
+                    let version = process.env.NEXT_PUBLIC_APP_VERSION
                     
-                    // Clean up version format
-                    if (version.includes('Beta') || version.includes('beta')) {
-                      return version // Already has Beta designation
+                    // In development/test, fallback to package.json if env var not set
+                    if (!version && (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test')) {
+                      try {
+                        // This will be replaced at build time with the actual version
+                        version = require('../../../package.json').version
+                      } catch {
+                        version = '1.0.0'
+                      }
+                    } else if (!version) {
+                      version = '1.0.0' // Final fallback
                     }
                     
-                    // Add appropriate suffix based on environment
-                    if (env === 'development') {
-                      return `v${version}-dev`
-                    } else if (version.includes('-beta') || version.includes('-rc')) {
-                      return `v${version}`
-                    } else {
-                      return `v${version}-beta`
-                    }
+                    return formatVersionForDisplay(version || '1.0.0', process.env.NODE_ENV || 'production')
                   })()}
                 </span>
                 {process.env.NODE_ENV === 'development' && (

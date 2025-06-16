@@ -1,0 +1,1926 @@
+561be4f88fda2e85c752fc2d4e2c86cf
+'use client';
+"use strict";
+
+/* istanbul ignore next */
+function cov_2idkffaupq() {
+  var path = "/Users/ajanousek/github/doux/src/components/ErrorBoundary.tsx";
+  var hash = "47c81a86254e0600c871db198118842921070d9d";
+  var global = new Function("return this")();
+  var gcv = "__coverage__";
+  var coverageData = {
+    path: "/Users/ajanousek/github/doux/src/components/ErrorBoundary.tsx",
+    statementMap: {
+      "0": {
+        start: {
+          line: 3,
+          column: 0
+        },
+        end: {
+          line: 5,
+          column: 3
+        }
+      },
+      "1": {
+        start: {
+          line: 7,
+          column: 4
+        },
+        end: {
+          line: 10,
+          column: 7
+        }
+      },
+      "2": {
+        start: {
+          line: 7,
+          column: 24
+        },
+        end: {
+          line: 10,
+          column: 7
+        }
+      },
+      "3": {
+        start: {
+          line: 12,
+          column: 0
+        },
+        end: {
+          line: 19,
+          column: 3
+        }
+      },
+      "4": {
+        start: {
+          line: 14,
+          column: 8
+        },
+        end: {
+          line: 14,
+          column: 29
+        }
+      },
+      "5": {
+        start: {
+          line: 17,
+          column: 8
+        },
+        end: {
+          line: 17,
+          column: 31
+        }
+      },
+      "6": {
+        start: {
+          line: 20,
+          column: 20
+        },
+        end: {
+          line: 20,
+          column: 48
+        }
+      },
+      "7": {
+        start: {
+          line: 21,
+          column: 29
+        },
+        end: {
+          line: 21,
+          column: 72
+        }
+      },
+      "8": {
+        start: {
+          line: 22,
+          column: 16
+        },
+        end: {
+          line: 22,
+          column: 38
+        }
+      },
+      "9": {
+        start: {
+          line: 24,
+          column: 4
+        },
+        end: {
+          line: 24,
+          column: 51
+        }
+      },
+      "10": {
+        start: {
+          line: 24,
+          column: 39
+        },
+        end: {
+          line: 24,
+          column: 51
+        }
+      },
+      "11": {
+        start: {
+          line: 25,
+          column: 28
+        },
+        end: {
+          line: 25,
+          column: 41
+        }
+      },
+      "12": {
+        start: {
+          line: 26,
+          column: 27
+        },
+        end: {
+          line: 26,
+          column: 40
+        }
+      },
+      "13": {
+        start: {
+          line: 27,
+          column: 4
+        },
+        end: {
+          line: 29,
+          column: 20
+        }
+      },
+      "14": {
+        start: {
+          line: 28,
+          column: 8
+        },
+        end: {
+          line: 28,
+          column: 66
+        }
+      },
+      "15": {
+        start: {
+          line: 32,
+          column: 4
+        },
+        end: {
+          line: 34,
+          column: 5
+        }
+      },
+      "16": {
+        start: {
+          line: 33,
+          column: 8
+        },
+        end: {
+          line: 33,
+          column: 19
+        }
+      },
+      "17": {
+        start: {
+          line: 35,
+          column: 4
+        },
+        end: {
+          line: 39,
+          column: 5
+        }
+      },
+      "18": {
+        start: {
+          line: 36,
+          column: 8
+        },
+        end: {
+          line: 38,
+          column: 10
+        }
+      },
+      "19": {
+        start: {
+          line: 40,
+          column: 16
+        },
+        end: {
+          line: 40,
+          column: 53
+        }
+      },
+      "20": {
+        start: {
+          line: 41,
+          column: 4
+        },
+        end: {
+          line: 43,
+          column: 5
+        }
+      },
+      "21": {
+        start: {
+          line: 42,
+          column: 8
+        },
+        end: {
+          line: 42,
+          column: 30
+        }
+      },
+      "22": {
+        start: {
+          line: 44,
+          column: 17
+        },
+        end: {
+          line: 46,
+          column: 5
+        }
+      },
+      "23": {
+        start: {
+          line: 47,
+          column: 32
+        },
+        end: {
+          line: 47,
+          column: 88
+        }
+      },
+      "24": {
+        start: {
+          line: 48,
+          column: 4
+        },
+        end: {
+          line: 57,
+          column: 5
+        }
+      },
+      "25": {
+        start: {
+          line: 49,
+          column: 8
+        },
+        end: {
+          line: 56,
+          column: 9
+        }
+      },
+      "26": {
+        start: {
+          line: 50,
+          column: 23
+        },
+        end: {
+          line: 50,
+          column: 95
+        }
+      },
+      "27": {
+        start: {
+          line: 51,
+          column: 12
+        },
+        end: {
+          line: 55,
+          column: 13
+        }
+      },
+      "28": {
+        start: {
+          line: 52,
+          column: 16
+        },
+        end: {
+          line: 52,
+          column: 57
+        }
+      },
+      "29": {
+        start: {
+          line: 54,
+          column: 16
+        },
+        end: {
+          line: 54,
+          column: 39
+        }
+      },
+      "30": {
+        start: {
+          line: 58,
+          column: 4
+        },
+        end: {
+          line: 58,
+          column: 25
+        }
+      },
+      "31": {
+        start: {
+          line: 59,
+          column: 4
+        },
+        end: {
+          line: 61,
+          column: 5
+        }
+      },
+      "32": {
+        start: {
+          line: 60,
+          column: 8
+        },
+        end: {
+          line: 60,
+          column: 31
+        }
+      },
+      "33": {
+        start: {
+          line: 62,
+          column: 4
+        },
+        end: {
+          line: 62,
+          column: 18
+        }
+      },
+      "34": {
+        start: {
+          line: 66,
+          column: 8
+        },
+        end: {
+          line: 71,
+          column: 10
+        }
+      },
+      "35": {
+        start: {
+          line: 67,
+          column: 12
+        },
+        end: {
+          line: 70,
+          column: 15
+        }
+      },
+      "36": {
+        start: {
+          line: 72,
+          column: 8
+        },
+        end: {
+          line: 74,
+          column: 10
+        }
+      },
+      "37": {
+        start: {
+          line: 77,
+          column: 8
+        },
+        end: {
+          line: 80,
+          column: 10
+        }
+      },
+      "38": {
+        start: {
+          line: 83,
+          column: 8
+        },
+        end: {
+          line: 83,
+          column: 74
+        }
+      },
+      "39": {
+        start: {
+          line: 84,
+          column: 8
+        },
+        end: {
+          line: 84,
+          column: 47
+        }
+      },
+      "40": {
+        start: {
+          line: 87,
+          column: 8
+        },
+        end: {
+          line: 146,
+          column: 9
+        }
+      },
+      "41": {
+        start: {
+          line: 88,
+          column: 12
+        },
+        end: {
+          line: 90,
+          column: 13
+        }
+      },
+      "42": {
+        start: {
+          line: 89,
+          column: 16
+        },
+        end: {
+          line: 89,
+          column: 43
+        }
+      },
+      "43": {
+        start: {
+          line: 91,
+          column: 12
+        },
+        end: {
+          line: 145,
+          column: 15
+        }
+      },
+      "44": {
+        start: {
+          line: 147,
+          column: 8
+        },
+        end: {
+          line: 147,
+          column: 35
+        }
+      },
+      "45": {
+        start: {
+          line: 151,
+          column: 24
+        },
+        end: {
+          line: 155,
+          column: 5
+        }
+      },
+      "46": {
+        start: {
+          line: 152,
+          column: 8
+        },
+        end: {
+          line: 152,
+          column: 74
+        }
+      },
+      "47": {
+        start: {
+          line: 156,
+          column: 4
+        },
+        end: {
+          line: 156,
+          column: 23
+        }
+      }
+    },
+    fnMap: {
+      "0": {
+        name: "_export",
+        decl: {
+          start: {
+            line: 6,
+            column: 9
+          },
+          end: {
+            line: 6,
+            column: 16
+          }
+        },
+        loc: {
+          start: {
+            line: 6,
+            column: 30
+          },
+          end: {
+            line: 11,
+            column: 1
+          }
+        },
+        line: 6
+      },
+      "1": {
+        name: "(anonymous_1)",
+        decl: {
+          start: {
+            line: 13,
+            column: 19
+          },
+          end: {
+            line: 13,
+            column: 20
+          }
+        },
+        loc: {
+          start: {
+            line: 13,
+            column: 30
+          },
+          end: {
+            line: 15,
+            column: 5
+          }
+        },
+        line: 13
+      },
+      "2": {
+        name: "(anonymous_2)",
+        decl: {
+          start: {
+            line: 16,
+            column: 21
+          },
+          end: {
+            line: 16,
+            column: 22
+          }
+        },
+        loc: {
+          start: {
+            line: 16,
+            column: 32
+          },
+          end: {
+            line: 18,
+            column: 5
+          }
+        },
+        line: 16
+      },
+      "3": {
+        name: "_getRequireWildcardCache",
+        decl: {
+          start: {
+            line: 23,
+            column: 9
+          },
+          end: {
+            line: 23,
+            column: 33
+          }
+        },
+        loc: {
+          start: {
+            line: 23,
+            column: 47
+          },
+          end: {
+            line: 30,
+            column: 1
+          }
+        },
+        line: 23
+      },
+      "4": {
+        name: "(anonymous_4)",
+        decl: {
+          start: {
+            line: 27,
+            column: 39
+          },
+          end: {
+            line: 27,
+            column: 40
+          }
+        },
+        loc: {
+          start: {
+            line: 27,
+            column: 61
+          },
+          end: {
+            line: 29,
+            column: 5
+          }
+        },
+        line: 27
+      },
+      "5": {
+        name: "_interop_require_wildcard",
+        decl: {
+          start: {
+            line: 31,
+            column: 9
+          },
+          end: {
+            line: 31,
+            column: 34
+          }
+        },
+        loc: {
+          start: {
+            line: 31,
+            column: 53
+          },
+          end: {
+            line: 63,
+            column: 1
+          }
+        },
+        line: 31
+      },
+      "6": {
+        name: "(anonymous_6)",
+        decl: {
+          start: {
+            line: 65,
+            column: 4
+          },
+          end: {
+            line: 65,
+            column: 5
+          }
+        },
+        loc: {
+          start: {
+            line: 65,
+            column: 22
+          },
+          end: {
+            line: 75,
+            column: 5
+          }
+        },
+        line: 65
+      },
+      "7": {
+        name: "(anonymous_7)",
+        decl: {
+          start: {
+            line: 66,
+            column: 41
+          },
+          end: {
+            line: 66,
+            column: 42
+          }
+        },
+        loc: {
+          start: {
+            line: 66,
+            column: 45
+          },
+          end: {
+            line: 71,
+            column: 9
+          }
+        },
+        line: 66
+      },
+      "8": {
+        name: "(anonymous_8)",
+        decl: {
+          start: {
+            line: 76,
+            column: 4
+          },
+          end: {
+            line: 76,
+            column: 5
+          }
+        },
+        loc: {
+          start: {
+            line: 76,
+            column: 43
+          },
+          end: {
+            line: 81,
+            column: 5
+          }
+        },
+        line: 76
+      },
+      "9": {
+        name: "(anonymous_9)",
+        decl: {
+          start: {
+            line: 82,
+            column: 4
+          },
+          end: {
+            line: 82,
+            column: 5
+          }
+        },
+        loc: {
+          start: {
+            line: 82,
+            column: 40
+          },
+          end: {
+            line: 85,
+            column: 5
+          }
+        },
+        line: 82
+      },
+      "10": {
+        name: "(anonymous_10)",
+        decl: {
+          start: {
+            line: 86,
+            column: 4
+          },
+          end: {
+            line: 86,
+            column: 5
+          }
+        },
+        loc: {
+          start: {
+            line: 86,
+            column: 13
+          },
+          end: {
+            line: 148,
+            column: 5
+          }
+        },
+        line: 86
+      },
+      "11": {
+        name: "useErrorHandler",
+        decl: {
+          start: {
+            line: 150,
+            column: 9
+          },
+          end: {
+            line: 150,
+            column: 24
+          }
+        },
+        loc: {
+          start: {
+            line: 150,
+            column: 27
+          },
+          end: {
+            line: 157,
+            column: 1
+          }
+        },
+        line: 150
+      },
+      "12": {
+        name: "(anonymous_12)",
+        decl: {
+          start: {
+            line: 151,
+            column: 24
+          },
+          end: {
+            line: 151,
+            column: 25
+          }
+        },
+        loc: {
+          start: {
+            line: 151,
+            column: 44
+          },
+          end: {
+            line: 155,
+            column: 5
+          }
+        },
+        line: 151
+      }
+    },
+    branchMap: {
+      "0": {
+        loc: {
+          start: {
+            line: 24,
+            column: 4
+          },
+          end: {
+            line: 24,
+            column: 51
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 24,
+            column: 4
+          },
+          end: {
+            line: 24,
+            column: 51
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 24
+      },
+      "1": {
+        loc: {
+          start: {
+            line: 28,
+            column: 15
+          },
+          end: {
+            line: 28,
+            column: 65
+          }
+        },
+        type: "cond-expr",
+        locations: [{
+          start: {
+            line: 28,
+            column: 29
+          },
+          end: {
+            line: 28,
+            column: 45
+          }
+        }, {
+          start: {
+            line: 28,
+            column: 48
+          },
+          end: {
+            line: 28,
+            column: 65
+          }
+        }],
+        line: 28
+      },
+      "2": {
+        loc: {
+          start: {
+            line: 32,
+            column: 4
+          },
+          end: {
+            line: 34,
+            column: 5
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 32,
+            column: 4
+          },
+          end: {
+            line: 34,
+            column: 5
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 32
+      },
+      "3": {
+        loc: {
+          start: {
+            line: 32,
+            column: 8
+          },
+          end: {
+            line: 32,
+            column: 45
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 32,
+            column: 8
+          },
+          end: {
+            line: 32,
+            column: 20
+          }
+        }, {
+          start: {
+            line: 32,
+            column: 24
+          },
+          end: {
+            line: 32,
+            column: 27
+          }
+        }, {
+          start: {
+            line: 32,
+            column: 31
+          },
+          end: {
+            line: 32,
+            column: 45
+          }
+        }],
+        line: 32
+      },
+      "4": {
+        loc: {
+          start: {
+            line: 35,
+            column: 4
+          },
+          end: {
+            line: 39,
+            column: 5
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 35,
+            column: 4
+          },
+          end: {
+            line: 39,
+            column: 5
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 35
+      },
+      "5": {
+        loc: {
+          start: {
+            line: 35,
+            column: 8
+          },
+          end: {
+            line: 35,
+            column: 76
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 35,
+            column: 8
+          },
+          end: {
+            line: 35,
+            column: 20
+          }
+        }, {
+          start: {
+            line: 35,
+            column: 24
+          },
+          end: {
+            line: 35,
+            column: 47
+          }
+        }, {
+          start: {
+            line: 35,
+            column: 51
+          },
+          end: {
+            line: 35,
+            column: 76
+          }
+        }],
+        line: 35
+      },
+      "6": {
+        loc: {
+          start: {
+            line: 41,
+            column: 4
+          },
+          end: {
+            line: 43,
+            column: 5
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 41,
+            column: 4
+          },
+          end: {
+            line: 43,
+            column: 5
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 41
+      },
+      "7": {
+        loc: {
+          start: {
+            line: 41,
+            column: 8
+          },
+          end: {
+            line: 41,
+            column: 31
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 41,
+            column: 8
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        }, {
+          start: {
+            line: 41,
+            column: 17
+          },
+          end: {
+            line: 41,
+            column: 31
+          }
+        }],
+        line: 41
+      },
+      "8": {
+        loc: {
+          start: {
+            line: 47,
+            column: 32
+          },
+          end: {
+            line: 47,
+            column: 88
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 47,
+            column: 32
+          },
+          end: {
+            line: 47,
+            column: 53
+          }
+        }, {
+          start: {
+            line: 47,
+            column: 57
+          },
+          end: {
+            line: 47,
+            column: 88
+          }
+        }],
+        line: 47
+      },
+      "9": {
+        loc: {
+          start: {
+            line: 49,
+            column: 8
+          },
+          end: {
+            line: 56,
+            column: 9
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 49,
+            column: 8
+          },
+          end: {
+            line: 56,
+            column: 9
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 49
+      },
+      "10": {
+        loc: {
+          start: {
+            line: 49,
+            column: 12
+          },
+          end: {
+            line: 49,
+            column: 79
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 49,
+            column: 12
+          },
+          end: {
+            line: 49,
+            column: 29
+          }
+        }, {
+          start: {
+            line: 49,
+            column: 33
+          },
+          end: {
+            line: 49,
+            column: 79
+          }
+        }],
+        line: 49
+      },
+      "11": {
+        loc: {
+          start: {
+            line: 50,
+            column: 23
+          },
+          end: {
+            line: 50,
+            column: 95
+          }
+        },
+        type: "cond-expr",
+        locations: [{
+          start: {
+            line: 50,
+            column: 47
+          },
+          end: {
+            line: 50,
+            column: 88
+          }
+        }, {
+          start: {
+            line: 50,
+            column: 91
+          },
+          end: {
+            line: 50,
+            column: 95
+          }
+        }],
+        line: 50
+      },
+      "12": {
+        loc: {
+          start: {
+            line: 51,
+            column: 12
+          },
+          end: {
+            line: 55,
+            column: 13
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 51,
+            column: 12
+          },
+          end: {
+            line: 55,
+            column: 13
+          }
+        }, {
+          start: {
+            line: 53,
+            column: 19
+          },
+          end: {
+            line: 55,
+            column: 13
+          }
+        }],
+        line: 51
+      },
+      "13": {
+        loc: {
+          start: {
+            line: 51,
+            column: 16
+          },
+          end: {
+            line: 51,
+            column: 46
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 51,
+            column: 16
+          },
+          end: {
+            line: 51,
+            column: 20
+          }
+        }, {
+          start: {
+            line: 51,
+            column: 25
+          },
+          end: {
+            line: 51,
+            column: 33
+          }
+        }, {
+          start: {
+            line: 51,
+            column: 37
+          },
+          end: {
+            line: 51,
+            column: 45
+          }
+        }],
+        line: 51
+      },
+      "14": {
+        loc: {
+          start: {
+            line: 59,
+            column: 4
+          },
+          end: {
+            line: 61,
+            column: 5
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 59,
+            column: 4
+          },
+          end: {
+            line: 61,
+            column: 5
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 59
+      },
+      "15": {
+        loc: {
+          start: {
+            line: 87,
+            column: 8
+          },
+          end: {
+            line: 146,
+            column: 9
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 87,
+            column: 8
+          },
+          end: {
+            line: 146,
+            column: 9
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 87
+      },
+      "16": {
+        loc: {
+          start: {
+            line: 88,
+            column: 12
+          },
+          end: {
+            line: 90,
+            column: 13
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 88,
+            column: 12
+          },
+          end: {
+            line: 90,
+            column: 13
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 88
+      },
+      "17": {
+        loc: {
+          start: {
+            line: 122,
+            column: 20
+          },
+          end: {
+            line: 137,
+            column: 22
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 122,
+            column: 20
+          },
+          end: {
+            line: 122,
+            column: 58
+          }
+        }, {
+          start: {
+            line: 122,
+            column: 62
+          },
+          end: {
+            line: 122,
+            column: 78
+          }
+        }, {
+          start: {
+            line: 122,
+            column: 96
+          },
+          end: {
+            line: 137,
+            column: 22
+          }
+        }],
+        line: 122
+      },
+      "18": {
+        loc: {
+          start: {
+            line: 133,
+            column: 36
+          },
+          end: {
+            line: 133,
+            column: 93
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 133,
+            column: 36
+          },
+          end: {
+            line: 133,
+            column: 58
+          }
+        }, {
+          start: {
+            line: 133,
+            column: 62
+          },
+          end: {
+            line: 133,
+            column: 93
+          }
+        }],
+        line: 133
+      }
+    },
+    s: {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 0,
+      "17": 0,
+      "18": 0,
+      "19": 0,
+      "20": 0,
+      "21": 0,
+      "22": 0,
+      "23": 0,
+      "24": 0,
+      "25": 0,
+      "26": 0,
+      "27": 0,
+      "28": 0,
+      "29": 0,
+      "30": 0,
+      "31": 0,
+      "32": 0,
+      "33": 0,
+      "34": 0,
+      "35": 0,
+      "36": 0,
+      "37": 0,
+      "38": 0,
+      "39": 0,
+      "40": 0,
+      "41": 0,
+      "42": 0,
+      "43": 0,
+      "44": 0,
+      "45": 0,
+      "46": 0,
+      "47": 0
+    },
+    f: {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0
+    },
+    b: {
+      "0": [0, 0],
+      "1": [0, 0],
+      "2": [0, 0],
+      "3": [0, 0, 0],
+      "4": [0, 0],
+      "5": [0, 0, 0],
+      "6": [0, 0],
+      "7": [0, 0],
+      "8": [0, 0],
+      "9": [0, 0],
+      "10": [0, 0],
+      "11": [0, 0],
+      "12": [0, 0],
+      "13": [0, 0, 0],
+      "14": [0, 0],
+      "15": [0, 0],
+      "16": [0, 0],
+      "17": [0, 0, 0],
+      "18": [0, 0]
+    },
+    inputSourceMap: {
+      version: 3,
+      sources: ["/Users/ajanousek/github/doux/src/components/ErrorBoundary.tsx"],
+      sourcesContent: ["'use client'\n\nimport React, { Component, ReactNode } from 'react'\nimport { Button } from '@/components/ui/Button'\n\ninterface ErrorBoundaryProps {\n  children: ReactNode\n  fallback?: ReactNode\n  onError?: (error: Error, errorInfo: React.ErrorInfo) => void\n}\n\ninterface ErrorBoundaryState {\n  hasError: boolean\n  error?: Error\n}\n\nexport class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {\n  constructor(props: ErrorBoundaryProps) {\n    super(props)\n    this.state = { hasError: false }\n  }\n\n  static getDerivedStateFromError(error: Error): ErrorBoundaryState {\n    return { hasError: true, error }\n  }\n\n  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {\n    console.error('ErrorBoundary caught an error:', error, errorInfo)\n    this.props.onError?.(error, errorInfo)\n  }\n\n  handleReset = () => {\n    this.setState({ hasError: false, error: undefined })\n  }\n\n  render() {\n    if (this.state.hasError) {\n      if (this.props.fallback) {\n        return this.props.fallback\n      }\n\n      return (\n        <div className=\"p-6 bg-red-50 border border-red-200 rounded-lg\">\n          <div className=\"flex items-center space-x-3 mb-4\">\n            <div className=\"w-8 h-8 bg-red-100 rounded-full flex items-center justify-center\">\n              <svg \n                className=\"w-4 h-4 text-red-600\" \n                fill=\"none\" \n                stroke=\"currentColor\" \n                viewBox=\"0 0 24 24\"\n              >\n                <path \n                  strokeLinecap=\"round\" \n                  strokeLinejoin=\"round\" \n                  strokeWidth={2} \n                  d=\"M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z\" \n                />\n              </svg>\n            </div>\n            <h3 className=\"text-lg font-semibold text-red-800\">\n              Something went wrong\n            </h3>\n          </div>\n          \n          <p className=\"text-red-700 mb-4\">\n            This component encountered an error. Please try again.\n          </p>\n          \n          {process.env.NODE_ENV === 'development' && this.state.error && (\n            <details className=\"mb-4 p-3 bg-white rounded border\">\n              <summary className=\"font-medium text-red-800 cursor-pointer\">\n                Error Details (Development)\n              </summary>\n              <pre className=\"mt-2 text-sm text-red-600 whitespace-pre-wrap break-words\">\n                {this.state.error.message}\n                {this.state.error.stack && `\\n\\n${this.state.error.stack}`}\n              </pre>\n            </details>\n          )}\n          \n          <Button \n            onClick={this.handleReset}\n            variant=\"outline\"\n            size=\"sm\"\n          >\n            Try again\n          </Button>\n        </div>\n      )\n    }\n\n    return this.props.children\n  }\n}\n\n// Hook-based error handler for functional components\nexport function useErrorHandler() {\n  const handleError = (error: Error, errorInfo?: React.ErrorInfo) => {\n    console.error('Error caught by error handler:', error, errorInfo)\n    \n    // You can integrate with error reporting services here\n    // e.g., Sentry, LogRocket, etc.\n  }\n\n  return handleError\n}"],
+      names: ["ErrorBoundary", "useErrorHandler", "Component", "constructor", "props", "handleReset", "setState", "hasError", "error", "undefined", "state", "getDerivedStateFromError", "componentDidCatch", "errorInfo", "console", "onError", "render", "fallback", "div", "className", "svg", "fill", "stroke", "viewBox", "path", "strokeLinecap", "strokeLinejoin", "strokeWidth", "d", "h3", "p", "process", "env", "NODE_ENV", "details", "summary", "pre", "message", "stack", "Button", "onClick", "variant", "size", "children", "handleError"],
+      mappings: "AAAA;;;;;;;;;;;;IAgBaA,aAAa;eAAbA;;IAgFGC,eAAe;eAAfA;;;;+DA9F4B;wBACrB;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;AAahB,MAAMD,sBAAsBE,gBAAS;IAC1CC,YAAYC,KAAyB,CAAE;QACrC,KAAK,CAACA,aAaRC,cAAc;YACZ,IAAI,CAACC,QAAQ,CAAC;gBAAEC,UAAU;gBAAOC,OAAOC;YAAU;QACpD;QAdE,IAAI,CAACC,KAAK,GAAG;YAAEH,UAAU;QAAM;IACjC;IAEA,OAAOI,yBAAyBH,KAAY,EAAsB;QAChE,OAAO;YAAED,UAAU;YAAMC;QAAM;IACjC;IAEAI,kBAAkBJ,KAAY,EAAEK,SAA0B,EAAE;QAC1DC,QAAQN,KAAK,CAAC,kCAAkCA,OAAOK;QACvD,IAAI,CAACT,KAAK,CAACW,OAAO,GAAGP,OAAOK;IAC9B;IAMAG,SAAS;QACP,IAAI,IAAI,CAACN,KAAK,CAACH,QAAQ,EAAE;YACvB,IAAI,IAAI,CAACH,KAAK,CAACa,QAAQ,EAAE;gBACvB,OAAO,IAAI,CAACb,KAAK,CAACa,QAAQ;YAC5B;YAEA,qBACE,sBAACC;gBAAIC,WAAU;;kCACb,sBAACD;wBAAIC,WAAU;;0CACb,qBAACD;gCAAIC,WAAU;0CACb,cAAA,qBAACC;oCACCD,WAAU;oCACVE,MAAK;oCACLC,QAAO;oCACPC,SAAQ;8CAER,cAAA,qBAACC;wCACCC,eAAc;wCACdC,gBAAe;wCACfC,aAAa;wCACbC,GAAE;;;;0CAIR,qBAACC;gCAAGV,WAAU;0CAAqC;;;;kCAKrD,qBAACW;wBAAEX,WAAU;kCAAoB;;oBAIhCY,QAAQC,GAAG,CAACC,QAAQ,KAAK,iBAAiB,IAAI,CAACvB,KAAK,CAACF,KAAK,kBACzD,sBAAC0B;wBAAQf,WAAU;;0CACjB,qBAACgB;gCAAQhB,WAAU;0CAA0C;;0CAG7D,sBAACiB;gCAAIjB,WAAU;;oCACZ,IAAI,CAACT,KAAK,CAACF,KAAK,CAAC6B,OAAO;oCACxB,IAAI,CAAC3B,KAAK,CAACF,KAAK,CAAC8B,KAAK,IAAI,CAAC,IAAI,EAAE,IAAI,CAAC5B,KAAK,CAACF,KAAK,CAAC8B,KAAK,EAAE;;;;;kCAKhE,qBAACC,cAAM;wBACLC,SAAS,IAAI,CAACnC,WAAW;wBACzBoC,SAAQ;wBACRC,MAAK;kCACN;;;;QAKP;QAEA,OAAO,IAAI,CAACtC,KAAK,CAACuC,QAAQ;IAC5B;AACF;AAGO,SAAS1C;IACd,MAAM2C,cAAc,CAACpC,OAAcK;QACjCC,QAAQN,KAAK,CAAC,kCAAkCA,OAAOK;IAEvD,uDAAuD;IACvD,gCAAgC;IAClC;IAEA,OAAO+B;AACT"
+    },
+    _coverageSchema: "1a1c01bbd47fc00a2c39e90264f33305004495a9",
+    hash: "47c81a86254e0600c871db198118842921070d9d"
+  };
+  var coverage = global[gcv] || (global[gcv] = {});
+  if (!coverage[path] || coverage[path].hash !== hash) {
+    coverage[path] = coverageData;
+  }
+  var actualCoverage = coverage[path];
+  {
+    // @ts-ignore
+    cov_2idkffaupq = function () {
+      return actualCoverage;
+    };
+  }
+  return actualCoverage;
+}
+cov_2idkffaupq();
+cov_2idkffaupq().s[0]++;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+function _export(target, all) {
+  /* istanbul ignore next */
+  cov_2idkffaupq().f[0]++;
+  cov_2idkffaupq().s[1]++;
+  for (var name in all) {
+    /* istanbul ignore next */
+    cov_2idkffaupq().s[2]++;
+    Object.defineProperty(target, name, {
+      enumerable: true,
+      get: all[name]
+    });
+  }
+}
+/* istanbul ignore next */
+cov_2idkffaupq().s[3]++;
+_export(exports, {
+  ErrorBoundary: function () {
+    /* istanbul ignore next */
+    cov_2idkffaupq().f[1]++;
+    cov_2idkffaupq().s[4]++;
+    return ErrorBoundary;
+  },
+  useErrorHandler: function () {
+    /* istanbul ignore next */
+    cov_2idkffaupq().f[2]++;
+    cov_2idkffaupq().s[5]++;
+    return useErrorHandler;
+  }
+});
+const _jsxruntime =
+/* istanbul ignore next */
+(cov_2idkffaupq().s[6]++, require("react/jsx-runtime"));
+const _react =
+/* istanbul ignore next */
+(/*#__PURE__*/cov_2idkffaupq().s[7]++, _interop_require_wildcard(require("react")));
+const _Button =
+/* istanbul ignore next */
+(cov_2idkffaupq().s[8]++, require("./ui/Button"));
+function _getRequireWildcardCache(nodeInterop) {
+  /* istanbul ignore next */
+  cov_2idkffaupq().f[3]++;
+  cov_2idkffaupq().s[9]++;
+  if (typeof WeakMap !== "function") {
+    /* istanbul ignore next */
+    cov_2idkffaupq().b[0][0]++;
+    cov_2idkffaupq().s[10]++;
+    return null;
+  } else
+  /* istanbul ignore next */
+  {
+    cov_2idkffaupq().b[0][1]++;
+  }
+  var cacheBabelInterop =
+  /* istanbul ignore next */
+  (cov_2idkffaupq().s[11]++, new WeakMap());
+  var cacheNodeInterop =
+  /* istanbul ignore next */
+  (cov_2idkffaupq().s[12]++, new WeakMap());
+  /* istanbul ignore next */
+  cov_2idkffaupq().s[13]++;
+  return (_getRequireWildcardCache = function (nodeInterop) {
+    /* istanbul ignore next */
+    cov_2idkffaupq().f[4]++;
+    cov_2idkffaupq().s[14]++;
+    return nodeInterop ?
+    /* istanbul ignore next */
+    (cov_2idkffaupq().b[1][0]++, cacheNodeInterop) :
+    /* istanbul ignore next */
+    (cov_2idkffaupq().b[1][1]++, cacheBabelInterop);
+  })(nodeInterop);
+}
+function _interop_require_wildcard(obj, nodeInterop) {
+  /* istanbul ignore next */
+  cov_2idkffaupq().f[5]++;
+  cov_2idkffaupq().s[15]++;
+  if (
+  /* istanbul ignore next */
+  (cov_2idkffaupq().b[3][0]++, !nodeInterop) &&
+  /* istanbul ignore next */
+  (cov_2idkffaupq().b[3][1]++, obj) &&
+  /* istanbul ignore next */
+  (cov_2idkffaupq().b[3][2]++, obj.__esModule)) {
+    /* istanbul ignore next */
+    cov_2idkffaupq().b[2][0]++;
+    cov_2idkffaupq().s[16]++;
+    return obj;
+  } else
+  /* istanbul ignore next */
+  {
+    cov_2idkffaupq().b[2][1]++;
+  }
+  cov_2idkffaupq().s[17]++;
+  if (
+  /* istanbul ignore next */
+  (cov_2idkffaupq().b[5][0]++, obj === null) ||
+  /* istanbul ignore next */
+  (cov_2idkffaupq().b[5][1]++, typeof obj !== "object") &&
+  /* istanbul ignore next */
+  (cov_2idkffaupq().b[5][2]++, typeof obj !== "function")) {
+    /* istanbul ignore next */
+    cov_2idkffaupq().b[4][0]++;
+    cov_2idkffaupq().s[18]++;
+    return {
+      default: obj
+    };
+  } else
+  /* istanbul ignore next */
+  {
+    cov_2idkffaupq().b[4][1]++;
+  }
+  var cache =
+  /* istanbul ignore next */
+  (cov_2idkffaupq().s[19]++, _getRequireWildcardCache(nodeInterop));
+  /* istanbul ignore next */
+  cov_2idkffaupq().s[20]++;
+  if (
+  /* istanbul ignore next */
+  (cov_2idkffaupq().b[7][0]++, cache) &&
+  /* istanbul ignore next */
+  (cov_2idkffaupq().b[7][1]++, cache.has(obj))) {
+    /* istanbul ignore next */
+    cov_2idkffaupq().b[6][0]++;
+    cov_2idkffaupq().s[21]++;
+    return cache.get(obj);
+  } else
+  /* istanbul ignore next */
+  {
+    cov_2idkffaupq().b[6][1]++;
+  }
+  var newObj =
+  /* istanbul ignore next */
+  (cov_2idkffaupq().s[22]++, {
+    __proto__: null
+  });
+  var hasPropertyDescriptor =
+  /* istanbul ignore next */
+  (cov_2idkffaupq().s[23]++,
+  /* istanbul ignore next */
+  (cov_2idkffaupq().b[8][0]++, Object.defineProperty) &&
+  /* istanbul ignore next */
+  (cov_2idkffaupq().b[8][1]++, Object.getOwnPropertyDescriptor));
+  /* istanbul ignore next */
+  cov_2idkffaupq().s[24]++;
+  for (var key in obj) {
+    /* istanbul ignore next */
+    cov_2idkffaupq().s[25]++;
+    if (
+    /* istanbul ignore next */
+    (cov_2idkffaupq().b[10][0]++, key !== "default") &&
+    /* istanbul ignore next */
+    (cov_2idkffaupq().b[10][1]++, Object.prototype.hasOwnProperty.call(obj, key))) {
+      /* istanbul ignore next */
+      cov_2idkffaupq().b[9][0]++;
+      var desc =
+      /* istanbul ignore next */
+      (cov_2idkffaupq().s[26]++, hasPropertyDescriptor ?
+      /* istanbul ignore next */
+      (cov_2idkffaupq().b[11][0]++, Object.getOwnPropertyDescriptor(obj, key)) :
+      /* istanbul ignore next */
+      (cov_2idkffaupq().b[11][1]++, null));
+      /* istanbul ignore next */
+      cov_2idkffaupq().s[27]++;
+      if (
+      /* istanbul ignore next */
+      (cov_2idkffaupq().b[13][0]++, desc) && (
+      /* istanbul ignore next */
+      (cov_2idkffaupq().b[13][1]++, desc.get) ||
+      /* istanbul ignore next */
+      (cov_2idkffaupq().b[13][2]++, desc.set))) {
+        /* istanbul ignore next */
+        cov_2idkffaupq().b[12][0]++;
+        cov_2idkffaupq().s[28]++;
+        Object.defineProperty(newObj, key, desc);
+      } else {
+        /* istanbul ignore next */
+        cov_2idkffaupq().b[12][1]++;
+        cov_2idkffaupq().s[29]++;
+        newObj[key] = obj[key];
+      }
+    } else
+    /* istanbul ignore next */
+    {
+      cov_2idkffaupq().b[9][1]++;
+    }
+  }
+  /* istanbul ignore next */
+  cov_2idkffaupq().s[30]++;
+  newObj.default = obj;
+  /* istanbul ignore next */
+  cov_2idkffaupq().s[31]++;
+  if (cache) {
+    /* istanbul ignore next */
+    cov_2idkffaupq().b[14][0]++;
+    cov_2idkffaupq().s[32]++;
+    cache.set(obj, newObj);
+  } else
+  /* istanbul ignore next */
+  {
+    cov_2idkffaupq().b[14][1]++;
+  }
+  cov_2idkffaupq().s[33]++;
+  return newObj;
+}
+class ErrorBoundary extends
+/* istanbul ignore next */
+(_react.Component) {
+  constructor(props) {
+    /* istanbul ignore next */
+    cov_2idkffaupq().f[6]++;
+    cov_2idkffaupq().s[34]++;
+    super(props), this.handleReset = () => {
+      /* istanbul ignore next */
+      cov_2idkffaupq().f[7]++;
+      cov_2idkffaupq().s[35]++;
+      this.setState({
+        hasError: false,
+        error: undefined
+      });
+    };
+    /* istanbul ignore next */
+    cov_2idkffaupq().s[36]++;
+    this.state = {
+      hasError: false
+    };
+  }
+  static getDerivedStateFromError(error) {
+    /* istanbul ignore next */
+    cov_2idkffaupq().f[8]++;
+    cov_2idkffaupq().s[37]++;
+    return {
+      hasError: true,
+      error
+    };
+  }
+  componentDidCatch(error, errorInfo) {
+    /* istanbul ignore next */
+    cov_2idkffaupq().f[9]++;
+    cov_2idkffaupq().s[38]++;
+    console.error('ErrorBoundary caught an error:', error, errorInfo);
+    /* istanbul ignore next */
+    cov_2idkffaupq().s[39]++;
+    this.props.onError?.(error, errorInfo);
+  }
+  render() {
+    /* istanbul ignore next */
+    cov_2idkffaupq().f[10]++;
+    cov_2idkffaupq().s[40]++;
+    if (this.state.hasError) {
+      /* istanbul ignore next */
+      cov_2idkffaupq().b[15][0]++;
+      cov_2idkffaupq().s[41]++;
+      if (this.props.fallback) {
+        /* istanbul ignore next */
+        cov_2idkffaupq().b[16][0]++;
+        cov_2idkffaupq().s[42]++;
+        return this.props.fallback;
+      } else
+      /* istanbul ignore next */
+      {
+        cov_2idkffaupq().b[16][1]++;
+      }
+      cov_2idkffaupq().s[43]++;
+      return /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+        className: "p-6 bg-red-50 border border-red-200 rounded-lg",
+        children: [/*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+          className: "flex items-center space-x-3 mb-4",
+          children: [/*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+            className: "w-8 h-8 bg-red-100 rounded-full flex items-center justify-center",
+            children: /*#__PURE__*/(0, _jsxruntime.jsx)("svg", {
+              className: "w-4 h-4 text-red-600",
+              fill: "none",
+              stroke: "currentColor",
+              viewBox: "0 0 24 24",
+              children: /*#__PURE__*/(0, _jsxruntime.jsx)("path", {
+                strokeLinecap: "round",
+                strokeLinejoin: "round",
+                strokeWidth: 2,
+                d: "M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              })
+            })
+          }), /*#__PURE__*/(0, _jsxruntime.jsx)("h3", {
+            className: "text-lg font-semibold text-red-800",
+            children: "Something went wrong"
+          })]
+        }), /*#__PURE__*/(0, _jsxruntime.jsx)("p", {
+          className: "text-red-700 mb-4",
+          children: "This component encountered an error. Please try again."
+        }),
+        /* istanbul ignore next */
+        (cov_2idkffaupq().b[17][0]++, process.env.NODE_ENV === 'development') &&
+        /* istanbul ignore next */
+        (cov_2idkffaupq().b[17][1]++, this.state.error) &&
+        /* istanbul ignore next */
+        (cov_2idkffaupq().b[17][2]++, /*#__PURE__*/(0, _jsxruntime.jsxs)("details", {
+          className: "mb-4 p-3 bg-white rounded border",
+          children: [/*#__PURE__*/(0, _jsxruntime.jsx)("summary", {
+            className: "font-medium text-red-800 cursor-pointer",
+            children: "Error Details (Development)"
+          }), /*#__PURE__*/(0, _jsxruntime.jsxs)("pre", {
+            className: "mt-2 text-sm text-red-600 whitespace-pre-wrap break-words",
+            children: [this.state.error.message,
+            /* istanbul ignore next */
+            (cov_2idkffaupq().b[18][0]++, this.state.error.stack) &&
+            /* istanbul ignore next */
+            (cov_2idkffaupq().b[18][1]++, `\n\n${this.state.error.stack}`)]
+          })]
+        })), /*#__PURE__*/(0, _jsxruntime.jsx)(_Button.Button, {
+          onClick: this.handleReset,
+          variant: "outline",
+          size: "sm",
+          children: "Try again"
+        })]
+      });
+    } else
+    /* istanbul ignore next */
+    {
+      cov_2idkffaupq().b[15][1]++;
+    }
+    cov_2idkffaupq().s[44]++;
+    return this.props.children;
+  }
+}
+function useErrorHandler() {
+  /* istanbul ignore next */
+  cov_2idkffaupq().f[11]++;
+  cov_2idkffaupq().s[45]++;
+  const handleError = (error, errorInfo) => {
+    /* istanbul ignore next */
+    cov_2idkffaupq().f[12]++;
+    cov_2idkffaupq().s[46]++;
+    console.error('Error caught by error handler:', error, errorInfo);
+    // You can integrate with error reporting services here
+    // e.g., Sentry, LogRocket, etc.
+  };
+  /* istanbul ignore next */
+  cov_2idkffaupq().s[47]++;
+  return handleError;
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJjb3ZfMmlka2ZmYXVwcSIsImFjdHVhbENvdmVyYWdlIiwicyIsIkVycm9yQm91bmRhcnkiLCJmIiwidXNlRXJyb3JIYW5kbGVyIiwiX3JlYWN0IiwiQ29tcG9uZW50IiwiY29uc3RydWN0b3IiLCJwcm9wcyIsImhhbmRsZVJlc2V0Iiwic2V0U3RhdGUiLCJoYXNFcnJvciIsImVycm9yIiwidW5kZWZpbmVkIiwic3RhdGUiLCJnZXREZXJpdmVkU3RhdGVGcm9tRXJyb3IiLCJjb21wb25lbnREaWRDYXRjaCIsImVycm9ySW5mbyIsImNvbnNvbGUiLCJvbkVycm9yIiwicmVuZGVyIiwiYiIsImZhbGxiYWNrIiwiX2pzeHJ1bnRpbWUiLCJqc3hzIiwiY2xhc3NOYW1lIiwianN4IiwiZmlsbCIsInN0cm9rZSIsInZpZXdCb3giLCJzdHJva2VMaW5lY2FwIiwic3Ryb2tlTGluZWpvaW4iLCJzdHJva2VXaWR0aCIsImQiLCJwcm9jZXNzIiwiZW52IiwiTk9ERV9FTlYiLCJtZXNzYWdlIiwic3RhY2siLCJfQnV0dG9uIiwiQnV0dG9uIiwib25DbGljayIsInZhcmlhbnQiLCJzaXplIiwiY2hpbGRyZW4iLCJoYW5kbGVFcnJvciJdLCJzb3VyY2VzIjpbIi9Vc2Vycy9hamFub3VzZWsvZ2l0aHViL2RvdXgvc3JjL2NvbXBvbmVudHMvRXJyb3JCb3VuZGFyeS50c3giXSwic291cmNlc0NvbnRlbnQiOlsiJ3VzZSBjbGllbnQnXG5cbmltcG9ydCBSZWFjdCwgeyBDb21wb25lbnQsIFJlYWN0Tm9kZSB9IGZyb20gJ3JlYWN0J1xuaW1wb3J0IHsgQnV0dG9uIH0gZnJvbSAnQC9jb21wb25lbnRzL3VpL0J1dHRvbidcblxuaW50ZXJmYWNlIEVycm9yQm91bmRhcnlQcm9wcyB7XG4gIGNoaWxkcmVuOiBSZWFjdE5vZGVcbiAgZmFsbGJhY2s/OiBSZWFjdE5vZGVcbiAgb25FcnJvcj86IChlcnJvcjogRXJyb3IsIGVycm9ySW5mbzogUmVhY3QuRXJyb3JJbmZvKSA9PiB2b2lkXG59XG5cbmludGVyZmFjZSBFcnJvckJvdW5kYXJ5U3RhdGUge1xuICBoYXNFcnJvcjogYm9vbGVhblxuICBlcnJvcj86IEVycm9yXG59XG5cbmV4cG9ydCBjbGFzcyBFcnJvckJvdW5kYXJ5IGV4dGVuZHMgQ29tcG9uZW50PEVycm9yQm91bmRhcnlQcm9wcywgRXJyb3JCb3VuZGFyeVN0YXRlPiB7XG4gIGNvbnN0cnVjdG9yKHByb3BzOiBFcnJvckJvdW5kYXJ5UHJvcHMpIHtcbiAgICBzdXBlcihwcm9wcylcbiAgICB0aGlzLnN0YXRlID0geyBoYXNFcnJvcjogZmFsc2UgfVxuICB9XG5cbiAgc3RhdGljIGdldERlcml2ZWRTdGF0ZUZyb21FcnJvcihlcnJvcjogRXJyb3IpOiBFcnJvckJvdW5kYXJ5U3RhdGUge1xuICAgIHJldHVybiB7IGhhc0Vycm9yOiB0cnVlLCBlcnJvciB9XG4gIH1cblxuICBjb21wb25lbnREaWRDYXRjaChlcnJvcjogRXJyb3IsIGVycm9ySW5mbzogUmVhY3QuRXJyb3JJbmZvKSB7XG4gICAgY29uc29sZS5lcnJvcignRXJyb3JCb3VuZGFyeSBjYXVnaHQgYW4gZXJyb3I6JywgZXJyb3IsIGVycm9ySW5mbylcbiAgICB0aGlzLnByb3BzLm9uRXJyb3I/LihlcnJvciwgZXJyb3JJbmZvKVxuICB9XG5cbiAgaGFuZGxlUmVzZXQgPSAoKSA9PiB7XG4gICAgdGhpcy5zZXRTdGF0ZSh7IGhhc0Vycm9yOiBmYWxzZSwgZXJyb3I6IHVuZGVmaW5lZCB9KVxuICB9XG5cbiAgcmVuZGVyKCkge1xuICAgIGlmICh0aGlzLnN0YXRlLmhhc0Vycm9yKSB7XG4gICAgICBpZiAodGhpcy5wcm9wcy5mYWxsYmFjaykge1xuICAgICAgICByZXR1cm4gdGhpcy5wcm9wcy5mYWxsYmFja1xuICAgICAgfVxuXG4gICAgICByZXR1cm4gKFxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInAtNiBiZy1yZWQtNTAgYm9yZGVyIGJvcmRlci1yZWQtMjAwIHJvdW5kZWQtbGdcIj5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggaXRlbXMtY2VudGVyIHNwYWNlLXgtMyBtYi00XCI+XG4gICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInctOCBoLTggYmctcmVkLTEwMCByb3VuZGVkLWZ1bGwgZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1jZW50ZXJcIj5cbiAgICAgICAgICAgICAgPHN2ZyBcbiAgICAgICAgICAgICAgICBjbGFzc05hbWU9XCJ3LTQgaC00IHRleHQtcmVkLTYwMFwiIFxuICAgICAgICAgICAgICAgIGZpbGw9XCJub25lXCIgXG4gICAgICAgICAgICAgICAgc3Ryb2tlPVwiY3VycmVudENvbG9yXCIgXG4gICAgICAgICAgICAgICAgdmlld0JveD1cIjAgMCAyNCAyNFwiXG4gICAgICAgICAgICAgID5cbiAgICAgICAgICAgICAgICA8cGF0aCBcbiAgICAgICAgICAgICAgICAgIHN0cm9rZUxpbmVjYXA9XCJyb3VuZFwiIFxuICAgICAgICAgICAgICAgICAgc3Ryb2tlTGluZWpvaW49XCJyb3VuZFwiIFxuICAgICAgICAgICAgICAgICAgc3Ryb2tlV2lkdGg9ezJ9IFxuICAgICAgICAgICAgICAgICAgZD1cIk0xMiA5djJtMCA0aC4wMU0yMSAxMmE5IDkgMCAxMS0xOCAwIDkgOSAwIDAxMTggMHpcIiBcbiAgICAgICAgICAgICAgICAvPlxuICAgICAgICAgICAgICA8L3N2Zz5cbiAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgPGgzIGNsYXNzTmFtZT1cInRleHQtbGcgZm9udC1zZW1pYm9sZCB0ZXh0LXJlZC04MDBcIj5cbiAgICAgICAgICAgICAgU29tZXRoaW5nIHdlbnQgd3JvbmdcbiAgICAgICAgICAgIDwvaDM+XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgXG4gICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1yZWQtNzAwIG1iLTRcIj5cbiAgICAgICAgICAgIFRoaXMgY29tcG9uZW50IGVuY291bnRlcmVkIGFuIGVycm9yLiBQbGVhc2UgdHJ5IGFnYWluLlxuICAgICAgICAgIDwvcD5cbiAgICAgICAgICBcbiAgICAgICAgICB7cHJvY2Vzcy5lbnYuTk9ERV9FTlYgPT09ICdkZXZlbG9wbWVudCcgJiYgdGhpcy5zdGF0ZS5lcnJvciAmJiAoXG4gICAgICAgICAgICA8ZGV0YWlscyBjbGFzc05hbWU9XCJtYi00IHAtMyBiZy13aGl0ZSByb3VuZGVkIGJvcmRlclwiPlxuICAgICAgICAgICAgICA8c3VtbWFyeSBjbGFzc05hbWU9XCJmb250LW1lZGl1bSB0ZXh0LXJlZC04MDAgY3Vyc29yLXBvaW50ZXJcIj5cbiAgICAgICAgICAgICAgICBFcnJvciBEZXRhaWxzIChEZXZlbG9wbWVudClcbiAgICAgICAgICAgICAgPC9zdW1tYXJ5PlxuICAgICAgICAgICAgICA8cHJlIGNsYXNzTmFtZT1cIm10LTIgdGV4dC1zbSB0ZXh0LXJlZC02MDAgd2hpdGVzcGFjZS1wcmUtd3JhcCBicmVhay13b3Jkc1wiPlxuICAgICAgICAgICAgICAgIHt0aGlzLnN0YXRlLmVycm9yLm1lc3NhZ2V9XG4gICAgICAgICAgICAgICAge3RoaXMuc3RhdGUuZXJyb3Iuc3RhY2sgJiYgYFxcblxcbiR7dGhpcy5zdGF0ZS5lcnJvci5zdGFja31gfVxuICAgICAgICAgICAgICA8L3ByZT5cbiAgICAgICAgICAgIDwvZGV0YWlscz5cbiAgICAgICAgICApfVxuICAgICAgICAgIFxuICAgICAgICAgIDxCdXR0b24gXG4gICAgICAgICAgICBvbkNsaWNrPXt0aGlzLmhhbmRsZVJlc2V0fVxuICAgICAgICAgICAgdmFyaWFudD1cIm91dGxpbmVcIlxuICAgICAgICAgICAgc2l6ZT1cInNtXCJcbiAgICAgICAgICA+XG4gICAgICAgICAgICBUcnkgYWdhaW5cbiAgICAgICAgICA8L0J1dHRvbj5cbiAgICAgICAgPC9kaXY+XG4gICAgICApXG4gICAgfVxuXG4gICAgcmV0dXJuIHRoaXMucHJvcHMuY2hpbGRyZW5cbiAgfVxufVxuXG4vLyBIb29rLWJhc2VkIGVycm9yIGhhbmRsZXIgZm9yIGZ1bmN0aW9uYWwgY29tcG9uZW50c1xuZXhwb3J0IGZ1bmN0aW9uIHVzZUVycm9ySGFuZGxlcigpIHtcbiAgY29uc3QgaGFuZGxlRXJyb3IgPSAoZXJyb3I6IEVycm9yLCBlcnJvckluZm8/OiBSZWFjdC5FcnJvckluZm8pID0+IHtcbiAgICBjb25zb2xlLmVycm9yKCdFcnJvciBjYXVnaHQgYnkgZXJyb3IgaGFuZGxlcjonLCBlcnJvciwgZXJyb3JJbmZvKVxuICAgIFxuICAgIC8vIFlvdSBjYW4gaW50ZWdyYXRlIHdpdGggZXJyb3IgcmVwb3J0aW5nIHNlcnZpY2VzIGhlcmVcbiAgICAvLyBlLmcuLCBTZW50cnksIExvZ1JvY2tldCwgZXRjLlxuICB9XG5cbiAgcmV0dXJuIGhhbmRsZUVycm9yXG59Il0sIm1hcHBpbmdzIjoiQUFBQTs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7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

@@ -3,21 +3,33 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f9fafb; /* gray-50 */
+  --foreground: #111827; /* gray-900 */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Only apply dark mode when explicitly enabled via Tailwind's dark class */
+.dark {
+  --background: #111827; /* gray-900 */
+  --foreground: #f9fafb; /* gray-50 */
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
   font-family: Arial, Helvetica, sans-serif;
+  /* Ensure no unexpected black spaces */
+  min-height: 100vh;
+}
+
+/* Prevent any black space issues */
+* {
+  /* Reset any potential dark backgrounds that might show as black space */
+  box-sizing: border-box;
+}
+
+/* Ensure modals and overlays don't get stuck */
+.modal-overlay {
+  pointer-events: auto;
 }
 
 @layer utilities {

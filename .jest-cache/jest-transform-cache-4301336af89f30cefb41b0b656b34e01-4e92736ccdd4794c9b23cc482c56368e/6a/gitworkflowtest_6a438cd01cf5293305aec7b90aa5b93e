@@ -1,0 +1,107 @@
+5a61e98b01d9ec044301b0f592e1e79d
+/**
+ * Test to verify git workflow and branch protection setup
+ */ "use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+const _fs = /*#__PURE__*/ _interop_require_wildcard(require("fs"));
+const _path = /*#__PURE__*/ _interop_require_wildcard(require("path"));
+function _getRequireWildcardCache(nodeInterop) {
+    if (typeof WeakMap !== "function") return null;
+    var cacheBabelInterop = new WeakMap();
+    var cacheNodeInterop = new WeakMap();
+    return (_getRequireWildcardCache = function(nodeInterop) {
+        return nodeInterop ? cacheNodeInterop : cacheBabelInterop;
+    })(nodeInterop);
+}
+function _interop_require_wildcard(obj, nodeInterop) {
+    if (!nodeInterop && obj && obj.__esModule) {
+        return obj;
+    }
+    if (obj === null || typeof obj !== "object" && typeof obj !== "function") {
+        return {
+            default: obj
+        };
+    }
+    var cache = _getRequireWildcardCache(nodeInterop);
+    if (cache && cache.has(obj)) {
+        return cache.get(obj);
+    }
+    var newObj = {
+        __proto__: null
+    };
+    var hasPropertyDescriptor = Object.defineProperty && Object.getOwnPropertyDescriptor;
+    for(var key in obj){
+        if (key !== "default" && Object.prototype.hasOwnProperty.call(obj, key)) {
+            var desc = hasPropertyDescriptor ? Object.getOwnPropertyDescriptor(obj, key) : null;
+            if (desc && (desc.get || desc.set)) {
+                Object.defineProperty(newObj, key, desc);
+            } else {
+                newObj[key] = obj[key];
+            }
+        }
+    }
+    newObj.default = obj;
+    if (cache) {
+        cache.set(obj, newObj);
+    }
+    return newObj;
+}
+describe('Git Workflow Protection', ()=>{
+    const projectRoot = _path.resolve(__dirname, '../../../..');
+    test('should have pre-push hook installed', ()=>{
+        const prePushHook = _path.join(projectRoot, '.git/hooks/pre-push');
+        expect(_fs.existsSync(prePushHook)).toBe(true);
+        if (_fs.existsSync(prePushHook)) {
+            const hookContent = _fs.readFileSync(prePushHook, 'utf8');
+            expect(hookContent).toContain('DIRECT PUSH TO MAIN BLOCKED');
+            expect(hookContent).toContain('PROTECTED_BRANCH="main"');
+        }
+    });
+    test('should have pre-commit hook installed', ()=>{
+        const preCommitHook = _path.join(projectRoot, '.git/hooks/pre-commit');
+        expect(_fs.existsSync(preCommitHook)).toBe(true);
+        if (_fs.existsSync(preCommitHook)) {
+            const hookContent = _fs.readFileSync(preCommitHook, 'utf8');
+            expect(hookContent).toContain('npm run typecheck');
+            expect(hookContent).toContain('npm run lint');
+            expect(hookContent).toContain('pre-commit quality checks');
+        }
+    });
+    test('should have git hooks source files', ()=>{
+        const prePushSource = _path.join(projectRoot, '.githooks/pre-push');
+        const preCommitSource = _path.join(projectRoot, '.githooks/pre-commit');
+        expect(_fs.existsSync(prePushSource)).toBe(true);
+        expect(_fs.existsSync(preCommitSource)).toBe(true);
+    });
+    test('should have git workflow scripts configured', ()=>{
+        const packageJson = _path.join(projectRoot, 'package.json');
+        const packageContent = JSON.parse(_fs.readFileSync(packageJson, 'utf8'));
+        expect(packageContent.scripts['git:setup']).toBeDefined();
+        expect(packageContent.scripts['git:start-feature']).toBeDefined();
+        expect(packageContent.scripts['git:finish-feature']).toBeDefined();
+        expect(packageContent.scripts['git:create-pr']).toBeDefined();
+        expect(packageContent.scripts['git:status']).toBeDefined();
+    });
+    test('should have CI/CD pipeline configured', ()=>{
+        const ciConfig = _path.join(projectRoot, '.github/workflows/ci.yml');
+        expect(_fs.existsSync(ciConfig)).toBe(true);
+        if (_fs.existsSync(ciConfig)) {
+            const ciContent = _fs.readFileSync(ciConfig, 'utf8');
+            expect(ciContent).toContain('branches: [ main, dev ]');
+            expect(ciContent).toContain('pull_request');
+        }
+    });
+    test('git workflow should enforce proper branch protection', ()=>{
+        // This test documents the expected behavior:
+        // 1. Direct pushes to main should be blocked by pre-push hook
+        // 2. Commits should run quality checks via pre-commit hook
+        // 3. PRs are required for merging to main
+        // 4. CI/CD pipeline enforces quality gates
+        expect(true).toBe(true) // Structural test - just checking files exist above
+        ;
+    });
+});
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIi9Vc2Vycy9hamFub3VzZWsvZ2l0aHViL2RvdXgvc3JjL19fdGVzdHNfXy9saWIvZ2l0LXdvcmtmbG93LnRlc3QudHMiXSwic291cmNlc0NvbnRlbnQiOlsiLyoqXG4gKiBUZXN0IHRvIHZlcmlmeSBnaXQgd29ya2Zsb3cgYW5kIGJyYW5jaCBwcm90ZWN0aW9uIHNldHVwXG4gKi9cblxuaW1wb3J0ICogYXMgZnMgZnJvbSAnZnMnXG5pbXBvcnQgKiBhcyBwYXRoIGZyb20gJ3BhdGgnXG5cbmRlc2NyaWJlKCdHaXQgV29ya2Zsb3cgUHJvdGVjdGlvbicsICgpID0+IHtcbiAgY29uc3QgcHJvamVjdFJvb3QgPSBwYXRoLnJlc29sdmUoX19kaXJuYW1lLCAnLi4vLi4vLi4vLi4nKVxuICBcbiAgdGVzdCgnc2hvdWxkIGhhdmUgcHJlLXB1c2ggaG9vayBpbnN0YWxsZWQnLCAoKSA9PiB7XG4gICAgY29uc3QgcHJlUHVzaEhvb2sgPSBwYXRoLmpvaW4ocHJvamVjdFJvb3QsICcuZ2l0L2hvb2tzL3ByZS1wdXNoJylcbiAgICBcbiAgICBleHBlY3QoZnMuZXhpc3RzU3luYyhwcmVQdXNoSG9vaykpLnRvQmUodHJ1ZSlcbiAgICBcbiAgICBpZiAoZnMuZXhpc3RzU3luYyhwcmVQdXNoSG9vaykpIHtcbiAgICAgIGNvbnN0IGhvb2tDb250ZW50ID0gZnMucmVhZEZpbGVTeW5jKHByZVB1c2hIb29rLCAndXRmOCcpXG4gICAgICBleHBlY3QoaG9va0NvbnRlbnQpLnRvQ29udGFpbignRElSRUNUIFBVU0ggVE8gTUFJTiBCTE9DS0VEJylcbiAgICAgIGV4cGVjdChob29rQ29udGVudCkudG9Db250YWluKCdQUk9URUNURURfQlJBTkNIPVwibWFpblwiJylcbiAgICB9XG4gIH0pXG5cbiAgdGVzdCgnc2hvdWxkIGhhdmUgcHJlLWNvbW1pdCBob29rIGluc3RhbGxlZCcsICgpID0+IHtcbiAgICBjb25zdCBwcmVDb21taXRIb29rID0gcGF0aC5qb2luKHByb2plY3RSb290LCAnLmdpdC9ob29rcy9wcmUtY29tbWl0JylcbiAgICBcbiAgICBleHBlY3QoZnMuZXhpc3RzU3luYyhwcmVDb21taXRIb29rKSkudG9CZSh0cnVlKVxuICAgIFxuICAgIGlmIChmcy5leGlzdHNTeW5jKHByZUNvbW1pdEhvb2spKSB7XG4gICAgICBjb25zdCBob29rQ29udGVudCA9IGZzLnJlYWRGaWxlU3luYyhwcmVDb21taXRIb29rLCAndXRmOCcpXG4gICAgICBleHBlY3QoaG9va0NvbnRlbnQpLnRvQ29udGFpbignbnBtIHJ1biB0eXBlY2hlY2snKVxuICAgICAgZXhwZWN0KGhvb2tDb250ZW50KS50b0NvbnRhaW4oJ25wbSBydW4gbGludCcpXG4gICAgICBleHBlY3QoaG9va0NvbnRlbnQpLnRvQ29udGFpbigncHJlLWNvbW1pdCBxdWFsaXR5IGNoZWNrcycpXG4gICAgfVxuICB9KVxuXG4gIHRlc3QoJ3Nob3VsZCBoYXZlIGdpdCBob29rcyBzb3VyY2UgZmlsZXMnLCAoKSA9PiB7XG4gICAgY29uc3QgcHJlUHVzaFNvdXJjZSA9IHBhdGguam9pbihwcm9qZWN0Um9vdCwgJy5naXRob29rcy9wcmUtcHVzaCcpXG4gICAgY29uc3QgcHJlQ29tbWl0U291cmNlID0gcGF0aC5qb2luKHByb2plY3RSb290LCAnLmdpdGhvb2tzL3ByZS1jb21taXQnKVxuICAgIFxuICAgIGV4cGVjdChmcy5leGlzdHNTeW5jKHByZVB1c2hTb3VyY2UpKS50b0JlKHRydWUpXG4gICAgZXhwZWN0KGZzLmV4aXN0c1N5bmMocHJlQ29tbWl0U291cmNlKSkudG9CZSh0cnVlKVxuICB9KVxuXG4gIHRlc3QoJ3Nob3VsZCBoYXZlIGdpdCB3b3JrZmxvdyBzY3JpcHRzIGNvbmZpZ3VyZWQnLCAoKSA9PiB7XG4gICAgY29uc3QgcGFja2FnZUpzb24gPSBwYXRoLmpvaW4ocHJvamVjdFJvb3QsICdwYWNrYWdlLmpzb24nKVxuICAgIGNvbnN0IHBhY2thZ2VDb250ZW50ID0gSlNPTi5wYXJzZShmcy5yZWFkRmlsZVN5bmMocGFja2FnZUpzb24sICd1dGY4JykpXG4gICAgXG4gICAgZXhwZWN0KHBhY2thZ2VDb250ZW50LnNjcmlwdHNbJ2dpdDpzZXR1cCddKS50b0JlRGVmaW5lZCgpXG4gICAgZXhwZWN0KHBhY2thZ2VDb250ZW50LnNjcmlwdHNbJ2dpdDpzdGFydC1mZWF0dXJlJ10pLnRvQmVEZWZpbmVkKClcbiAgICBleHBlY3QocGFja2FnZUNvbnRlbnQuc2NyaXB0c1snZ2l0OmZpbmlzaC1mZWF0dXJlJ10pLnRvQmVEZWZpbmVkKClcbiAgICBleHBlY3QocGFja2FnZUNvbnRlbnQuc2NyaXB0c1snZ2l0OmNyZWF0ZS1wciddKS50b0JlRGVmaW5lZCgpXG4gICAgZXhwZWN0KHBhY2thZ2VDb250ZW50LnNjcmlwdHNbJ2dpdDpzdGF0dXMnXSkudG9CZURlZmluZWQoKVxuICB9KVxuXG4gIHRlc3QoJ3Nob3VsZCBoYXZlIENJL0NEIHBpcGVsaW5lIGNvbmZpZ3VyZWQnLCAoKSA9PiB7XG4gICAgY29uc3QgY2lDb25maWcgPSBwYXRoLmpvaW4ocHJvamVjdFJvb3QsICcuZ2l0aHViL3dvcmtmbG93cy9jaS55bWwnKVxuICAgIFxuICAgIGV4cGVjdChmcy5leGlzdHNTeW5jKGNpQ29uZmlnKSkudG9CZSh0cnVlKVxuICAgIFxuICAgIGlmIChmcy5leGlzdHNTeW5jKGNpQ29uZmlnKSkge1xuICAgICAgY29uc3QgY2lDb250ZW50ID0gZnMucmVhZEZpbGVTeW5jKGNpQ29uZmlnLCAndXRmOCcpXG4gICAgICBleHBlY3QoY2lDb250ZW50KS50b0NvbnRhaW4oJ2JyYW5jaGVzOiBbIG1haW4sIGRldiBdJylcbiAgICAgIGV4cGVjdChjaUNvbnRlbnQpLnRvQ29udGFpbigncHVsbF9yZXF1ZXN0JylcbiAgICB9XG4gIH0pXG5cbiAgdGVzdCgnZ2l0IHdvcmtmbG93IHNob3VsZCBlbmZvcmNlIHByb3BlciBicmFuY2ggcHJvdGVjdGlvbicsICgpID0+IHtcbiAgICAvLyBUaGlzIHRlc3QgZG9jdW1lbnRzIHRoZSBleHBlY3RlZCBiZWhhdmlvcjpcbiAgICAvLyAxLiBEaXJlY3QgcHVzaGVzIHRvIG1haW4gc2hvdWxkIGJlIGJsb2NrZWQgYnkgcHJlLXB1c2ggaG9va1xuICAgIC8vIDIuIENvbW1pdHMgc2hvdWxkIHJ1biBxdWFsaXR5IGNoZWNrcyB2aWEgcHJlLWNvbW1pdCBob29rXG4gICAgLy8gMy4gUFJzIGFyZSByZXF1aXJlZCBmb3IgbWVyZ2luZyB0byBtYWluXG4gICAgLy8gNC4gQ0kvQ0QgcGlwZWxpbmUgZW5mb3JjZXMgcXVhbGl0eSBnYXRlc1xuICAgIFxuICAgIGV4cGVjdCh0cnVlKS50b0JlKHRydWUpIC8vIFN0cnVjdHVyYWwgdGVzdCAtIGp1c3QgY2hlY2tpbmcgZmlsZXMgZXhpc3QgYWJvdmVcbiAgfSlcbn0pIl0sIm5hbWVzIjpbImRlc2NyaWJlIiwicHJvamVjdFJvb3QiLCJwYXRoIiwicmVzb2x2ZSIsIl9fZGlybmFtZSIsInRlc3QiLCJwcmVQdXNoSG9vayIsImpvaW4iLCJleHBlY3QiLCJmcyIsImV4aXN0c1N5bmMiLCJ0b0JlIiwiaG9va0NvbnRlbnQiLCJyZWFkRmlsZVN5bmMiLCJ0b0NvbnRhaW4iLCJwcmVDb21taXRIb29rIiwicHJlUHVzaFNvdXJjZSIsInByZUNvbW1pdFNvdXJjZSIsInBhY2thZ2VKc29uIiwicGFja2FnZUNvbnRlbnQiLCJKU09OIiwicGFyc2UiLCJzY3JpcHRzIiwidG9CZURlZmluZWQiLCJjaUNvbmZpZyIsImNpQ29udGVudCJdLCJtYXBwaW5ncyI6IkFBQUE7O0NBRUM7Ozs7NERBRW1COzhEQUNFOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7QUFFdEJBLFNBQVMsMkJBQTJCO0lBQ2xDLE1BQU1DLGNBQWNDLE1BQUtDLE9BQU8sQ0FBQ0MsV0FBVztJQUU1Q0MsS0FBSyx1Q0FBdUM7UUFDMUMsTUFBTUMsY0FBY0osTUFBS0ssSUFBSSxDQUFDTixhQUFhO1FBRTNDTyxPQUFPQyxJQUFHQyxVQUFVLENBQUNKLGNBQWNLLElBQUksQ0FBQztRQUV4QyxJQUFJRixJQUFHQyxVQUFVLENBQUNKLGNBQWM7WUFDOUIsTUFBTU0sY0FBY0gsSUFBR0ksWUFBWSxDQUFDUCxhQUFhO1lBQ2pERSxPQUFPSSxhQUFhRSxTQUFTLENBQUM7WUFDOUJOLE9BQU9JLGFBQWFFLFNBQVMsQ0FBQztRQUNoQztJQUNGO0lBRUFULEtBQUsseUNBQXlDO1FBQzVDLE1BQU1VLGdCQUFnQmIsTUFBS0ssSUFBSSxDQUFDTixhQUFhO1FBRTdDTyxPQUFPQyxJQUFHQyxVQUFVLENBQUNLLGdCQUFnQkosSUFBSSxDQUFDO1FBRTFDLElBQUlGLElBQUdDLFVBQVUsQ0FBQ0ssZ0JBQWdCO1lBQ2hDLE1BQU1ILGNBQWNILElBQUdJLFlBQVksQ0FBQ0UsZUFBZTtZQUNuRFAsT0FBT0ksYUFBYUUsU0FBUyxDQUFDO1lBQzlCTixPQUFPSSxhQUFhRSxTQUFTLENBQUM7WUFDOUJOLE9BQU9JLGFBQWFFLFNBQVMsQ0FBQztRQUNoQztJQUNGO0lBRUFULEtBQUssc0NBQXNDO1FBQ3pDLE1BQU1XLGdCQUFnQmQsTUFBS0ssSUFBSSxDQUFDTixhQUFhO1FBQzdDLE1BQU1nQixrQkFBa0JmLE1BQUtLLElBQUksQ0FBQ04sYUFBYTtRQUUvQ08sT0FBT0MsSUFBR0MsVUFBVSxDQUFDTSxnQkFBZ0JMLElBQUksQ0FBQztRQUMxQ0gsT0FBT0MsSUFBR0MsVUFBVSxDQUFDTyxrQkFBa0JOLElBQUksQ0FBQztJQUM5QztJQUVBTixLQUFLLCtDQUErQztRQUNsRCxNQUFNYSxjQUFjaEIsTUFBS0ssSUFBSSxDQUFDTixhQUFhO1FBQzNDLE1BQU1rQixpQkFBaUJDLEtBQUtDLEtBQUssQ0FBQ1osSUFBR0ksWUFBWSxDQUFDSyxhQUFhO1FBRS9EVixPQUFPVyxlQUFlRyxPQUFPLENBQUMsWUFBWSxFQUFFQyxXQUFXO1FBQ3ZEZixPQUFPVyxlQUFlRyxPQUFPLENBQUMsb0JBQW9CLEVBQUVDLFdBQVc7UUFDL0RmLE9BQU9XLGVBQWVHLE9BQU8sQ0FBQyxxQkFBcUIsRUFBRUMsV0FBVztRQUNoRWYsT0FBT1csZUFBZUcsT0FBTyxDQUFDLGdCQUFnQixFQUFFQyxXQUFXO1FBQzNEZixPQUFPVyxlQUFlRyxPQUFPLENBQUMsYUFBYSxFQUFFQyxXQUFXO0lBQzFEO0lBRUFsQixLQUFLLHlDQUF5QztRQUM1QyxNQUFNbUIsV0FBV3RCLE1BQUtLLElBQUksQ0FBQ04sYUFBYTtRQUV4Q08sT0FBT0MsSUFBR0MsVUFBVSxDQUFDYyxXQUFXYixJQUFJLENBQUM7UUFFckMsSUFBSUYsSUFBR0MsVUFBVSxDQUFDYyxXQUFXO1lBQzNCLE1BQU1DLFlBQVloQixJQUFHSSxZQUFZLENBQUNXLFVBQVU7WUFDNUNoQixPQUFPaUIsV0FBV1gsU0FBUyxDQUFDO1lBQzVCTixPQUFPaUIsV0FBV1gsU0FBUyxDQUFDO1FBQzlCO0lBQ0Y7SUFFQVQsS0FBSyx3REFBd0Q7UUFDM0QsNkNBQTZDO1FBQzdDLDhEQUE4RDtRQUM5RCwyREFBMkQ7UUFDM0QsMENBQTBDO1FBQzFDLDJDQUEyQztRQUUzQ0csT0FBTyxNQUFNRyxJQUFJLENBQUMsTUFBTSxvREFBb0Q7O0lBQzlFO0FBQ0YifQ==

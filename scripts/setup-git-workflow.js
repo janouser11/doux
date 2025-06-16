@@ -59,6 +59,18 @@ class GitWorkflowSetup {
       console.log('⚠️  Pre-push hook source not found');
     }
 
+    // Copy pre-commit hook
+    const preCommitSource = path.join(this.sourceHooksDir, 'pre-commit');
+    const preCommitTarget = path.join(this.hooksDir, 'pre-commit');
+    
+    if (fs.existsSync(preCommitSource)) {
+      fs.copyFileSync(preCommitSource, preCommitTarget);
+      fs.chmodSync(preCommitTarget, '755');
+      console.log('✅ Pre-commit hook installed');
+    } else {
+      console.log('⚠️  Pre-commit hook source not found');
+    }
+
     // Set git hooks path (optional, for custom hooks location)
     try {
       execSync('git config core.hooksPath .githooks', { stdio: 'pipe' });
@@ -114,6 +126,7 @@ class GitWorkflowSetup {
     console.log('\n🎉 Git Workflow Protection Setup Complete!\n');
     console.log('📋 What was configured:');
     console.log('  ✅ Pre-push hook to block direct main pushes');
+    console.log('  ✅ Pre-commit hook for quality checks (linting, types)');
     console.log('  ✅ Git settings for proper branch behavior');
     console.log('  ✅ Dev branch created/verified');
     console.log('  ✅ Currently on dev branch\n');
