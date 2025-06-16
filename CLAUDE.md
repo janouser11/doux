@@ -15,6 +15,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Always create feature branches from `dev`, not `main`
 - Use PRs for merging: feature → dev → main
 - **CRITICAL**: Never push directly to `main` - always use PRs from `dev`
+- **NEVER DELETE**: Do not delete `dev` or `main` branches under any circumstances
+- When merging PRs, do NOT use `--delete-branch` flag for `dev` or `main`
 - If GitHub Pro is available, enable branch protection rules for `main`
 
 **CI/CD Pipeline**: 
