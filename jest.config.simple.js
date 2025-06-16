@@ -9,12 +9,12 @@ const customJestConfig = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   testEnvironment: 'jsdom',
   testMatch: [
-    'src/__tests__/components/AuthForm.test.tsx',
-    'src/__tests__/components/ChatInput.test.tsx',
-    'src/__tests__/components/AppLayout.test.tsx',
-    'src/__tests__/components/TaskCard.test.tsx',
-    'src/__tests__/components/accessibility.test.tsx',
-    'src/__tests__/api/feedback.test.ts'
+    '<rootDir>/src/__tests__/components/AuthForm.test.tsx',
+    '<rootDir>/src/__tests__/components/ChatInput.test.tsx',
+    '<rootDir>/src/__tests__/components/AppLayout.test.tsx',
+    '<rootDir>/src/__tests__/components/TaskCard.test.tsx',
+    '<rootDir>/src/__tests__/components/accessibility.test.tsx',
+    '<rootDir>/src/__tests__/api/feedback.test.ts'
   ],
   testPathIgnorePatterns: [
     '<rootDir>/e2e/',
