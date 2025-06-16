@@ -185,8 +185,8 @@ function bumpVersion(bumpType) {
   packageJson.version = newVersion
   fs.writeFileSync(packageJsonPath, JSON.stringify(packageJson, null, 2) + '\n')
   
-  // Set display version
-  const displayVersion = `${major}.${minor}.${patch}.${beta}`
+  // Set display version - clean format for beta
+  const displayVersion = `${major}.${minor}.${patch}-beta.${beta}`
   
   // Set environment variable
   const envPath = path.join(process.cwd(), '.env.production')
@@ -201,7 +201,7 @@ function bumpVersion(bumpType) {
     fs.writeFileSync(envPath, envContent)
   }
   
-  console.log(`✅ Smart version bump complete: ${displayVersion} Beta`)
+  console.log(`✅ Smart version bump complete: ${displayVersion}`)
   return displayVersion
 }
 

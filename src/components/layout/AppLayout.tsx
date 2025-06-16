@@ -61,7 +61,7 @@ export function AppLayout({ children, session }: AppLayoutProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex flex-col">
+    <div className="min-h-screen h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex flex-col overflow-hidden">
       {/* Header */}
       <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -72,11 +72,28 @@ export function AppLayout({ children, session }: AppLayoutProps) {
               </h1>
               <div className="flex items-center space-x-2">
                 <span className="px-2 py-1 text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded-full">
-                  {process.env.NEXT_PUBLIC_APP_VERSION || '0.1.1'} Beta
+                  {(() => {
+                    const version = process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0'
+                    const env = process.env.NODE_ENV
+                    
+                    // Clean up version format
+                    if (version.includes('Beta') || version.includes('beta')) {
+                      return version // Already has Beta designation
+                    }
+                    
+                    // Add appropriate suffix based on environment
+                    if (env === 'development') {
+                      return `v${version}-dev`
+                    } else if (version.includes('-beta') || version.includes('-rc')) {
+                      return `v${version}`
+                    } else {
+                      return `v${version}-beta`
+                    }
+                  })()}
                 </span>
                 {process.env.NODE_ENV === 'development' && (
                   <span className="px-2 py-1 text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 rounded-full">
-                    DEV MODE
+                    DEV
                   </span>
                 )}
               </div>
@@ -164,8 +181,12 @@ export function AppLayout({ children, session }: AppLayoutProps) {
       )}
 
       {/* Main Content */}
-      <main className="flex-1">
-        <div className="h-[calc(100vh-4rem)] lg:grid lg:grid-cols-5 lg:gap-6 lg:max-w-7xl lg:mx-auto lg:px-6 lg:py-6">
+      <main className="flex-1 overflow-hidden bg-gray-50 dark:bg-gray-900">
+        <div className={`${
+          isMobile 
+            ? 'h-[calc(100vh-7rem)] md:h-[calc(100vh-7.5rem)]' 
+            : 'h-[calc(100vh-4rem)]'
+        } lg:grid lg:grid-cols-5 lg:gap-6 lg:max-w-7xl lg:mx-auto lg:px-6 lg:py-6`}>
           {children}
         </div>
       </main>
