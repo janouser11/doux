@@ -15,6 +15,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Always create feature branches from `dev`, not `main`
 - Use PRs for merging: feature → dev → main
 
+**CI/CD Pipeline**: 
+- Single workflow in `.github/workflows/ci.yml` enforces proper test → build → deploy order
+- Tests must pass before any deployment occurs
+- No duplicate workflows (removed problematic `auto-version.yml`)
+
 ## Project Overview
 
 Doux is a personal conversational task manager built with Next.js, Supabase, and Claude AI. Users interact with Claude through natural language to manage their tasks.

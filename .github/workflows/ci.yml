@@ -60,7 +60,9 @@ jobs:
         run: npx tsc --noEmit --project tsconfig.ci.json
 
       - name: Run unit tests
-        run: echo "Unit tests temporarily disabled - focusing on core pipeline (typecheck, build, security)"
+        run: npm run test:ci
+        env:
+          NODE_ENV: test
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
