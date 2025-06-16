@@ -29,6 +29,8 @@ export function HomeClient({ session }: HomeClientProps) {
           isLoading={taskState.isLoading}
           error={taskState.error}
           onRefresh={taskState.refreshTasks}
+          onUpdate={taskState.updateTask}
+          onDelete={taskState.removeTask}
         />
       </div>
     </AppLayout>
