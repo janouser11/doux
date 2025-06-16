@@ -14,6 +14,7 @@ const customJestConfig = {
     '<rootDir>/src/__tests__/components/AppLayout.test.tsx',
     '<rootDir>/src/__tests__/components/TaskCard.test.tsx',
     '<rootDir>/src/__tests__/components/accessibility.test.tsx',
+    '<rootDir>/src/__tests__/components/FeedbackModal.test.tsx',
     '<rootDir>/src/__tests__/api/feedback.test.ts'
   ],
   testPathIgnorePatterns: [
