@@ -179,7 +179,7 @@ describe('FeedbackModal', () => {
   it('should close modal when X is clicked', async () => {
     render(<FeedbackModal isOpen={true} onClose={mockOnClose} />)
     
-    const closeButton = screen.getByRole('button', { 'aria-label': 'Close' })
+    const closeButton = screen.getByLabelText('Close')
     fireEvent.click(closeButton)
     
     expect(mockOnClose).toHaveBeenCalled()
@@ -202,7 +202,7 @@ describe('FeedbackModal', () => {
     const cancelButton = screen.getByRole('button', { name: /cancel/i })
     expect(cancelButton).toBeDisabled()
     
-    const closeButton = screen.getByRole('button', { 'aria-label': 'Close' })
+    const closeButton = screen.getByLabelText('Close')
     expect(closeButton).toBeDisabled()
   })
 

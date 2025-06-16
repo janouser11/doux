@@ -1,5 +1,4 @@
 import { POST, GET } from '@/app/api/feedback/route'
-import { supabaseAdmin } from '@/lib/supabase'
 
 // Mock NextRequest
 const createMockRequest = (url: string, options: any = {}) => {
@@ -14,26 +13,28 @@ const createMockRequest = (url: string, options: any = {}) => {
 }
 
 // Mock Supabase
-jest.mock('@/lib/supabase', () => ({
-  supabaseAdmin: {
-    from: jest.fn(() => ({
-      insert: jest.fn(() => ({
-        select: jest.fn(() => ({
-          single: jest.fn()
-        }))
-      })),
+const mockSupabase = {
+  from: jest.fn(() => ({
+    insert: jest.fn(() => ({
       select: jest.fn(() => ({
-        order: jest.fn(() => ({
-          limit: jest.fn(),
-          eq: jest.fn(() => ({
-            order: jest.fn(() => ({
-              limit: jest.fn()
-            }))
+        single: jest.fn()
+      }))
+    })),
+    select: jest.fn(() => ({
+      order: jest.fn(() => ({
+        limit: jest.fn(),
+        eq: jest.fn(() => ({
+          order: jest.fn(() => ({
+            limit: jest.fn()
           }))
         }))
       }))
     }))
-  }
+  }))
+}
+
+jest.mock('@/lib/supabase', () => ({
+  supabaseAdmin: mockSupabase
 }))
 
 describe('/api/feedback', () => {
@@ -51,7 +52,7 @@ describe('/api/feedback', () => {
         created_at: new Date().toISOString()
       }
 
-      const mockFrom = supabaseAdmin.from as jest.Mock
+      const mockFrom = mockSupabase.from as jest.Mock
       const mockInsert = jest.fn().mockReturnValue({
         select: jest.fn().mockReturnValue({
           single: jest.fn().mockResolvedValue({
@@ -121,7 +122,7 @@ describe('/api/feedback', () => {
     })
 
     it('should handle database errors', async () => {
-      const mockFrom = supabaseAdmin.from as jest.Mock
+      const mockFrom = mockSupabase.from as jest.Mock
       const mockInsert = jest.fn().mockReturnValue({
         select: jest.fn().mockReturnValue({
           single: jest.fn().mockResolvedValue({
@@ -168,7 +169,7 @@ describe('/api/feedback', () => {
         }
       ]
 
-      const mockFrom = supabaseAdmin.from as jest.Mock
+      const mockFrom = mockSupabase.from as jest.Mock
       const mockLimit = jest.fn().mockResolvedValue({
         data: mockFeedbackList,
         error: null
@@ -207,7 +208,7 @@ describe('/api/feedback', () => {
         }
       ]
 
-      const mockFrom = supabaseAdmin.from as jest.Mock
+      const mockFrom = mockSupabase.from as jest.Mock
       const mockLimit = jest.fn().mockResolvedValue({
         data: mockFeedbackList,
         error: null
@@ -241,7 +242,7 @@ describe('/api/feedback', () => {
     })
 
     it('should handle database errors on GET', async () => {
-      const mockFrom = supabaseAdmin.from as jest.Mock
+      const mockFrom = mockSupabase.from as jest.Mock
       const mockLimit = jest.fn().mockResolvedValue({
         data: null,
         error: { message: 'Database error' }
