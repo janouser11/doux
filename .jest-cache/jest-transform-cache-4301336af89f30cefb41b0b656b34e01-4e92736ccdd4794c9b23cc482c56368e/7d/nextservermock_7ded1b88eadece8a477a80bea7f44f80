@@ -1,0 +1,37 @@
+1755bb59a2357bc95a7feb7b61b24d05
+// Mock for next/server to handle NextResponse in tests
+"use strict";
+class MockResponse {
+    constructor(body, init = {}){
+        this.body = body;
+        this.status = init.status || 200;
+        this.statusText = init.statusText || 'OK';
+        this.headers = new Map(Object.entries(init.headers || {}));
+    }
+    async json() {
+        return typeof this.body === 'string' ? JSON.parse(this.body) : this.body;
+    }
+}
+module.exports = {
+    NextRequest: jest.fn((url, init)=>({
+            url,
+            method: init?.method || 'GET',
+            headers: new Map(Object.entries(init?.headers || {})),
+            json: async ()=>init?.body ? JSON.parse(init.body) : {}
+        })),
+    NextResponse: {
+        json: (data, init = {})=>{
+            const response = new MockResponse(JSON.stringify(data), {
+                ...init,
+                headers: {
+                    'content-type': 'application/json',
+                    ...init.headers || {}
+                }
+            });
+            response.json = async ()=>data;
+            return response;
+        }
+    }
+};
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIi9Vc2Vycy9hamFub3VzZWsvZ2l0aHViL2RvdXgvc3JjL3Rlc3QvbW9ja3MvbmV4dC1zZXJ2ZXItbW9jay5qcyJdLCJzb3VyY2VzQ29udGVudCI6WyIvLyBNb2NrIGZvciBuZXh0L3NlcnZlciB0byBoYW5kbGUgTmV4dFJlc3BvbnNlIGluIHRlc3RzXG5jbGFzcyBNb2NrUmVzcG9uc2Uge1xuICBjb25zdHJ1Y3Rvcihib2R5LCBpbml0ID0ge30pIHtcbiAgICB0aGlzLmJvZHkgPSBib2R5XG4gICAgdGhpcy5zdGF0dXMgPSBpbml0LnN0YXR1cyB8fCAyMDBcbiAgICB0aGlzLnN0YXR1c1RleHQgPSBpbml0LnN0YXR1c1RleHQgfHwgJ09LJ1xuICAgIHRoaXMuaGVhZGVycyA9IG5ldyBNYXAoT2JqZWN0LmVudHJpZXMoaW5pdC5oZWFkZXJzIHx8IHt9KSlcbiAgfVxuICBcbiAgYXN5bmMganNvbigpIHtcbiAgICByZXR1cm4gdHlwZW9mIHRoaXMuYm9keSA9PT0gJ3N0cmluZycgPyBKU09OLnBhcnNlKHRoaXMuYm9keSkgOiB0aGlzLmJvZHlcbiAgfVxufVxuXG5tb2R1bGUuZXhwb3J0cyA9IHtcbiAgTmV4dFJlcXVlc3Q6IGplc3QuZm4oKHVybCwgaW5pdCkgPT4gKHtcbiAgICB1cmwsXG4gICAgbWV0aG9kOiBpbml0Py5tZXRob2QgfHwgJ0dFVCcsXG4gICAgaGVhZGVyczogbmV3IE1hcChPYmplY3QuZW50cmllcyhpbml0Py5oZWFkZXJzIHx8IHt9KSksXG4gICAganNvbjogYXN5bmMgKCkgPT4gaW5pdD8uYm9keSA/IEpTT04ucGFyc2UoaW5pdC5ib2R5KSA6IHt9XG4gIH0pKSxcbiAgXG4gIE5leHRSZXNwb25zZToge1xuICAgIGpzb246IChkYXRhLCBpbml0ID0ge30pID0+IHtcbiAgICAgIGNvbnN0IHJlc3BvbnNlID0gbmV3IE1vY2tSZXNwb25zZShKU09OLnN0cmluZ2lmeShkYXRhKSwge1xuICAgICAgICAuLi5pbml0LFxuICAgICAgICBoZWFkZXJzOiB7XG4gICAgICAgICAgJ2NvbnRlbnQtdHlwZSc6ICdhcHBsaWNhdGlvbi9qc29uJyxcbiAgICAgICAgICAuLi4oaW5pdC5oZWFkZXJzIHx8IHt9KVxuICAgICAgICB9XG4gICAgICB9KVxuICAgICAgcmVzcG9uc2UuanNvbiA9IGFzeW5jICgpID0+IGRhdGFcbiAgICAgIHJldHVybiByZXNwb25zZVxuICAgIH1cbiAgfVxufSJdLCJuYW1lcyI6WyJNb2NrUmVzcG9uc2UiLCJjb25zdHJ1Y3RvciIsImJvZHkiLCJpbml0Iiwic3RhdHVzIiwic3RhdHVzVGV4dCIsImhlYWRlcnMiLCJNYXAiLCJPYmplY3QiLCJlbnRyaWVzIiwianNvbiIsIkpTT04iLCJwYXJzZSIsIm1vZHVsZSIsImV4cG9ydHMiLCJOZXh0UmVxdWVzdCIsImplc3QiLCJmbiIsInVybCIsIm1ldGhvZCIsIk5leHRSZXNwb25zZSIsImRhdGEiLCJyZXNwb25zZSIsInN0cmluZ2lmeSJdLCJtYXBwaW5ncyI6IkFBQUEsdURBQXVEOztBQUN2RCxNQUFNQTtJQUNKQyxZQUFZQyxJQUFJLEVBQUVDLE9BQU8sQ0FBQyxDQUFDLENBQUU7UUFDM0IsSUFBSSxDQUFDRCxJQUFJLEdBQUdBO1FBQ1osSUFBSSxDQUFDRSxNQUFNLEdBQUdELEtBQUtDLE1BQU0sSUFBSTtRQUM3QixJQUFJLENBQUNDLFVBQVUsR0FBR0YsS0FBS0UsVUFBVSxJQUFJO1FBQ3JDLElBQUksQ0FBQ0MsT0FBTyxHQUFHLElBQUlDLElBQUlDLE9BQU9DLE9BQU8sQ0FBQ04sS0FBS0csT0FBTyxJQUFJLENBQUM7SUFDekQ7SUFFQSxNQUFNSSxPQUFPO1FBQ1gsT0FBTyxPQUFPLElBQUksQ0FBQ1IsSUFBSSxLQUFLLFdBQVdTLEtBQUtDLEtBQUssQ0FBQyxJQUFJLENBQUNWLElBQUksSUFBSSxJQUFJLENBQUNBLElBQUk7SUFDMUU7QUFDRjtBQUVBVyxPQUFPQyxPQUFPLEdBQUc7SUFDZkMsYUFBYUMsS0FBS0MsRUFBRSxDQUFDLENBQUNDLEtBQUtmLE9BQVUsQ0FBQTtZQUNuQ2U7WUFDQUMsUUFBUWhCLE1BQU1nQixVQUFVO1lBQ3hCYixTQUFTLElBQUlDLElBQUlDLE9BQU9DLE9BQU8sQ0FBQ04sTUFBTUcsV0FBVyxDQUFDO1lBQ2xESSxNQUFNLFVBQVlQLE1BQU1ELE9BQU9TLEtBQUtDLEtBQUssQ0FBQ1QsS0FBS0QsSUFBSSxJQUFJLENBQUM7UUFDMUQsQ0FBQTtJQUVBa0IsY0FBYztRQUNaVixNQUFNLENBQUNXLE1BQU1sQixPQUFPLENBQUMsQ0FBQztZQUNwQixNQUFNbUIsV0FBVyxJQUFJdEIsYUFBYVcsS0FBS1ksU0FBUyxDQUFDRixPQUFPO2dCQUN0RCxHQUFHbEIsSUFBSTtnQkFDUEcsU0FBUztvQkFDUCxnQkFBZ0I7b0JBQ2hCLEdBQUlILEtBQUtHLE9BQU8sSUFBSSxDQUFDLENBQUM7Z0JBQ3hCO1lBQ0Y7WUFDQWdCLFNBQVNaLElBQUksR0FBRyxVQUFZVztZQUM1QixPQUFPQztRQUNUO0lBQ0Y7QUFDRiJ9

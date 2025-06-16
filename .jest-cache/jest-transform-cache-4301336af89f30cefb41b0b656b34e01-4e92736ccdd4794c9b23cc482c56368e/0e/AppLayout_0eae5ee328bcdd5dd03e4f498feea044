@@ -1,0 +1,1906 @@
+521d1e0e081b765ec009dbc21fed3037
+'use client';
+"use strict";
+
+/* istanbul ignore next */
+function cov_2a776y9cpy() {
+  var path = "/Users/ajanousek/github/doux/src/components/layout/AppLayout.tsx";
+  var hash = "acd931a67df42877d665f2c3ea29e40fd435d3bd";
+  var global = new Function("return this")();
+  var gcv = "__coverage__";
+  var coverageData = {
+    path: "/Users/ajanousek/github/doux/src/components/layout/AppLayout.tsx",
+    statementMap: {
+      "0": {
+        start: {
+          line: 3,
+          column: 0
+        },
+        end: {
+          line: 5,
+          column: 3
+        }
+      },
+      "1": {
+        start: {
+          line: 7,
+          column: 4
+        },
+        end: {
+          line: 10,
+          column: 7
+        }
+      },
+      "2": {
+        start: {
+          line: 7,
+          column: 24
+        },
+        end: {
+          line: 10,
+          column: 7
+        }
+      },
+      "3": {
+        start: {
+          line: 12,
+          column: 0
+        },
+        end: {
+          line: 20,
+          column: 3
+        }
+      },
+      "4": {
+        start: {
+          line: 14,
+          column: 8
+        },
+        end: {
+          line: 14,
+          column: 25
+        }
+      },
+      "5": {
+        start: {
+          line: 18,
+          column: 8
+        },
+        end: {
+          line: 18,
+          column: 24
+        }
+      },
+      "6": {
+        start: {
+          line: 21,
+          column: 20
+        },
+        end: {
+          line: 21,
+          column: 48
+        }
+      },
+      "7": {
+        start: {
+          line: 22,
+          column: 15
+        },
+        end: {
+          line: 22,
+          column: 31
+        }
+      },
+      "8": {
+        start: {
+          line: 23,
+          column: 20
+        },
+        end: {
+          line: 23,
+          column: 46
+        }
+      },
+      "9": {
+        start: {
+          line: 24,
+          column: 16
+        },
+        end: {
+          line: 24,
+          column: 42
+        }
+      },
+      "10": {
+        start: {
+          line: 25,
+          column: 21
+        },
+        end: {
+          line: 25,
+          column: 44
+        }
+      },
+      "11": {
+        start: {
+          line: 26,
+          column: 23
+        },
+        end: {
+          line: 26,
+          column: 53
+        }
+      },
+      "12": {
+        start: {
+          line: 27,
+          column: 23
+        },
+        end: {
+          line: 27,
+          column: 53
+        }
+      },
+      "13": {
+        start: {
+          line: 28,
+          column: 26
+        },
+        end: {
+          line: 28,
+          column: 59
+        }
+      },
+      "14": {
+        start: {
+          line: 29,
+          column: 26
+        },
+        end: {
+          line: 29,
+          column: 64
+        }
+      },
+      "15": {
+        start: {
+          line: 31,
+          column: 19
+        },
+        end: {
+          line: 31,
+          column: 47
+        }
+      },
+      "16": {
+        start: {
+          line: 32,
+          column: 21
+        },
+        end: {
+          line: 32,
+          column: 51
+        }
+      },
+      "17": {
+        start: {
+          line: 33,
+          column: 40
+        },
+        end: {
+          line: 33,
+          column: 68
+        }
+      },
+      "18": {
+        start: {
+          line: 34,
+          column: 36
+        },
+        end: {
+          line: 34,
+          column: 63
+        }
+      },
+      "19": {
+        start: {
+          line: 35,
+          column: 54
+        },
+        end: {
+          line: 35,
+          column: 81
+        }
+      },
+      "20": {
+        start: {
+          line: 37,
+          column: 4
+        },
+        end: {
+          line: 45,
+          column: 11
+        }
+      },
+      "21": {
+        start: {
+          line: 38,
+          column: 28
+        },
+        end: {
+          line: 41,
+          column: 9
+        }
+      },
+      "22": {
+        start: {
+          line: 39,
+          column: 12
+        },
+        end: {
+          line: 40,
+          column: 13
+        }
+      },
+      "23": {
+        start: {
+          line: 42,
+          column: 8
+        },
+        end: {
+          line: 42,
+          column: 22
+        }
+      },
+      "24": {
+        start: {
+          line: 43,
+          column: 8
+        },
+        end: {
+          line: 43,
+          column: 55
+        }
+      },
+      "25": {
+        start: {
+          line: 44,
+          column: 8
+        },
+        end: {
+          line: 44,
+          column: 69
+        }
+      },
+      "26": {
+        start: {
+          line: 44,
+          column: 19
+        },
+        end: {
+          line: 44,
+          column: 68
+        }
+      },
+      "27": {
+        start: {
+          line: 47,
+          column: 4
+        },
+        end: {
+          line: 55,
+          column: 7
+        }
+      },
+      "28": {
+        start: {
+          line: 48,
+          column: 8
+        },
+        end: {
+          line: 52,
+          column: 9
+        }
+      },
+      "29": {
+        start: {
+          line: 49,
+          column: 12
+        },
+        end: {
+          line: 49,
+          column: 35
+        }
+      },
+      "30": {
+        start: {
+          line: 51,
+          column: 12
+        },
+        end: {
+          line: 51,
+          column: 34
+        }
+      },
+      "31": {
+        start: {
+          line: 56,
+          column: 28
+        },
+        end: {
+          line: 67,
+          column: 5
+        }
+      },
+      "32": {
+        start: {
+          line: 57,
+          column: 8
+        },
+        end: {
+          line: 57,
+          column: 27
+        }
+      },
+      "33": {
+        start: {
+          line: 60,
+          column: 8
+        },
+        end: {
+          line: 66,
+          column: 9
+        }
+      },
+      "34": {
+        start: {
+          line: 61,
+          column: 12
+        },
+        end: {
+          line: 65,
+          column: 13
+        }
+      },
+      "35": {
+        start: {
+          line: 62,
+          column: 16
+        },
+        end: {
+          line: 62,
+          column: 38
+        }
+      },
+      "36": {
+        start: {
+          line: 64,
+          column: 16
+        },
+        end: {
+          line: 64,
+          column: 33
+        }
+      },
+      "37": {
+        start: {
+          line: 68,
+          column: 4
+        },
+        end: {
+          line: 229,
+          column: 7
+        }
+      },
+      "38": {
+        start: {
+          line: 92,
+          column: 66
+        },
+        end: {
+          line: 92,
+          column: 101
+        }
+      },
+      "39": {
+        start: {
+          line: 94,
+          column: 52
+        },
+        end: {
+          line: 104,
+          column: 53
+        }
+      },
+      "40": {
+        start: {
+          line: 95,
+          column: 56
+        },
+        end: {
+          line: 100,
+          column: 57
+        }
+      },
+      "41": {
+        start: {
+          line: 97,
+          column: 60
+        },
+        end: {
+          line: 97,
+          column: 111
+        }
+      },
+      "42": {
+        start: {
+          line: 99,
+          column: 60
+        },
+        end: {
+          line: 99,
+          column: 78
+        }
+      },
+      "43": {
+        start: {
+          line: 101,
+          column: 59
+        },
+        end: {
+          line: 104,
+          column: 53
+        }
+      },
+      "44": {
+        start: {
+          line: 102,
+          column: 56
+        },
+        end: {
+          line: 103,
+          column: 57
+        }
+      },
+      "45": {
+        start: {
+          line: 105,
+          column: 52
+        },
+        end: {
+          line: 105,
+          column: 164
+        }
+      },
+      "46": {
+        start: {
+          line: 137,
+          column: 53
+        },
+        end: {
+          line: 137,
+          column: 79
+        }
+      },
+      "47": {
+        start: {
+          line: 167,
+          column: 61
+        },
+        end: {
+          line: 169,
+          column: 54
+        }
+      },
+      "48": {
+        start: {
+          line: 190,
+          column: 41
+        },
+        end: {
+          line: 190,
+          column: 64
+        }
+      },
+      "49": {
+        start: {
+          line: 199,
+          column: 41
+        },
+        end: {
+          line: 199,
+          column: 65
+        }
+      },
+      "50": {
+        start: {
+          line: 226,
+          column: 29
+        },
+        end: {
+          line: 226,
+          column: 56
+        }
+      },
+      "51": {
+        start: {
+          line: 231,
+          column: 17
+        },
+        end: {
+          line: 231,
+          column: 26
+        }
+      }
+    },
+    fnMap: {
+      "0": {
+        name: "_export",
+        decl: {
+          start: {
+            line: 6,
+            column: 9
+          },
+          end: {
+            line: 6,
+            column: 16
+          }
+        },
+        loc: {
+          start: {
+            line: 6,
+            column: 30
+          },
+          end: {
+            line: 11,
+            column: 1
+          }
+        },
+        line: 6
+      },
+      "1": {
+        name: "(anonymous_1)",
+        decl: {
+          start: {
+            line: 13,
+            column: 15
+          },
+          end: {
+            line: 13,
+            column: 16
+          }
+        },
+        loc: {
+          start: {
+            line: 13,
+            column: 26
+          },
+          end: {
+            line: 15,
+            column: 5
+          }
+        },
+        line: 13
+      },
+      "2": {
+        name: "(anonymous_2)",
+        decl: {
+          start: {
+            line: 17,
+            column: 13
+          },
+          end: {
+            line: 17,
+            column: 14
+          }
+        },
+        loc: {
+          start: {
+            line: 17,
+            column: 24
+          },
+          end: {
+            line: 19,
+            column: 5
+          }
+        },
+        line: 17
+      },
+      "3": {
+        name: "AppLayout",
+        decl: {
+          start: {
+            line: 30,
+            column: 9
+          },
+          end: {
+            line: 30,
+            column: 18
+          }
+        },
+        loc: {
+          start: {
+            line: 30,
+            column: 42
+          },
+          end: {
+            line: 230,
+            column: 1
+          }
+        },
+        line: 30
+      },
+      "4": {
+        name: "(anonymous_4)",
+        decl: {
+          start: {
+            line: 37,
+            column: 26
+          },
+          end: {
+            line: 37,
+            column: 27
+          }
+        },
+        loc: {
+          start: {
+            line: 37,
+            column: 30
+          },
+          end: {
+            line: 45,
+            column: 5
+          }
+        },
+        line: 37
+      },
+      "5": {
+        name: "(anonymous_5)",
+        decl: {
+          start: {
+            line: 38,
+            column: 28
+          },
+          end: {
+            line: 38,
+            column: 29
+          }
+        },
+        loc: {
+          start: {
+            line: 38,
+            column: 32
+          },
+          end: {
+            line: 41,
+            column: 9
+          }
+        },
+        line: 38
+      },
+      "6": {
+        name: "(anonymous_6)",
+        decl: {
+          start: {
+            line: 44,
+            column: 15
+          },
+          end: {
+            line: 44,
+            column: 16
+          }
+        },
+        loc: {
+          start: {
+            line: 44,
+            column: 19
+          },
+          end: {
+            line: 44,
+            column: 68
+          }
+        },
+        line: 44
+      },
+      "7": {
+        name: "(anonymous_7)",
+        decl: {
+          start: {
+            line: 47,
+            column: 26
+          },
+          end: {
+            line: 47,
+            column: 27
+          }
+        },
+        loc: {
+          start: {
+            line: 47,
+            column: 30
+          },
+          end: {
+            line: 53,
+            column: 5
+          }
+        },
+        line: 47
+      },
+      "8": {
+        name: "(anonymous_8)",
+        decl: {
+          start: {
+            line: 56,
+            column: 28
+          },
+          end: {
+            line: 56,
+            column: 29
+          }
+        },
+        loc: {
+          start: {
+            line: 56,
+            column: 35
+          },
+          end: {
+            line: 67,
+            column: 5
+          }
+        },
+        line: 56
+      },
+      "9": {
+        name: "(anonymous_9)",
+        decl: {
+          start: {
+            line: 90,
+            column: 59
+          },
+          end: {
+            line: 90,
+            column: 60
+          }
+        },
+        loc: {
+          start: {
+            line: 90,
+            column: 63
+          },
+          end: {
+            line: 106,
+            column: 49
+          }
+        },
+        line: 90
+      },
+      "10": {
+        name: "(anonymous_10)",
+        decl: {
+          start: {
+            line: 137,
+            column: 49
+          },
+          end: {
+            line: 137,
+            column: 50
+          }
+        },
+        loc: {
+          start: {
+            line: 137,
+            column: 53
+          },
+          end: {
+            line: 137,
+            column: 79
+          }
+        },
+        line: 137
+      },
+      "11": {
+        name: "(anonymous_11)",
+        decl: {
+          start: {
+            line: 167,
+            column: 57
+          },
+          end: {
+            line: 167,
+            column: 58
+          }
+        },
+        loc: {
+          start: {
+            line: 167,
+            column: 61
+          },
+          end: {
+            line: 169,
+            column: 54
+          }
+        },
+        line: 167
+      },
+      "12": {
+        name: "(anonymous_12)",
+        decl: {
+          start: {
+            line: 190,
+            column: 37
+          },
+          end: {
+            line: 190,
+            column: 38
+          }
+        },
+        loc: {
+          start: {
+            line: 190,
+            column: 41
+          },
+          end: {
+            line: 190,
+            column: 64
+          }
+        },
+        line: 190
+      },
+      "13": {
+        name: "(anonymous_13)",
+        decl: {
+          start: {
+            line: 199,
+            column: 37
+          },
+          end: {
+            line: 199,
+            column: 38
+          }
+        },
+        loc: {
+          start: {
+            line: 199,
+            column: 41
+          },
+          end: {
+            line: 199,
+            column: 65
+          }
+        },
+        line: 199
+      },
+      "14": {
+        name: "(anonymous_14)",
+        decl: {
+          start: {
+            line: 226,
+            column: 25
+          },
+          end: {
+            line: 226,
+            column: 26
+          }
+        },
+        loc: {
+          start: {
+            line: 226,
+            column: 29
+          },
+          end: {
+            line: 226,
+            column: 56
+          }
+        },
+        line: 226
+      }
+    },
+    branchMap: {
+      "0": {
+        loc: {
+          start: {
+            line: 48,
+            column: 8
+          },
+          end: {
+            line: 52,
+            column: 9
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 48,
+            column: 8
+          },
+          end: {
+            line: 52,
+            column: 9
+          }
+        }, {
+          start: {
+            line: 50,
+            column: 15
+          },
+          end: {
+            line: 52,
+            column: 9
+          }
+        }],
+        line: 48
+      },
+      "1": {
+        loc: {
+          start: {
+            line: 60,
+            column: 8
+          },
+          end: {
+            line: 66,
+            column: 9
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 60,
+            column: 8
+          },
+          end: {
+            line: 66,
+            column: 9
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 60
+      },
+      "2": {
+        loc: {
+          start: {
+            line: 61,
+            column: 12
+          },
+          end: {
+            line: 65,
+            column: 13
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 61,
+            column: 12
+          },
+          end: {
+            line: 65,
+            column: 13
+          }
+        }, {
+          start: {
+            line: 63,
+            column: 19
+          },
+          end: {
+            line: 65,
+            column: 13
+          }
+        }],
+        line: 61
+      },
+      "3": {
+        loc: {
+          start: {
+            line: 94,
+            column: 52
+          },
+          end: {
+            line: 104,
+            column: 53
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 94,
+            column: 52
+          },
+          end: {
+            line: 104,
+            column: 53
+          }
+        }, {
+          start: {
+            line: 101,
+            column: 59
+          },
+          end: {
+            line: 104,
+            column: 53
+          }
+        }],
+        line: 94
+      },
+      "4": {
+        loc: {
+          start: {
+            line: 94,
+            column: 56
+          },
+          end: {
+            line: 94,
+            column: 143
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 94,
+            column: 56
+          },
+          end: {
+            line: 94,
+            column: 64
+          }
+        }, {
+          start: {
+            line: 94,
+            column: 69
+          },
+          end: {
+            line: 94,
+            column: 107
+          }
+        }, {
+          start: {
+            line: 94,
+            column: 111
+          },
+          end: {
+            line: 94,
+            column: 142
+          }
+        }],
+        line: 94
+      },
+      "5": {
+        loc: {
+          start: {
+            line: 101,
+            column: 59
+          },
+          end: {
+            line: 104,
+            column: 53
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 101,
+            column: 59
+          },
+          end: {
+            line: 104,
+            column: 53
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 101
+      },
+      "6": {
+        loc: {
+          start: {
+            line: 105,
+            column: 106
+          },
+          end: {
+            line: 105,
+            column: 124
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 105,
+            column: 106
+          },
+          end: {
+            line: 105,
+            column: 113
+          }
+        }, {
+          start: {
+            line: 105,
+            column: 117
+          },
+          end: {
+            line: 105,
+            column: 124
+          }
+        }],
+        line: 105
+      },
+      "7": {
+        loc: {
+          start: {
+            line: 105,
+            column: 126
+          },
+          end: {
+            line: 105,
+            column: 162
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 105,
+            column: 126
+          },
+          end: {
+            line: 105,
+            column: 146
+          }
+        }, {
+          start: {
+            line: 105,
+            column: 150
+          },
+          end: {
+            line: 105,
+            column: 162
+          }
+        }],
+        line: 105
+      },
+      "8": {
+        loc: {
+          start: {
+            line: 108,
+            column: 44
+          },
+          end: {
+            line: 111,
+            column: 46
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 108,
+            column: 44
+          },
+          end: {
+            line: 108,
+            column: 82
+          }
+        }, {
+          start: {
+            line: 108,
+            column: 100
+          },
+          end: {
+            line: 111,
+            column: 46
+          }
+        }],
+        line: 108
+      },
+      "9": {
+        loc: {
+          start: {
+            line: 148,
+            column: 44
+          },
+          end: {
+            line: 152,
+            column: 46
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 148,
+            column: 44
+          },
+          end: {
+            line: 148,
+            column: 62
+          }
+        }, {
+          start: {
+            line: 148,
+            column: 80
+          },
+          end: {
+            line: 152,
+            column: 46
+          }
+        }],
+        line: 148
+      },
+      "10": {
+        loc: {
+          start: {
+            line: 150,
+            column: 53
+          },
+          end: {
+            line: 150,
+            column: 80
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 150,
+            column: 53
+          },
+          end: {
+            line: 150,
+            column: 70
+          }
+        }, {
+          start: {
+            line: 150,
+            column: 74
+          },
+          end: {
+            line: 150,
+            column: 80
+          }
+        }],
+        line: 150
+      },
+      "11": {
+        loc: {
+          start: {
+            line: 181,
+            column: 12
+          },
+          end: {
+            line: 208,
+            column: 14
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 181,
+            column: 12
+          },
+          end: {
+            line: 181,
+            column: 20
+          }
+        }, {
+          start: {
+            line: 181,
+            column: 38
+          },
+          end: {
+            line: 208,
+            column: 14
+          }
+        }],
+        line: 181
+      },
+      "12": {
+        loc: {
+          start: {
+            line: 189,
+            column: 185
+          },
+          end: {
+            line: 189,
+            column: 434
+          }
+        },
+        type: "cond-expr",
+        locations: [{
+          start: {
+            line: 189,
+            column: 209
+          },
+          end: {
+            line: 189,
+            column: 290
+          }
+        }, {
+          start: {
+            line: 189,
+            column: 293
+          },
+          end: {
+            line: 189,
+            column: 434
+          }
+        }],
+        line: 189
+      },
+      "13": {
+        loc: {
+          start: {
+            line: 198,
+            column: 185
+          },
+          end: {
+            line: 198,
+            column: 435
+          }
+        },
+        type: "cond-expr",
+        locations: [{
+          start: {
+            line: 198,
+            column: 210
+          },
+          end: {
+            line: 198,
+            column: 291
+          }
+        }, {
+          start: {
+            line: 198,
+            column: 294
+          },
+          end: {
+            line: 198,
+            column: 435
+          }
+        }],
+        line: 198
+      },
+      "14": {
+        loc: {
+          start: {
+            line: 212,
+            column: 34
+          },
+          end: {
+            line: 212,
+            column: 118
+          }
+        },
+        type: "cond-expr",
+        locations: [{
+          start: {
+            line: 212,
+            column: 45
+          },
+          end: {
+            line: 212,
+            column: 93
+          }
+        }, {
+          start: {
+            line: 212,
+            column: 96
+          },
+          end: {
+            line: 212,
+            column: 118
+          }
+        }],
+        line: 212
+      }
+    },
+    s: {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 0,
+      "17": 0,
+      "18": 0,
+      "19": 0,
+      "20": 0,
+      "21": 0,
+      "22": 0,
+      "23": 0,
+      "24": 0,
+      "25": 0,
+      "26": 0,
+      "27": 0,
+      "28": 0,
+      "29": 0,
+      "30": 0,
+      "31": 0,
+      "32": 0,
+      "33": 0,
+      "34": 0,
+      "35": 0,
+      "36": 0,
+      "37": 0,
+      "38": 0,
+      "39": 0,
+      "40": 0,
+      "41": 0,
+      "42": 0,
+      "43": 0,
+      "44": 0,
+      "45": 0,
+      "46": 0,
+      "47": 0,
+      "48": 0,
+      "49": 0,
+      "50": 0,
+      "51": 0
+    },
+    f: {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0
+    },
+    b: {
+      "0": [0, 0],
+      "1": [0, 0],
+      "2": [0, 0],
+      "3": [0, 0],
+      "4": [0, 0, 0],
+      "5": [0, 0],
+      "6": [0, 0],
+      "7": [0, 0],
+      "8": [0, 0],
+      "9": [0, 0],
+      "10": [0, 0],
+      "11": [0, 0],
+      "12": [0, 0],
+      "13": [0, 0],
+      "14": [0, 0]
+    },
+    inputSourceMap: {
+      version: 3,
+      sources: ["/Users/ajanousek/github/doux/src/components/layout/AppLayout.tsx"],
+      sourcesContent: ["'use client'\n\n/**\n * AppLayout - Main application layout component\n * Provides responsive layout with chat-first design and mobile tab navigation\n * Meets WCAG AAA accessibility standards\n */\n\nimport { useState, useEffect } from 'react'\nimport { useRouter, usePathname } from 'next/navigation'\nimport { Session } from 'next-auth'\nimport { signOut } from 'next-auth/react'\nimport { MessageCircle } from 'lucide-react'\nimport { CreditDisplay } from '@/components/ui/CreditDisplay'\nimport { FeedbackModal } from '@/components/ui/FeedbackModal'\nimport { DailyInspiration } from '@/components/ui/DailyInspiration'\nimport { formatVersionForDisplay } from '@/lib/version-formatter'\n\ninterface AppLayoutProps {\n  children: React.ReactNode\n  session: Session\n}\n\nexport function AppLayout({ children, session }: AppLayoutProps) {\n  const router = useRouter()\n  const pathname = usePathname()\n  const [currentTab, setCurrentTab] = useState<'chat' | 'tasks'>('chat')\n  const [isMobile, setIsMobile] = useState(false)\n  const [showFeedbackModal, setShowFeedbackModal] = useState(false)\n\n  // Detect mobile/tablet breakpoint\n  useEffect(() => {\n    const checkMobile = () => {\n      setIsMobile(window.innerWidth < 1024) // lg breakpoint\n    }\n    \n    checkMobile()\n    window.addEventListener('resize', checkMobile)\n    return () => window.removeEventListener('resize', checkMobile)\n  }, [])\n\n  // Set current tab based on pathname\n  useEffect(() => {\n    if (pathname === '/tasks') {\n      setCurrentTab('tasks')\n    } else {\n      setCurrentTab('chat')\n    }\n  }, [pathname])\n\n  const handleTabChange = (tab: 'chat' | 'tasks') => {\n    setCurrentTab(tab)\n    \n    // On desktop, stay on same route with split view\n    // On mobile/tablet, navigate to dedicated routes\n    if (isMobile) {\n      if (tab === 'tasks') {\n        router.push('/tasks')\n      } else {\n        router.push('/')\n      }\n    }\n  }\n\n  return (\n    <div className=\"min-h-screen h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex flex-col overflow-hidden\">\n      {/* Header */}\n      <header className=\"bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700\">\n        <div className=\"max-w-7xl mx-auto px-4 sm:px-6 lg:px-8\">\n          <div className=\"flex justify-between items-center h-16\">\n            <div className=\"flex items-center space-x-3\">\n              <h1 className=\"text-xl font-semibold text-gray-900 dark:text-gray-100\">\n                Doux\n              </h1>\n              <div className=\"flex items-center space-x-2\">\n                <span className=\"px-2 py-1 text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded-full\">\n                  {(() => {\n                    // Get version from env var, or fallback to package.json version\n                    let version = process.env.NEXT_PUBLIC_APP_VERSION\n                    \n                    // In development/test, fallback to package.json if env var not set\n                    if (!version && (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test')) {\n                      try {\n                        // This will be replaced at build time with the actual version\n                        version = require('../../../package.json').version\n                      } catch {\n                        version = '1.0.0'\n                      }\n                    } else if (!version) {\n                      version = '1.0.0' // Final fallback\n                    }\n                    \n                    return formatVersionForDisplay(version || '1.0.0', process.env.NODE_ENV || 'production')\n                  })()}\n                </span>\n                {process.env.NODE_ENV === 'development' && (\n                  <span className=\"px-2 py-1 text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 rounded-full\">\n                    DEV\n                  </span>\n                )}\n              </div>\n              \n              {/* Daily Inspiration */}\n              <div className=\"hidden md:block\">\n                <DailyInspiration type=\"header\" className=\"ml-4\" />\n              </div>\n              \n              {/* Daily Motivation for Mobile */}\n              <div className=\"md:hidden\">\n                <DailyInspiration type=\"daily\" className=\"ml-2\" />\n              </div>\n            </div>\n            \n            {/* User Info and Credits */}\n            <div className=\"flex items-center space-x-4\">\n              <CreditDisplay tenantId={session.user.tenant_id} />\n              \n              {/* Feedback Button */}\n              <button\n                onClick={() => setShowFeedbackModal(true)}\n                className=\"p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500\"\n                title=\"Send Feedback\"\n                aria-label=\"Send Feedback\"\n              >\n                <MessageCircle className=\"w-5 h-5\" />\n              </button>\n              <div className=\"flex items-center space-x-3\">\n                {session.user.image && (\n                  <img\n                    src={session.user.image}\n                    alt={session.user.name || 'User'}\n                    className=\"w-8 h-8 rounded-full\"\n                  />\n                )}\n                <div className=\"hidden sm:flex flex-col\">\n                  <span className=\"text-sm font-medium text-gray-900 dark:text-gray-100\">\n                    {session.user.name}\n                  </span>\n                  <span className=\"text-xs text-gray-500 dark:text-gray-400\">\n                    {session.user.email}\n                  </span>\n                </div>\n                <button\n                  onClick={() => signOut({ callbackUrl: '/auth/signin' })}\n                  className=\"text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 px-2 py-1 rounded\"\n                >\n                  Sign out\n                </button>\n              </div>\n            </div>\n          </div>\n        </div>\n      </header>\n\n      {/* Mobile/Tablet Navigation */}\n      {isMobile && (\n        <nav \n          className=\"bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700\"\n          role=\"tablist\"\n          aria-label=\"Main navigation\"\n        >\n          <div className=\"flex h-12 md:h-14\">\n            <button\n              className={`flex-1 min-h-[44px] px-4 text-sm font-medium border-b-2 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 ${\n                currentTab === 'chat'\n                  ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'\n                  : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700/50'\n              }`}\n              onClick={() => handleTabChange('chat')}\n              role=\"tab\"\n              aria-selected={currentTab === 'chat'}\n              aria-controls=\"chat-panel\"\n              id=\"chat-tab\"\n            >\n              Chat\n            </button>\n            <button\n              className={`flex-1 min-h-[44px] px-4 text-sm font-medium border-b-2 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 ${\n                currentTab === 'tasks'\n                  ? 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'\n                  : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700/50'\n              }`}\n              onClick={() => handleTabChange('tasks')}\n              role=\"tab\"\n              aria-selected={currentTab === 'tasks'}\n              aria-controls=\"tasks-panel\"\n              id=\"tasks-tab\"\n            >\n              Tasks\n            </button>\n          </div>\n        </nav>\n      )}\n\n      {/* Main Content */}\n      <main className=\"flex-1 overflow-hidden bg-gray-50 dark:bg-gray-900\">\n        <div className={`${\n          isMobile \n            ? 'h-[calc(100vh-7rem)] md:h-[calc(100vh-7.5rem)]' \n            : 'h-[calc(100vh-4rem)]'\n        } lg:grid lg:grid-cols-5 lg:gap-6 lg:max-w-7xl lg:mx-auto lg:px-6 lg:py-6`}>\n          {children}\n          \n          {/* Hidden Yoda Wisdom for Task Completion States */}\n          <div className=\"hidden\">\n            <DailyInspiration type=\"completion\" />\n          </div>\n        </div>\n      </main>\n\n      {/* Feedback Modal */}\n      <FeedbackModal \n        isOpen={showFeedbackModal} \n        onClose={() => setShowFeedbackModal(false)} \n      />\n    </div>\n  )\n}\n\n// Export for backward compatibility\nexport default AppLayout"],
+      names: ["AppLayout", "children", "session", "router", "useRouter", "pathname", "usePathname", "currentTab", "setCurrentTab", "useState", "isMobile", "setIsMobile", "showFeedbackModal", "setShowFeedbackModal", "useEffect", "checkMobile", "window", "innerWidth", "addEventListener", "removeEventListener", "handleTabChange", "tab", "push", "div", "className", "header", "h1", "span", "version", "process", "env", "NEXT_PUBLIC_APP_VERSION", "NODE_ENV", "require", "formatVersionForDisplay", "DailyInspiration", "type", "CreditDisplay", "tenantId", "user", "tenant_id", "button", "onClick", "title", "aria-label", "MessageCircle", "image", "img", "src", "alt", "name", "email", "signOut", "callbackUrl", "nav", "role", "aria-selected", "aria-controls", "id", "main", "FeedbackModal", "isOpen", "onClose"],
+      mappings: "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"
+    },
+    _coverageSchema: "1a1c01bbd47fc00a2c39e90264f33305004495a9",
+    hash: "acd931a67df42877d665f2c3ea29e40fd435d3bd"
+  };
+  var coverage = global[gcv] || (global[gcv] = {});
+  if (!coverage[path] || coverage[path].hash !== hash) {
+    coverage[path] = coverageData;
+  }
+  var actualCoverage = coverage[path];
+  {
+    // @ts-ignore
+    cov_2a776y9cpy = function () {
+      return actualCoverage;
+    };
+  }
+  return actualCoverage;
+}
+cov_2a776y9cpy();
+cov_2a776y9cpy().s[0]++;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+function _export(target, all) {
+  /* istanbul ignore next */
+  cov_2a776y9cpy().f[0]++;
+  cov_2a776y9cpy().s[1]++;
+  for (var name in all) {
+    /* istanbul ignore next */
+    cov_2a776y9cpy().s[2]++;
+    Object.defineProperty(target, name, {
+      enumerable: true,
+      get: all[name]
+    });
+  }
+}
+/* istanbul ignore next */
+cov_2a776y9cpy().s[3]++;
+_export(exports, {
+  AppLayout: function () {
+    /* istanbul ignore next */
+    cov_2a776y9cpy().f[1]++;
+    cov_2a776y9cpy().s[4]++;
+    return AppLayout;
+  },
+  // Export for backward compatibility
+  default: function () {
+    /* istanbul ignore next */
+    cov_2a776y9cpy().f[2]++;
+    cov_2a776y9cpy().s[5]++;
+    return _default;
+  }
+});
+const _jsxruntime =
+/* istanbul ignore next */
+(cov_2a776y9cpy().s[6]++, require("react/jsx-runtime"));
+const _react =
+/* istanbul ignore next */
+(cov_2a776y9cpy().s[7]++, require("react"));
+const _navigation =
+/* istanbul ignore next */
+(cov_2a776y9cpy().s[8]++, require("next/navigation"));
+const _react1 =
+/* istanbul ignore next */
+(cov_2a776y9cpy().s[9]++, require("next-auth/react"));
+const _lucidereact =
+/* istanbul ignore next */
+(cov_2a776y9cpy().s[10]++, require("lucide-react"));
+const _CreditDisplay =
+/* istanbul ignore next */
+(cov_2a776y9cpy().s[11]++, require("../ui/CreditDisplay"));
+const _FeedbackModal =
+/* istanbul ignore next */
+(cov_2a776y9cpy().s[12]++, require("../ui/FeedbackModal"));
+const _DailyInspiration =
+/* istanbul ignore next */
+(cov_2a776y9cpy().s[13]++, require("../ui/DailyInspiration"));
+const _versionformatter =
+/* istanbul ignore next */
+(cov_2a776y9cpy().s[14]++, require("../../lib/version-formatter"));
+function AppLayout({
+  children,
+  session
+}) {
+  /* istanbul ignore next */
+  cov_2a776y9cpy().f[3]++;
+  const router =
+  /* istanbul ignore next */
+  (cov_2a776y9cpy().s[15]++, (0, _navigation.useRouter)());
+  const pathname =
+  /* istanbul ignore next */
+  (cov_2a776y9cpy().s[16]++, (0, _navigation.usePathname)());
+  const [currentTab, setCurrentTab] =
+  /* istanbul ignore next */
+  (cov_2a776y9cpy().s[17]++, (0, _react.useState)('chat'));
+  const [isMobile, setIsMobile] =
+  /* istanbul ignore next */
+  (cov_2a776y9cpy().s[18]++, (0, _react.useState)(false));
+  const [showFeedbackModal, setShowFeedbackModal] =
+  /* istanbul ignore next */
+  (cov_2a776y9cpy().s[19]++, (0, _react.useState)(false));
+  // Detect mobile/tablet breakpoint
+  /* istanbul ignore next */
+  cov_2a776y9cpy().s[20]++;
+  (0, _react.useEffect)(() => {
+    /* istanbul ignore next */
+    cov_2a776y9cpy().f[4]++;
+    cov_2a776y9cpy().s[21]++;
+    const checkMobile = () => {
+      /* istanbul ignore next */
+      cov_2a776y9cpy().f[5]++;
+      cov_2a776y9cpy().s[22]++;
+      setIsMobile(window.innerWidth < 1024) // lg breakpoint
+      ;
+    };
+    /* istanbul ignore next */
+    cov_2a776y9cpy().s[23]++;
+    checkMobile();
+    /* istanbul ignore next */
+    cov_2a776y9cpy().s[24]++;
+    window.addEventListener('resize', checkMobile);
+    /* istanbul ignore next */
+    cov_2a776y9cpy().s[25]++;
+    return () => {
+      /* istanbul ignore next */
+      cov_2a776y9cpy().f[6]++;
+      cov_2a776y9cpy().s[26]++;
+      return window.removeEventListener('resize', checkMobile);
+    };
+  }, []);
+  // Set current tab based on pathname
+  /* istanbul ignore next */
+  cov_2a776y9cpy().s[27]++;
+  (0, _react.useEffect)(() => {
+    /* istanbul ignore next */
+    cov_2a776y9cpy().f[7]++;
+    cov_2a776y9cpy().s[28]++;
+    if (pathname === '/tasks') {
+      /* istanbul ignore next */
+      cov_2a776y9cpy().b[0][0]++;
+      cov_2a776y9cpy().s[29]++;
+      setCurrentTab('tasks');
+    } else {
+      /* istanbul ignore next */
+      cov_2a776y9cpy().b[0][1]++;
+      cov_2a776y9cpy().s[30]++;
+      setCurrentTab('chat');
+    }
+  }, [pathname]);
+  /* istanbul ignore next */
+  cov_2a776y9cpy().s[31]++;
+  const handleTabChange = tab => {
+    /* istanbul ignore next */
+    cov_2a776y9cpy().f[8]++;
+    cov_2a776y9cpy().s[32]++;
+    setCurrentTab(tab);
+    // On desktop, stay on same route with split view
+    // On mobile/tablet, navigate to dedicated routes
+    /* istanbul ignore next */
+    cov_2a776y9cpy().s[33]++;
+    if (isMobile) {
+      /* istanbul ignore next */
+      cov_2a776y9cpy().b[1][0]++;
+      cov_2a776y9cpy().s[34]++;
+      if (tab === 'tasks') {
+        /* istanbul ignore next */
+        cov_2a776y9cpy().b[2][0]++;
+        cov_2a776y9cpy().s[35]++;
+        router.push('/tasks');
+      } else {
+        /* istanbul ignore next */
+        cov_2a776y9cpy().b[2][1]++;
+        cov_2a776y9cpy().s[36]++;
+        router.push('/');
+      }
+    } else
+    /* istanbul ignore next */
+    {
+      cov_2a776y9cpy().b[1][1]++;
+    }
+  };
+  /* istanbul ignore next */
+  cov_2a776y9cpy().s[37]++;
+  return /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+    className: "min-h-screen h-screen bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex flex-col overflow-hidden",
+    children: [/*#__PURE__*/(0, _jsxruntime.jsx)("header", {
+      className: "bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700",
+      children: /*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+        className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+        children: /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+          className: "flex justify-between items-center h-16",
+          children: [/*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+            className: "flex items-center space-x-3",
+            children: [/*#__PURE__*/(0, _jsxruntime.jsx)("h1", {
+              className: "text-xl font-semibold text-gray-900 dark:text-gray-100",
+              children: "Doux"
+            }), /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+              className: "flex items-center space-x-2",
+              children: [/*#__PURE__*/(0, _jsxruntime.jsx)("span", {
+                className: "px-2 py-1 text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 rounded-full",
+                children: (() => {
+                  /* istanbul ignore next */
+                  cov_2a776y9cpy().f[9]++;
+                  // Get version from env var, or fallback to package.json version
+                  let version =
+                  /* istanbul ignore next */
+                  (cov_2a776y9cpy().s[38]++, process.env.NEXT_PUBLIC_APP_VERSION);
+                  // In development/test, fallback to package.json if env var not set
+                  /* istanbul ignore next */
+                  cov_2a776y9cpy().s[39]++;
+                  if (
+                  /* istanbul ignore next */
+                  (cov_2a776y9cpy().b[4][0]++, !version) && (
+                  /* istanbul ignore next */
+                  (cov_2a776y9cpy().b[4][1]++, process.env.NODE_ENV === 'development') ||
+                  /* istanbul ignore next */
+                  (cov_2a776y9cpy().b[4][2]++, process.env.NODE_ENV === 'test'))) {
+                    /* istanbul ignore next */
+                    cov_2a776y9cpy().b[3][0]++;
+                    cov_2a776y9cpy().s[40]++;
+                    try {
+                      /* istanbul ignore next */
+                      cov_2a776y9cpy().s[41]++;
+                      // This will be replaced at build time with the actual version
+                      version = require('../../../package.json').version;
+                    } catch {
+                      /* istanbul ignore next */
+                      cov_2a776y9cpy().s[42]++;
+                      version = '1.0.0';
+                    }
+                  } else {
+                    /* istanbul ignore next */
+                    cov_2a776y9cpy().b[3][1]++;
+                    cov_2a776y9cpy().s[43]++;
+                    if (!version) {
+                      /* istanbul ignore next */
+                      cov_2a776y9cpy().b[5][0]++;
+                      cov_2a776y9cpy().s[44]++;
+                      version = '1.0.0' // Final fallback
+                      ;
+                    } else
+                    /* istanbul ignore next */
+                    {
+                      cov_2a776y9cpy().b[5][1]++;
+                    }
+                  }
+                  /* istanbul ignore next */
+                  cov_2a776y9cpy().s[45]++;
+                  return (0, _versionformatter.formatVersionForDisplay)(
+                  /* istanbul ignore next */
+                  (cov_2a776y9cpy().b[6][0]++, version) ||
+                  /* istanbul ignore next */
+                  (cov_2a776y9cpy().b[6][1]++, '1.0.0'),
+                  /* istanbul ignore next */
+                  (cov_2a776y9cpy().b[7][0]++, process.env.NODE_ENV) ||
+                  /* istanbul ignore next */
+                  (cov_2a776y9cpy().b[7][1]++, 'production'));
+                })()
+              }),
+              /* istanbul ignore next */
+              (cov_2a776y9cpy().b[8][0]++, process.env.NODE_ENV === 'development') &&
+              /* istanbul ignore next */
+              (cov_2a776y9cpy().b[8][1]++, /*#__PURE__*/(0, _jsxruntime.jsx)("span", {
+                className: "px-2 py-1 text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 rounded-full",
+                children: "DEV"
+              }))]
+            }), /*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+              className: "hidden md:block",
+              children: /*#__PURE__*/(0, _jsxruntime.jsx)(_DailyInspiration.DailyInspiration, {
+                type: "header",
+                className: "ml-4"
+              })
+            }), /*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+              className: "md:hidden",
+              children: /*#__PURE__*/(0, _jsxruntime.jsx)(_DailyInspiration.DailyInspiration, {
+                type: "daily",
+                className: "ml-2"
+              })
+            })]
+          }), /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+            className: "flex items-center space-x-4",
+            children: [/*#__PURE__*/(0, _jsxruntime.jsx)(_CreditDisplay.CreditDisplay, {
+              tenantId: session.user.tenant_id
+            }), /*#__PURE__*/(0, _jsxruntime.jsx)("button", {
+              onClick: () => {
+                /* istanbul ignore next */
+                cov_2a776y9cpy().f[10]++;
+                cov_2a776y9cpy().s[46]++;
+                return setShowFeedbackModal(true);
+              },
+              className: "p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500",
+              title: "Send Feedback",
+              "aria-label": "Send Feedback",
+              children: /*#__PURE__*/(0, _jsxruntime.jsx)(_lucidereact.MessageCircle, {
+                className: "w-5 h-5"
+              })
+            }), /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+              className: "flex items-center space-x-3",
+              children: [
+              /* istanbul ignore next */
+              (cov_2a776y9cpy().b[9][0]++, session.user.image) &&
+              /* istanbul ignore next */
+              (cov_2a776y9cpy().b[9][1]++, /*#__PURE__*/(0, _jsxruntime.jsx)("img", {
+                src: session.user.image,
+                alt:
+                /* istanbul ignore next */
+                (cov_2a776y9cpy().b[10][0]++, session.user.name) ||
+                /* istanbul ignore next */
+                (cov_2a776y9cpy().b[10][1]++, 'User'),
+                className: "w-8 h-8 rounded-full"
+              })), /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+                className: "hidden sm:flex flex-col",
+                children: [/*#__PURE__*/(0, _jsxruntime.jsx)("span", {
+                  className: "text-sm font-medium text-gray-900 dark:text-gray-100",
+                  children: session.user.name
+                }), /*#__PURE__*/(0, _jsxruntime.jsx)("span", {
+                  className: "text-xs text-gray-500 dark:text-gray-400",
+                  children: session.user.email
+                })]
+              }), /*#__PURE__*/(0, _jsxruntime.jsx)("button", {
+                onClick: () => {
+                  /* istanbul ignore next */
+                  cov_2a776y9cpy().f[11]++;
+                  cov_2a776y9cpy().s[47]++;
+                  return (0, _react1.signOut)({
+                    callbackUrl: '/auth/signin'
+                  });
+                },
+                className: "text-sm text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 px-2 py-1 rounded",
+                children: "Sign out"
+              })]
+            })]
+          })]
+        })
+      })
+    }),
+    /* istanbul ignore next */
+    (cov_2a776y9cpy().b[11][0]++, isMobile) &&
+    /* istanbul ignore next */
+    (cov_2a776y9cpy().b[11][1]++, /*#__PURE__*/(0, _jsxruntime.jsx)("nav", {
+      className: "bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700",
+      role: "tablist",
+      "aria-label": "Main navigation",
+      children: /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+        className: "flex h-12 md:h-14",
+        children: [/*#__PURE__*/(0, _jsxruntime.jsx)("button", {
+          className: `flex-1 min-h-[44px] px-4 text-sm font-medium border-b-2 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 ${currentTab === 'chat' ?
+          /* istanbul ignore next */
+          (cov_2a776y9cpy().b[12][0]++, 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20') :
+          /* istanbul ignore next */
+          (cov_2a776y9cpy().b[12][1]++, 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700/50')}`,
+          onClick: () => {
+            /* istanbul ignore next */
+            cov_2a776y9cpy().f[12]++;
+            cov_2a776y9cpy().s[48]++;
+            return handleTabChange('chat');
+          },
+          role: "tab",
+          "aria-selected": currentTab === 'chat',
+          "aria-controls": "chat-panel",
+          id: "chat-tab",
+          children: "Chat"
+        }), /*#__PURE__*/(0, _jsxruntime.jsx)("button", {
+          className: `flex-1 min-h-[44px] px-4 text-sm font-medium border-b-2 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 ${currentTab === 'tasks' ?
+          /* istanbul ignore next */
+          (cov_2a776y9cpy().b[13][0]++, 'border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20') :
+          /* istanbul ignore next */
+          (cov_2a776y9cpy().b[13][1]++, 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700/50')}`,
+          onClick: () => {
+            /* istanbul ignore next */
+            cov_2a776y9cpy().f[13]++;
+            cov_2a776y9cpy().s[49]++;
+            return handleTabChange('tasks');
+          },
+          role: "tab",
+          "aria-selected": currentTab === 'tasks',
+          "aria-controls": "tasks-panel",
+          id: "tasks-tab",
+          children: "Tasks"
+        })]
+      })
+    })), /*#__PURE__*/(0, _jsxruntime.jsx)("main", {
+      className: "flex-1 overflow-hidden bg-gray-50 dark:bg-gray-900",
+      children: /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+        className: `${isMobile ?
+        /* istanbul ignore next */
+        (cov_2a776y9cpy().b[14][0]++, 'h-[calc(100vh-7rem)] md:h-[calc(100vh-7.5rem)]') :
+        /* istanbul ignore next */
+        (cov_2a776y9cpy().b[14][1]++, 'h-[calc(100vh-4rem)]')} lg:grid lg:grid-cols-5 lg:gap-6 lg:max-w-7xl lg:mx-auto lg:px-6 lg:py-6`,
+        children: [children, /*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+          className: "hidden",
+          children: /*#__PURE__*/(0, _jsxruntime.jsx)(_DailyInspiration.DailyInspiration, {
+            type: "completion"
+          })
+        })]
+      })
+    }), /*#__PURE__*/(0, _jsxruntime.jsx)(_FeedbackModal.FeedbackModal, {
+      isOpen: showFeedbackModal,
+      onClose: () => {
+        /* istanbul ignore next */
+        cov_2a776y9cpy().f[14]++;
+        cov_2a776y9cpy().s[50]++;
+        return setShowFeedbackModal(false);
+      }
+    })]
+  });
+}
+const _default =
+/* istanbul ignore next */
+(cov_2a776y9cpy().s[51]++, AppLayout);
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJjb3ZfMmE3NzZ5OWNweSIsImFjdHVhbENvdmVyYWdlIiwicyIsIkFwcExheW91dCIsImYiLCJkZWZhdWx0IiwiX2RlZmF1bHQiLCJjaGlsZHJlbiIsInNlc3Npb24iLCJyb3V0ZXIiLCJfbmF2aWdhdGlvbiIsInVzZVJvdXRlciIsInBhdGhuYW1lIiwidXNlUGF0aG5hbWUiLCJjdXJyZW50VGFiIiwic2V0Q3VycmVudFRhYiIsIl9yZWFjdCIsInVzZVN0YXRlIiwiaXNNb2JpbGUiLCJzZXRJc01vYmlsZSIsInNob3dGZWVkYmFja01vZGFsIiwic2V0U2hvd0ZlZWRiYWNrTW9kYWwiLCJ1c2VFZmZlY3QiLCJjaGVja01vYmlsZSIsIndpbmRvdyIsImlubmVyV2lkdGgiLCJhZGRFdmVudExpc3RlbmVyIiwicmVtb3ZlRXZlbnRMaXN0ZW5lciIsImIiLCJoYW5kbGVUYWJDaGFuZ2UiLCJ0YWIiLCJwdXNoIiwiX2pzeHJ1bnRpbWUiLCJqc3hzIiwiY2xhc3NOYW1lIiwianN4IiwidmVyc2lvbiIsInByb2Nlc3MiLCJlbnYiLCJORVhUX1BVQkxJQ19BUFBfVkVSU0lPTiIsIk5PREVfRU5WIiwicmVxdWlyZSIsIl92ZXJzaW9uZm9ybWF0dGVyIiwiZm9ybWF0VmVyc2lvbkZvckRpc3BsYXkiLCJfRGFpbHlJbnNwaXJhdGlvbiIsIkRhaWx5SW5zcGlyYXRpb24iLCJ0eXBlIiwiX0NyZWRpdERpc3BsYXkiLCJDcmVkaXREaXNwbGF5IiwidGVuYW50SWQiLCJ1c2VyIiwidGVuYW50X2lkIiwib25DbGljayIsInRpdGxlIiwiX2x1Y2lkZXJlYWN0IiwiTWVzc2FnZUNpcmNsZSIsImltYWdlIiwic3JjIiwiYWx0IiwibmFtZSIsImVtYWlsIiwiX3JlYWN0MSIsInNpZ25PdXQiLCJjYWxsYmFja1VybCIsInJvbGUiLCJpZCIsIl9GZWVkYmFja01vZGFsIiwiRmVlZGJhY2tNb2RhbCIsImlzT3BlbiIsIm9uQ2xvc2UiXSwic291cmNlcyI6WyIvVXNlcnMvYWphbm91c2VrL2dpdGh1Yi9kb3V4L3NyYy9jb21wb25lbnRzL2xheW91dC9BcHBMYXlvdXQudHN4Il0sInNvdXJjZXNDb250ZW50IjpbIid1c2UgY2xpZW50J1xuXG4vKipcbiAqIEFwcExheW91dCAtIE1haW4gYXBwbGljYXRpb24gbGF5b3V0IGNvbXBvbmVudFxuICogUHJvdmlkZXMgcmVzcG9uc2l2ZSBsYXlvdXQgd2l0aCBjaGF0LWZpcnN0IGRlc2lnbiBhbmQgbW9iaWxlIHRhYiBuYXZpZ2F0aW9uXG4gKiBNZWV0cyBXQ0FHIEFBQSBhY2Nlc3NpYmlsaXR5IHN0YW5kYXJkc1xuICovXG5cbmltcG9ydCB7IHVzZVN0YXRlLCB1c2VFZmZlY3QgfSBmcm9tICdyZWFjdCdcbmltcG9ydCB7IHVzZVJvdXRlciwgdXNlUGF0aG5hbWUgfSBmcm9tICduZXh0L25hdmlnYXRpb24nXG5pbXBvcnQgeyBTZXNzaW9uIH0gZnJvbSAnbmV4dC1hdXRoJ1xuaW1wb3J0IHsgc2lnbk91dCB9IGZyb20gJ25leHQtYXV0aC9yZWFjdCdcbmltcG9ydCB7IE1lc3NhZ2VDaXJjbGUgfSBmcm9tICdsdWNpZGUtcmVhY3QnXG5pbXBvcnQgeyBDcmVkaXREaXNwbGF5IH0gZnJvbSAnQC9jb21wb25lbnRzL3VpL0NyZWRpdERpc3BsYXknXG5pbXBvcnQgeyBGZWVkYmFja01vZGFsIH0gZnJvbSAnQC9jb21wb25lbnRzL3VpL0ZlZWRiYWNrTW9kYWwnXG5pbXBvcnQgeyBEYWlseUluc3BpcmF0aW9uIH0gZnJvbSAnQC9jb21wb25lbnRzL3VpL0RhaWx5SW5zcGlyYXRpb24nXG5pbXBvcnQgeyBmb3JtYXRWZXJzaW9uRm9yRGlzcGxheSB9IGZyb20gJ0AvbGliL3ZlcnNpb24tZm9ybWF0dGVyJ1xuXG5pbnRlcmZhY2UgQXBwTGF5b3V0UHJvcHMge1xuICBjaGlsZHJlbjogUmVhY3QuUmVhY3ROb2RlXG4gIHNlc3Npb246IFNlc3Npb25cbn1cblxuZXhwb3J0IGZ1bmN0aW9uIEFwcExheW91dCh7IGNoaWxkcmVuLCBzZXNzaW9uIH06IEFwcExheW91dFByb3BzKSB7XG4gIGNvbnN0IHJvdXRlciA9IHVzZVJvdXRlcigpXG4gIGNvbnN0IHBhdGhuYW1lID0gdXNlUGF0aG5hbWUoKVxuICBjb25zdCBbY3VycmVudFRhYiwgc2V0Q3VycmVudFRhYl0gPSB1c2VTdGF0ZTwnY2hhdCcgfCAndGFza3MnPignY2hhdCcpXG4gIGNvbnN0IFtpc01vYmlsZSwgc2V0SXNNb2JpbGVdID0gdXNlU3RhdGUoZmFsc2UpXG4gIGNvbnN0IFtzaG93RmVlZGJhY2tNb2RhbCwgc2V0U2hvd0ZlZWRiYWNrTW9kYWxdID0gdXNlU3RhdGUoZmFsc2UpXG5cbiAgLy8gRGV0ZWN0IG1vYmlsZS90YWJsZXQgYnJlYWtwb2ludFxuICB1c2VFZmZlY3QoKCkgPT4ge1xuICAgIGNvbnN0IGNoZWNrTW9iaWxlID0gKCkgPT4ge1xuICAgICAgc2V0SXNNb2JpbGUod2luZG93LmlubmVyV2lkdGggPCAxMDI0KSAvLyBsZyBicmVha3BvaW50XG4gICAgfVxuICAgIFxuICAgIGNoZWNrTW9iaWxlKClcbiAgICB3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigncmVzaXplJywgY2hlY2tNb2JpbGUpXG4gICAgcmV0dXJuICgpID0+IHdpbmRvdy5yZW1vdmVFdmVudExpc3RlbmVyKCdyZXNpemUnLCBjaGVja01vYmlsZSlcbiAgfSwgW10pXG5cbiAgLy8gU2V0IGN1cnJlbnQgdGFiIGJhc2VkIG9uIHBhdGhuYW1lXG4gIHVzZUVmZmVjdCgoKSA9PiB7XG4gICAgaWYgKHBhdGhuYW1lID09PSAnL3Rhc2tzJykge1xuICAgICAgc2V0Q3VycmVudFRhYigndGFza3MnKVxuICAgIH0gZWxzZSB7XG4gICAgICBzZXRDdXJyZW50VGFiKCdjaGF0JylcbiAgICB9XG4gIH0sIFtwYXRobmFtZV0pXG5cbiAgY29uc3QgaGFuZGxlVGFiQ2hhbmdlID0gKHRhYjogJ2NoYXQnIHwgJ3Rhc2tzJykgPT4ge1xuICAgIHNldEN1cnJlbnRUYWIodGFiKVxuICAgIFxuICAgIC8vIE9uIGRlc2t0b3AsIHN0YXkgb24gc2FtZSByb3V0ZSB3aXRoIHNwbGl0IHZpZXdcbiAgICAvLyBPbiBtb2JpbGUvdGFibGV0LCBuYXZpZ2F0ZSB0byBkZWRpY2F0ZWQgcm91dGVzXG4gICAgaWYgKGlzTW9iaWxlKSB7XG4gICAgICBpZiAodGFiID09PSAndGFza3MnKSB7XG4gICAgICAgIHJvdXRlci5wdXNoKCcvdGFza3MnKVxuICAgICAgfSBlbHNlIHtcbiAgICAgICAgcm91dGVyLnB1c2goJy8nKVxuICAgICAgfVxuICAgIH1cbiAgfVxuXG4gIHJldHVybiAoXG4gICAgPGRpdiBjbGFzc05hbWU9XCJtaW4taC1zY3JlZW4gaC1zY3JlZW4gYmctZ3JheS01MCBkYXJrOmJnLWdyYXktOTAwIHRleHQtZ3JheS05MDAgZGFyazp0ZXh0LWdyYXktMTAwIGZsZXggZmxleC1jb2wgb3ZlcmZsb3ctaGlkZGVuXCI+XG4gICAgICB7LyogSGVhZGVyICovfVxuICAgICAgPGhlYWRlciBjbGFzc05hbWU9XCJiZy13aGl0ZSBkYXJrOmJnLWdyYXktODAwIGJvcmRlci1iIGJvcmRlci1ncmF5LTIwMCBkYXJrOmJvcmRlci1ncmF5LTcwMFwiPlxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cIm1heC13LTd4bCBteC1hdXRvIHB4LTQgc206cHgtNiBsZzpweC04XCI+XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGp1c3RpZnktYmV0d2VlbiBpdGVtcy1jZW50ZXIgaC0xNlwiPlxuICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBzcGFjZS14LTNcIj5cbiAgICAgICAgICAgICAgPGgxIGNsYXNzTmFtZT1cInRleHQteGwgZm9udC1zZW1pYm9sZCB0ZXh0LWdyYXktOTAwIGRhcms6dGV4dC1ncmF5LTEwMFwiPlxuICAgICAgICAgICAgICAgIERvdXhcbiAgICAgICAgICAgICAgPC9oMT5cbiAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBzcGFjZS14LTJcIj5cbiAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJweC0yIHB5LTEgdGV4dC14cyBmb250LW1lZGl1bSBiZy1ibHVlLTEwMCBkYXJrOmJnLWJsdWUtOTAwLzMwIHRleHQtYmx1ZS04MDAgZGFyazp0ZXh0LWJsdWUtMjAwIHJvdW5kZWQtZnVsbFwiPlxuICAgICAgICAgICAgICAgICAgeygoKSA9PiB7XG4gICAgICAgICAgICAgICAgICAgIC8vIEdldCB2ZXJzaW9uIGZyb20gZW52IHZhciwgb3IgZmFsbGJhY2sgdG8gcGFja2FnZS5qc29uIHZlcnNpb25cbiAgICAgICAgICAgICAgICAgICAgbGV0IHZlcnNpb24gPSBwcm9jZXNzLmVudi5ORVhUX1BVQkxJQ19BUFBfVkVSU0lPTlxuICAgICAgICAgICAgICAgICAgICBcbiAgICAgICAgICAgICAgICAgICAgLy8gSW4gZGV2ZWxvcG1lbnQvdGVzdCwgZmFsbGJhY2sgdG8gcGFja2FnZS5qc29uIGlmIGVudiB2YXIgbm90IHNldFxuICAgICAgICAgICAgICAgICAgICBpZiAoIXZlcnNpb24gJiYgKHByb2Nlc3MuZW52Lk5PREVfRU5WID09PSAnZGV2ZWxvcG1lbnQnIHx8IHByb2Nlc3MuZW52Lk5PREVfRU5WID09PSAndGVzdCcpKSB7XG4gICAgICAgICAgICAgICAgICAgICAgdHJ5IHtcbiAgICAgICAgICAgICAgICAgICAgICAgIC8vIFRoaXMgd2lsbCBiZSByZXBsYWNlZCBhdCBidWlsZCB0aW1lIHdpdGggdGhlIGFjdHVhbCB2ZXJzaW9uXG4gICAgICAgICAgICAgICAgICAgICAgICB2ZXJzaW9uID0gcmVxdWlyZSgnLi4vLi4vLi4vcGFja2FnZS5qc29uJykudmVyc2lvblxuICAgICAgICAgICAgICAgICAgICAgIH0gY2F0Y2gge1xuICAgICAgICAgICAgICAgICAgICAgICAgdmVyc2lvbiA9ICcxLjAuMCdcbiAgICAgICAgICAgICAgICAgICAgICB9XG4gICAgICAgICAgICAgICAgICAgIH0gZWxzZSBpZiAoIXZlcnNpb24pIHtcbiAgICAgICAgICAgICAgICAgICAgICB2ZXJzaW9uID0gJzEuMC4wJyAvLyBGaW5hbCBmYWxsYmFja1xuICAgICAgICAgICAgICAgICAgICB9XG4gICAgICAgICAgICAgICAgICAgIFxuICAgICAgICAgICAgICAgICAgICByZXR1cm4gZm9ybWF0VmVyc2lvbkZvckRpc3BsYXkodmVyc2lvbiB8fCAnMS4wLjAnLCBwcm9jZXNzLmVudi5OT0RFX0VOViB8fCAncHJvZHVjdGlvbicpXG4gICAgICAgICAgICAgICAgICB9KSgpfVxuICAgICAgICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgICAgICAgICB7cHJvY2Vzcy5lbnYuTk9ERV9FTlYgPT09ICdkZXZlbG9wbWVudCcgJiYgKFxuICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwicHgtMiBweS0xIHRleHQteHMgZm9udC1tZWRpdW0gYmcteWVsbG93LTEwMCBkYXJrOmJnLXllbGxvdy05MDAvMzAgdGV4dC15ZWxsb3ctODAwIGRhcms6dGV4dC15ZWxsb3ctMjAwIHJvdW5kZWQtZnVsbFwiPlxuICAgICAgICAgICAgICAgICAgICBERVZcbiAgICAgICAgICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgICAgICAgICApfVxuICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgICAgXG4gICAgICAgICAgICAgIHsvKiBEYWlseSBJbnNwaXJhdGlvbiAqL31cbiAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJoaWRkZW4gbWQ6YmxvY2tcIj5cbiAgICAgICAgICAgICAgICA8RGFpbHlJbnNwaXJhdGlvbiB0eXBlPVwiaGVhZGVyXCIgY2xhc3NOYW1lPVwibWwtNFwiIC8+XG4gICAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICAgICBcbiAgICAgICAgICAgICAgey8qIERhaWx5IE1vdGl2YXRpb24gZm9yIE1vYmlsZSAqL31cbiAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJtZDpoaWRkZW5cIj5cbiAgICAgICAgICAgICAgICA8RGFpbHlJbnNwaXJhdGlvbiB0eXBlPVwiZGFpbHlcIiBjbGFzc05hbWU9XCJtbC0yXCIgLz5cbiAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgIFxuICAgICAgICAgICAgey8qIFVzZXIgSW5mbyBhbmQgQ3JlZGl0cyAqL31cbiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgc3BhY2UteC00XCI+XG4gICAgICAgICAgICAgIDxDcmVkaXREaXNwbGF5IHRlbmFudElkPXtzZXNzaW9uLnVzZXIudGVuYW50X2lkfSAvPlxuICAgICAgICAgICAgICBcbiAgICAgICAgICAgICAgey8qIEZlZWRiYWNrIEJ1dHRvbiAqL31cbiAgICAgICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IHNldFNob3dGZWVkYmFja01vZGFsKHRydWUpfVxuICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cInAtMiB0ZXh0LWdyYXktNTAwIGRhcms6dGV4dC1ncmF5LTQwMCBob3Zlcjp0ZXh0LWdyYXktNzAwIGRhcms6aG92ZXI6dGV4dC1ncmF5LTIwMCBob3ZlcjpiZy1ncmF5LTEwMCBkYXJrOmhvdmVyOmJnLWdyYXktNzAwIHJvdW5kZWQtbGcgdHJhbnNpdGlvbi1jb2xvcnMgZm9jdXM6b3V0bGluZS1ub25lIGZvY3VzOnJpbmctMiBmb2N1czpyaW5nLWJsdWUtNTAwXCJcbiAgICAgICAgICAgICAgICB0aXRsZT1cIlNlbmQgRmVlZGJhY2tcIlxuICAgICAgICAgICAgICAgIGFyaWEtbGFiZWw9XCJTZW5kIEZlZWRiYWNrXCJcbiAgICAgICAgICAgICAgPlxuICAgICAgICAgICAgICAgIDxNZXNzYWdlQ2lyY2xlIGNsYXNzTmFtZT1cInctNSBoLTVcIiAvPlxuICAgICAgICAgICAgICA8L2J1dHRvbj5cbiAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBzcGFjZS14LTNcIj5cbiAgICAgICAgICAgICAgICB7c2Vzc2lvbi51c2VyLmltYWdlICYmIChcbiAgICAgICAgICAgICAgICAgIDxpbWdcbiAgICAgICAgICAgICAgICAgICAgc3JjPXtzZXNzaW9uLnVzZXIuaW1hZ2V9XG4gICAgICAgICAgICAgICAgICAgIGFsdD17c2Vzc2lvbi51c2VyLm5hbWUgfHwgJ1VzZXInfVxuICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9XCJ3LTggaC04IHJvdW5kZWQtZnVsbFwiXG4gICAgICAgICAgICAgICAgICAvPlxuICAgICAgICAgICAgICAgICl9XG4gICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJoaWRkZW4gc206ZmxleCBmbGV4LWNvbFwiPlxuICAgICAgICAgICAgICAgICAgPHNwYW4gY2xhc3NOYW1lPVwidGV4dC1zbSBmb250LW1lZGl1bSB0ZXh0LWdyYXktOTAwIGRhcms6dGV4dC1ncmF5LTEwMFwiPlxuICAgICAgICAgICAgICAgICAgICB7c2Vzc2lvbi51c2VyLm5hbWV9XG4gICAgICAgICAgICAgICAgICA8L3NwYW4+XG4gICAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJ0ZXh0LXhzIHRleHQtZ3JheS01MDAgZGFyazp0ZXh0LWdyYXktNDAwXCI+XG4gICAgICAgICAgICAgICAgICAgIHtzZXNzaW9uLnVzZXIuZW1haWx9XG4gICAgICAgICAgICAgICAgICA8L3NwYW4+XG4gICAgICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4gc2lnbk91dCh7IGNhbGxiYWNrVXJsOiAnL2F1dGgvc2lnbmluJyB9KX1cbiAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cInRleHQtc20gdGV4dC1ncmF5LTUwMCBkYXJrOnRleHQtZ3JheS00MDAgaG92ZXI6dGV4dC1ncmF5LTcwMCBkYXJrOmhvdmVyOnRleHQtZ3JheS0yMDAgZm9jdXM6b3V0bGluZS1ub25lIGZvY3VzOnJpbmctMiBmb2N1czpyaW5nLWJsdWUtNTAwIHB4LTIgcHktMSByb3VuZGVkXCJcbiAgICAgICAgICAgICAgICA+XG4gICAgICAgICAgICAgICAgICBTaWduIG91dFxuICAgICAgICAgICAgICAgIDwvYnV0dG9uPlxuICAgICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICA8L2Rpdj5cbiAgICAgIDwvaGVhZGVyPlxuXG4gICAgICB7LyogTW9iaWxlL1RhYmxldCBOYXZpZ2F0aW9uICovfVxuICAgICAge2lzTW9iaWxlICYmIChcbiAgICAgICAgPG5hdiBcbiAgICAgICAgICBjbGFzc05hbWU9XCJiZy13aGl0ZSBkYXJrOmJnLWdyYXktODAwIGJvcmRlci1iIGJvcmRlci1ncmF5LTIwMCBkYXJrOmJvcmRlci1ncmF5LTcwMFwiXG4gICAgICAgICAgcm9sZT1cInRhYmxpc3RcIlxuICAgICAgICAgIGFyaWEtbGFiZWw9XCJNYWluIG5hdmlnYXRpb25cIlxuICAgICAgICA+XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGgtMTIgbWQ6aC0xNFwiPlxuICAgICAgICAgICAgPGJ1dHRvblxuICAgICAgICAgICAgICBjbGFzc05hbWU9e2BmbGV4LTEgbWluLWgtWzQ0cHhdIHB4LTQgdGV4dC1zbSBmb250LW1lZGl1bSBib3JkZXItYi0yIHRyYW5zaXRpb24tY29sb3JzIGZvY3VzOm91dGxpbmUtbm9uZSBmb2N1czpyaW5nLTIgZm9jdXM6cmluZy1pbnNldCBmb2N1czpyaW5nLWJsdWUtNTAwICR7XG4gICAgICAgICAgICAgICAgY3VycmVudFRhYiA9PT0gJ2NoYXQnXG4gICAgICAgICAgICAgICAgICA/ICdib3JkZXItYmx1ZS01MDAgdGV4dC1ibHVlLTYwMCBkYXJrOnRleHQtYmx1ZS00MDAgYmctYmx1ZS01MCBkYXJrOmJnLWJsdWUtOTAwLzIwJ1xuICAgICAgICAgICAgICAgICAgOiAnYm9yZGVyLXRyYW5zcGFyZW50IHRleHQtZ3JheS02MDAgZGFyazp0ZXh0LWdyYXktNDAwIGhvdmVyOnRleHQtZ3JheS05MDAgZGFyazpob3Zlcjp0ZXh0LWdyYXktMTAwIGhvdmVyOmJnLWdyYXktNTAgZGFyazpob3ZlcjpiZy1ncmF5LTcwMC81MCdcbiAgICAgICAgICAgICAgfWB9XG4gICAgICAgICAgICAgIG9uQ2xpY2s9eygpID0+IGhhbmRsZVRhYkNoYW5nZSgnY2hhdCcpfVxuICAgICAgICAgICAgICByb2xlPVwidGFiXCJcbiAgICAgICAgICAgICAgYXJpYS1zZWxlY3RlZD17Y3VycmVudFRhYiA9PT0gJ2NoYXQnfVxuICAgICAgICAgICAgICBhcmlhLWNvbnRyb2xzPVwiY2hhdC1wYW5lbFwiXG4gICAgICAgICAgICAgIGlkPVwiY2hhdC10YWJcIlxuICAgICAgICAgICAgPlxuICAgICAgICAgICAgICBDaGF0XG4gICAgICAgICAgICA8L2J1dHRvbj5cbiAgICAgICAgICAgIDxidXR0b25cbiAgICAgICAgICAgICAgY2xhc3NOYW1lPXtgZmxleC0xIG1pbi1oLVs0NHB4XSBweC00IHRleHQtc20gZm9udC1tZWRpdW0gYm9yZGVyLWItMiB0cmFuc2l0aW9uLWNvbG9ycyBmb2N1czpvdXRsaW5lLW5vbmUgZm9jdXM6cmluZy0yIGZvY3VzOnJpbmctaW5zZXQgZm9jdXM6cmluZy1ibHVlLTUwMCAke1xuICAgICAgICAgICAgICAgIGN1cnJlbnRUYWIgPT09ICd0YXNrcydcbiAgICAgICAgICAgICAgICAgID8gJ2JvcmRlci1ibHVlLTUwMCB0ZXh0LWJsdWUtNjAwIGRhcms6dGV4dC1ibHVlLTQwMCBiZy1ibHVlLTUwIGRhcms6YmctYmx1ZS05MDAvMjAnXG4gICAgICAgICAgICAgICAgICA6ICdib3JkZXItdHJhbnNwYXJlbnQgdGV4dC1ncmF5LTYwMCBkYXJrOnRleHQtZ3JheS00MDAgaG92ZXI6dGV4dC1ncmF5LTkwMCBkYXJrOmhvdmVyOnRleHQtZ3JheS0xMDAgaG92ZXI6YmctZ3JheS01MCBkYXJrOmhvdmVyOmJnLWdyYXktNzAwLzUwJ1xuICAgICAgICAgICAgICB9YH1cbiAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4gaGFuZGxlVGFiQ2hhbmdlKCd0YXNrcycpfVxuICAgICAgICAgICAgICByb2xlPVwidGFiXCJcbiAgICAgICAgICAgICAgYXJpYS1zZWxlY3RlZD17Y3VycmVudFRhYiA9PT0gJ3Rhc2tzJ31cbiAgICAgICAgICAgICAgYXJpYS1jb250cm9scz1cInRhc2tzLXBhbmVsXCJcbiAgICAgICAgICAgICAgaWQ9XCJ0YXNrcy10YWJcIlxuICAgICAgICAgICAgPlxuICAgICAgICAgICAgICBUYXNrc1xuICAgICAgICAgICAgPC9idXR0b24+XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgIDwvbmF2PlxuICAgICAgKX1cblxuICAgICAgey8qIE1haW4gQ29udGVudCAqL31cbiAgICAgIDxtYWluIGNsYXNzTmFtZT1cImZsZXgtMSBvdmVyZmxvdy1oaWRkZW4gYmctZ3JheS01MCBkYXJrOmJnLWdyYXktOTAwXCI+XG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPXtgJHtcbiAgICAgICAgICBpc01vYmlsZSBcbiAgICAgICAgICAgID8gJ2gtW2NhbGMoMTAwdmgtN3JlbSldIG1kOmgtW2NhbGMoMTAwdmgtNy41cmVtKV0nIFxuICAgICAgICAgICAgOiAnaC1bY2FsYygxMDB2aC00cmVtKV0nXG4gICAgICAgIH0gbGc6Z3JpZCBsZzpncmlkLWNvbHMtNSBsZzpnYXAtNiBsZzptYXgtdy03eGwgbGc6bXgtYXV0byBsZzpweC02IGxnOnB5LTZgfT5cbiAgICAgICAgICB7Y2hpbGRyZW59XG4gICAgICAgICAgXG4gICAgICAgICAgey8qIEhpZGRlbiBZb2RhIFdpc2RvbSBmb3IgVGFzayBDb21wbGV0aW9uIFN0YXRlcyAqL31cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImhpZGRlblwiPlxuICAgICAgICAgICAgPERhaWx5SW5zcGlyYXRpb24gdHlwZT1cImNvbXBsZXRpb25cIiAvPlxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICA8L2Rpdj5cbiAgICAgIDwvbWFpbj5cblxuICAgICAgey8qIEZlZWRiYWNrIE1vZGFsICovfVxuICAgICAgPEZlZWRiYWNrTW9kYWwgXG4gICAgICAgIGlzT3Blbj17c2hvd0ZlZWRiYWNrTW9kYWx9IFxuICAgICAgICBvbkNsb3NlPXsoKSA9PiBzZXRTaG93RmVlZGJhY2tNb2RhbChmYWxzZSl9IFxuICAgICAgLz5cbiAgICA8L2Rpdj5cbiAgKVxufVxuXG4vLyBFeHBvcnQgZm9yIGJhY2t3YXJkIGNvbXBhdGliaWxpdHlcbmV4cG9ydCBkZWZhdWx0IEFwcExheW91dCJdLCJtYXBwaW5ncyI6IkFBQUE7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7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

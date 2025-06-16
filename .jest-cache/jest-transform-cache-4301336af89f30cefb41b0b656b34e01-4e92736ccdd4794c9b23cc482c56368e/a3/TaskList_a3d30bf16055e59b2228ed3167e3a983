@@ -1,0 +1,1534 @@
+8fbf17273516d67ff125378ed96f679c
+'use client';
+"use strict";
+
+/* istanbul ignore next */
+function cov_mckgy00eb() {
+  var path = "/Users/ajanousek/github/doux/src/components/tasks/TaskList.tsx";
+  var hash = "201eaf62c8b0a117ff01986c8e188adca6b222cd";
+  var global = new Function("return this")();
+  var gcv = "__coverage__";
+  var coverageData = {
+    path: "/Users/ajanousek/github/doux/src/components/tasks/TaskList.tsx",
+    statementMap: {
+      "0": {
+        start: {
+          line: 3,
+          column: 0
+        },
+        end: {
+          line: 5,
+          column: 3
+        }
+      },
+      "1": {
+        start: {
+          line: 6,
+          column: 0
+        },
+        end: {
+          line: 11,
+          column: 3
+        }
+      },
+      "2": {
+        start: {
+          line: 9,
+          column: 8
+        },
+        end: {
+          line: 9,
+          column: 24
+        }
+      },
+      "3": {
+        start: {
+          line: 12,
+          column: 20
+        },
+        end: {
+          line: 12,
+          column: 48
+        }
+      },
+      "4": {
+        start: {
+          line: 13,
+          column: 18
+        },
+        end: {
+          line: 13,
+          column: 39
+        }
+      },
+      "5": {
+        start: {
+          line: 14,
+          column: 15
+        },
+        end: {
+          line: 14,
+          column: 31
+        }
+      },
+      "6": {
+        start: {
+          line: 15,
+          column: 17
+        },
+        end: {
+          line: 15,
+          column: 36
+        }
+      },
+      "7": {
+        start: {
+          line: 16,
+          column: 21
+        },
+        end: {
+          line: 16,
+          column: 44
+        }
+      },
+      "8": {
+        start: {
+          line: 17,
+          column: 31
+        },
+        end: {
+          line: 210,
+          column: 2
+        }
+      },
+      "9": {
+        start: {
+          line: 18,
+          column: 54
+        },
+        end: {
+          line: 18,
+          column: 81
+        }
+      },
+      "10": {
+        start: {
+          line: 19,
+          column: 36
+        },
+        end: {
+          line: 21,
+          column: 10
+        }
+      },
+      "11": {
+        start: {
+          line: 20,
+          column: 8
+        },
+        end: {
+          line: 20,
+          column: 44
+        }
+      },
+      "12": {
+        start: {
+          line: 20,
+          column: 37
+        },
+        end: {
+          line: 20,
+          column: 42
+        }
+      },
+      "13": {
+        start: {
+          line: 22,
+          column: 25
+        },
+        end: {
+          line: 46,
+          column: 6
+        }
+      },
+      "14": {
+        start: {
+          line: 23,
+          column: 23
+        },
+        end: {
+          line: 29,
+          column: 9
+        }
+      },
+      "15": {
+        start: {
+          line: 30,
+          column: 8
+        },
+        end: {
+          line: 42,
+          column: 11
+        }
+      },
+      "16": {
+        start: {
+          line: 31,
+          column: 12
+        },
+        end: {
+          line: 41,
+          column: 13
+        }
+      },
+      "17": {
+        start: {
+          line: 32,
+          column: 16
+        },
+        end: {
+          line: 32,
+          column: 44
+        }
+      },
+      "18": {
+        start: {
+          line: 33,
+          column: 19
+        },
+        end: {
+          line: 41,
+          column: 13
+        }
+      },
+      "19": {
+        start: {
+          line: 34,
+          column: 16
+        },
+        end: {
+          line: 34,
+          column: 42
+        }
+      },
+      "20": {
+        start: {
+          line: 35,
+          column: 19
+        },
+        end: {
+          line: 41,
+          column: 13
+        }
+      },
+      "21": {
+        start: {
+          line: 36,
+          column: 16
+        },
+        end: {
+          line: 36,
+          column: 41
+        }
+      },
+      "22": {
+        start: {
+          line: 37,
+          column: 19
+        },
+        end: {
+          line: 41,
+          column: 13
+        }
+      },
+      "23": {
+        start: {
+          line: 38,
+          column: 16
+        },
+        end: {
+          line: 38,
+          column: 39
+        }
+      },
+      "24": {
+        start: {
+          line: 40,
+          column: 16
+        },
+        end: {
+          line: 40,
+          column: 41
+        }
+      },
+      "25": {
+        start: {
+          line: 43,
+          column: 8
+        },
+        end: {
+          line: 43,
+          column: 22
+        }
+      },
+      "26": {
+        start: {
+          line: 47,
+          column: 24
+        },
+        end: {
+          line: 52,
+          column: 5
+        }
+      },
+      "27": {
+        start: {
+          line: 53,
+          column: 4
+        },
+        end: {
+          line: 70,
+          column: 5
+        }
+      },
+      "28": {
+        start: {
+          line: 54,
+          column: 8
+        },
+        end: {
+          line: 69,
+          column: 11
+        }
+      },
+      "29": {
+        start: {
+          line: 71,
+          column: 4
+        },
+        end: {
+          line: 209,
+          column: 7
+        }
+      },
+      "30": {
+        start: {
+          line: 92,
+          column: 81
+        },
+        end: {
+          line: 96,
+          column: 39
+        }
+      },
+      "31": {
+        start: {
+          line: 115,
+          column: 80
+        },
+        end: {
+          line: 119,
+          column: 39
+        }
+      },
+      "32": {
+        start: {
+          line: 138,
+          column: 78
+        },
+        end: {
+          line: 142,
+          column: 39
+        }
+      },
+      "33": {
+        start: {
+          line: 158,
+          column: 80
+        },
+        end: {
+          line: 162,
+          column: 39
+        }
+      },
+      "34": {
+        start: {
+          line: 184,
+          column: 83
+        },
+        end: {
+          line: 188,
+          column: 39
+        }
+      }
+    },
+    fnMap: {
+      "0": {
+        name: "(anonymous_0)",
+        decl: {
+          start: {
+            line: 8,
+            column: 9
+          },
+          end: {
+            line: 8,
+            column: 10
+          }
+        },
+        loc: {
+          start: {
+            line: 8,
+            column: 20
+          },
+          end: {
+            line: 10,
+            column: 5
+          }
+        },
+        line: 8
+      },
+      "1": {
+        name: "TaskList",
+        decl: {
+          start: {
+            line: 17,
+            column: 57
+          },
+          end: {
+            line: 17,
+            column: 65
+          }
+        },
+        loc: {
+          start: {
+            line: 17,
+            column: 120
+          },
+          end: {
+            line: 210,
+            column: 1
+          }
+        },
+        line: 17
+      },
+      "2": {
+        name: "(anonymous_2)",
+        decl: {
+          start: {
+            line: 19,
+            column: 60
+          },
+          end: {
+            line: 19,
+            column: 61
+          }
+        },
+        loc: {
+          start: {
+            line: 19,
+            column: 64
+          },
+          end: {
+            line: 21,
+            column: 5
+          }
+        },
+        line: 19
+      },
+      "3": {
+        name: "(anonymous_3)",
+        decl: {
+          start: {
+            line: 20,
+            column: 29
+          },
+          end: {
+            line: 20,
+            column: 30
+          }
+        },
+        loc: {
+          start: {
+            line: 20,
+            column: 37
+          },
+          end: {
+            line: 20,
+            column: 42
+          }
+        },
+        line: 20
+      },
+      "4": {
+        name: "(anonymous_4)",
+        decl: {
+          start: {
+            line: 22,
+            column: 45
+          },
+          end: {
+            line: 22,
+            column: 46
+          }
+        },
+        loc: {
+          start: {
+            line: 22,
+            column: 49
+          },
+          end: {
+            line: 44,
+            column: 5
+          }
+        },
+        line: 22
+      },
+      "5": {
+        name: "(anonymous_5)",
+        decl: {
+          start: {
+            line: 30,
+            column: 22
+          },
+          end: {
+            line: 30,
+            column: 23
+          }
+        },
+        loc: {
+          start: {
+            line: 30,
+            column: 30
+          },
+          end: {
+            line: 42,
+            column: 9
+          }
+        },
+        line: 30
+      },
+      "6": {
+        name: "(anonymous_6)",
+        decl: {
+          start: {
+            line: 92,
+            column: 59
+          },
+          end: {
+            line: 92,
+            column: 60
+          }
+        },
+        loc: {
+          start: {
+            line: 92,
+            column: 81
+          },
+          end: {
+            line: 96,
+            column: 39
+          }
+        },
+        line: 92
+      },
+      "7": {
+        name: "(anonymous_7)",
+        decl: {
+          start: {
+            line: 115,
+            column: 58
+          },
+          end: {
+            line: 115,
+            column: 59
+          }
+        },
+        loc: {
+          start: {
+            line: 115,
+            column: 80
+          },
+          end: {
+            line: 119,
+            column: 39
+          }
+        },
+        line: 115
+      },
+      "8": {
+        name: "(anonymous_8)",
+        decl: {
+          start: {
+            line: 138,
+            column: 56
+          },
+          end: {
+            line: 138,
+            column: 57
+          }
+        },
+        loc: {
+          start: {
+            line: 138,
+            column: 78
+          },
+          end: {
+            line: 142,
+            column: 39
+          }
+        },
+        line: 138
+      },
+      "9": {
+        name: "(anonymous_9)",
+        decl: {
+          start: {
+            line: 158,
+            column: 58
+          },
+          end: {
+            line: 158,
+            column: 59
+          }
+        },
+        loc: {
+          start: {
+            line: 158,
+            column: 80
+          },
+          end: {
+            line: 162,
+            column: 39
+          }
+        },
+        line: 158
+      },
+      "10": {
+        name: "(anonymous_10)",
+        decl: {
+          start: {
+            line: 184,
+            column: 61
+          },
+          end: {
+            line: 184,
+            column: 62
+          }
+        },
+        loc: {
+          start: {
+            line: 184,
+            column: 83
+          },
+          end: {
+            line: 188,
+            column: 39
+          }
+        },
+        line: 184
+      }
+    },
+    branchMap: {
+      "0": {
+        loc: {
+          start: {
+            line: 17,
+            column: 95
+          },
+          end: {
+            line: 17,
+            column: 116
+          }
+        },
+        type: "default-arg",
+        locations: [{
+          start: {
+            line: 17,
+            column: 111
+          },
+          end: {
+            line: 17,
+            column: 116
+          }
+        }],
+        line: 17
+      },
+      "1": {
+        loc: {
+          start: {
+            line: 31,
+            column: 12
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 31,
+            column: 12
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        }, {
+          start: {
+            line: 33,
+            column: 19
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        }],
+        line: 31
+      },
+      "2": {
+        loc: {
+          start: {
+            line: 33,
+            column: 19
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 33,
+            column: 19
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        }, {
+          start: {
+            line: 35,
+            column: 19
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        }],
+        line: 33
+      },
+      "3": {
+        loc: {
+          start: {
+            line: 33,
+            column: 23
+          },
+          end: {
+            line: 33,
+            column: 85
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 33,
+            column: 23
+          },
+          end: {
+            line: 33,
+            column: 36
+          }
+        }, {
+          start: {
+            line: 33,
+            column: 40
+          },
+          end: {
+            line: 33,
+            column: 85
+          }
+        }],
+        line: 33
+      },
+      "4": {
+        loc: {
+          start: {
+            line: 35,
+            column: 19
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 35,
+            column: 19
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        }, {
+          start: {
+            line: 37,
+            column: 19
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        }],
+        line: 35
+      },
+      "5": {
+        loc: {
+          start: {
+            line: 37,
+            column: 19
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 37,
+            column: 19
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        }, {
+          start: {
+            line: 39,
+            column: 19
+          },
+          end: {
+            line: 41,
+            column: 13
+          }
+        }],
+        line: 37
+      },
+      "6": {
+        loc: {
+          start: {
+            line: 53,
+            column: 4
+          },
+          end: {
+            line: 70,
+            column: 5
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 53,
+            column: 4
+          },
+          end: {
+            line: 70,
+            column: 5
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 53
+      },
+      "7": {
+        loc: {
+          start: {
+            line: 74,
+            column: 12
+          },
+          end: {
+            line: 99,
+            column: 14
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 74,
+            column: 12
+          },
+          end: {
+            line: 74,
+            column: 43
+          }
+        }, {
+          start: {
+            line: 74,
+            column: 61
+          },
+          end: {
+            line: 99,
+            column: 14
+          }
+        }],
+        line: 74
+      },
+      "8": {
+        loc: {
+          start: {
+            line: 100,
+            column: 12
+          },
+          end: {
+            line: 122,
+            column: 14
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 100,
+            column: 12
+          },
+          end: {
+            line: 100,
+            column: 42
+          }
+        }, {
+          start: {
+            line: 100,
+            column: 60
+          },
+          end: {
+            line: 122,
+            column: 14
+          }
+        }],
+        line: 100
+      },
+      "9": {
+        loc: {
+          start: {
+            line: 123,
+            column: 12
+          },
+          end: {
+            line: 145,
+            column: 14
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 123,
+            column: 12
+          },
+          end: {
+            line: 123,
+            column: 40
+          }
+        }, {
+          start: {
+            line: 123,
+            column: 58
+          },
+          end: {
+            line: 145,
+            column: 14
+          }
+        }],
+        line: 123
+      },
+      "10": {
+        loc: {
+          start: {
+            line: 146,
+            column: 12
+          },
+          end: {
+            line: 165,
+            column: 14
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 146,
+            column: 12
+          },
+          end: {
+            line: 146,
+            column: 42
+          }
+        }, {
+          start: {
+            line: 146,
+            column: 60
+          },
+          end: {
+            line: 165,
+            column: 14
+          }
+        }],
+        line: 146
+      },
+      "11": {
+        loc: {
+          start: {
+            line: 166,
+            column: 12
+          },
+          end: {
+            line: 191,
+            column: 14
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 166,
+            column: 12
+          },
+          end: {
+            line: 166,
+            column: 25
+          }
+        }, {
+          start: {
+            line: 166,
+            column: 29
+          },
+          end: {
+            line: 166,
+            column: 62
+          }
+        }, {
+          start: {
+            line: 166,
+            column: 80
+          },
+          end: {
+            line: 191,
+            column: 14
+          }
+        }],
+        line: 166
+      },
+      "12": {
+        loc: {
+          start: {
+            line: 172,
+            column: 28
+          },
+          end: {
+            line: 176,
+            column: 30
+          }
+        },
+        type: "cond-expr",
+        locations: [{
+          start: {
+            line: 172,
+            column: 62
+          },
+          end: {
+            line: 174,
+            column: 30
+          }
+        }, {
+          start: {
+            line: 174,
+            column: 47
+          },
+          end: {
+            line: 176,
+            column: 30
+          }
+        }],
+        line: 172
+      },
+      "13": {
+        loc: {
+          start: {
+            line: 182,
+            column: 20
+          },
+          end: {
+            line: 189,
+            column: 22
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 182,
+            column: 20
+          },
+          end: {
+            line: 182,
+            column: 37
+          }
+        }, {
+          start: {
+            line: 182,
+            column: 55
+          },
+          end: {
+            line: 189,
+            column: 22
+          }
+        }],
+        line: 182
+      },
+      "14": {
+        loc: {
+          start: {
+            line: 192,
+            column: 12
+          },
+          end: {
+            line: 207,
+            column: 14
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 192,
+            column: 12
+          },
+          end: {
+            line: 192,
+            column: 36
+          }
+        }, {
+          start: {
+            line: 192,
+            column: 40
+          },
+          end: {
+            line: 192,
+            column: 73
+          }
+        }, {
+          start: {
+            line: 192,
+            column: 91
+          },
+          end: {
+            line: 207,
+            column: 14
+          }
+        }],
+        line: 192
+      }
+    },
+    s: {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 0,
+      "17": 0,
+      "18": 0,
+      "19": 0,
+      "20": 0,
+      "21": 0,
+      "22": 0,
+      "23": 0,
+      "24": 0,
+      "25": 0,
+      "26": 0,
+      "27": 0,
+      "28": 0,
+      "29": 0,
+      "30": 0,
+      "31": 0,
+      "32": 0,
+      "33": 0,
+      "34": 0
+    },
+    f: {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0
+    },
+    b: {
+      "0": [0],
+      "1": [0, 0],
+      "2": [0, 0],
+      "3": [0, 0],
+      "4": [0, 0],
+      "5": [0, 0],
+      "6": [0, 0],
+      "7": [0, 0],
+      "8": [0, 0],
+      "9": [0, 0],
+      "10": [0, 0],
+      "11": [0, 0, 0],
+      "12": [0, 0],
+      "13": [0, 0],
+      "14": [0, 0, 0]
+    },
+    inputSourceMap: {
+      version: 3,
+      sources: ["/Users/ajanousek/github/doux/src/components/tasks/TaskList.tsx"],
+      sourcesContent: ["'use client'\n\nimport { Task } from '@/types'\nimport { TaskCard } from './TaskCard'\nimport { useState, useMemo, memo, useCallback } from 'react'\nimport { isToday, isPast } from 'date-fns'\nimport { Target, AlertTriangle, Flame, TrendingUp, Folder, FolderOpen, PartyPopper } from 'lucide-react'\n\ninterface TaskListProps {\n  tasks: Task[]\n  onUpdate: (id: string, updates: Partial<Task>) => void\n  onDelete: (id: string) => void\n  showCompleted?: boolean\n}\n\nexport const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, showCompleted = false }: TaskListProps) {\n  const [completedExpanded, setCompletedExpanded] = useState(false)\n  \n  const toggleCompletedExpanded = useCallback(() => {\n    setCompletedExpanded(prev => !prev)\n  }, [])\n  \n  const groupedTasks = useMemo(() => {\n    const groups = {\n      overdue: [] as Task[],\n      urgent: [] as Task[],\n      high: [] as Task[],\n      normal: [] as Task[],\n      completed: [] as Task[],\n    }\n    \n    tasks.forEach(task => {\n      if (task.status === 'completed') {\n        groups.completed.push(task)\n      } else if (task.due_date && isPast(new Date(task.due_date))) {\n        groups.overdue.push(task)\n      } else if (task.priority === 'urgent') {\n        groups.urgent.push(task)\n      } else if (task.priority === 'high') {\n        groups.high.push(task)\n      } else {\n        groups.normal.push(task)\n      }\n    })\n    \n    return groups\n  }, [tasks])\n  \n  const activeTasks = [\n    ...groupedTasks.overdue,\n    ...groupedTasks.urgent,\n    ...groupedTasks.high,\n    ...groupedTasks.normal,\n  ]\n  \n  if (tasks.length === 0) {\n    return (\n      <div className=\"text-center py-12 text-gray-500\">\n        <Target className=\"w-16 h-16 mb-4 mx-auto text-gray-400\" />\n        <p className=\"text-lg\">No tasks yet</p>\n        <p className=\"text-sm\">Start by creating your first task!</p>\n      </div>\n    )\n  }\n  \n  return (\n    <div className=\"space-y-6\">\n      {/* Overdue Section */}\n      {groupedTasks.overdue.length > 0 && (\n        <section>\n          <div className=\"bg-red-100 border border-red-200 rounded-lg p-3 mb-4\">\n            <h2 className=\"text-red-800 font-semibold flex items-center gap-2\">\n              <AlertTriangle className=\"w-5 h-5\" />\n              Overdue ({groupedTasks.overdue.length})\n            </h2>\n          </div>\n          <div className=\"space-y-3\">\n            {groupedTasks.overdue.map(task => (\n              <TaskCard\n                key={task.id}\n                task={task}\n                onUpdate={onUpdate}\n                onDelete={onDelete}\n              />\n            ))}\n          </div>\n        </section>\n      )}\n      \n      {/* Urgent Section */}\n      {groupedTasks.urgent.length > 0 && (\n        <section>\n          <h2 className=\"text-red-700 font-semibold mb-3 flex items-center gap-2\">\n            <Flame className=\"w-5 h-5\" />\n            Urgent ({groupedTasks.urgent.length})\n          </h2>\n          <div className=\"space-y-3\">\n            {groupedTasks.urgent.map(task => (\n              <TaskCard\n                key={task.id}\n                task={task}\n                onUpdate={onUpdate}\n                onDelete={onDelete}\n              />\n            ))}\n          </div>\n        </section>\n      )}\n      \n      {/* High Priority Section */}\n      {groupedTasks.high.length > 0 && (\n        <section>\n          <h2 className=\"text-orange-700 font-semibold mb-3 flex items-center gap-2\">\n            <TrendingUp className=\"w-5 h-5\" />\n            High Priority ({groupedTasks.high.length})\n          </h2>\n          <div className=\"space-y-3\">\n            {groupedTasks.high.map(task => (\n              <TaskCard\n                key={task.id}\n                task={task}\n                onUpdate={onUpdate}\n                onDelete={onDelete}\n              />\n            ))}\n          </div>\n        </section>\n      )}\n      \n      {/* Normal Tasks Section */}\n      {groupedTasks.normal.length > 0 && (\n        <section>\n          <h2 className=\"text-gray-700 font-semibold mb-3 flex items-center\">\n            Tasks ({groupedTasks.normal.length})\n          </h2>\n          <div className=\"space-y-3\">\n            {groupedTasks.normal.map(task => (\n              <TaskCard\n                key={task.id}\n                task={task}\n                onUpdate={onUpdate}\n                onDelete={onDelete}\n              />\n            ))}\n          </div>\n        </section>\n      )}\n      \n      {/* Completed Section */}\n      {showCompleted && groupedTasks.completed.length > 0 && (\n        <section>\n          <button\n            onClick={toggleCompletedExpanded}\n            className=\"text-green-700 font-semibold mb-3 flex items-center gap-2 hover:text-green-800 transition-colors\"\n          >\n            {completedExpanded ? <FolderOpen className=\"w-5 h-5\" /> : <Folder className=\"w-5 h-5\" />}\n            Completed ({groupedTasks.completed.length})\n          </button>\n          \n          {completedExpanded && (\n            <div className=\"space-y-3 opacity-75\">\n              {groupedTasks.completed.map(task => (\n                <TaskCard\n                  key={task.id}\n                  task={task}\n                  onUpdate={onUpdate}\n                  onDelete={onDelete}\n                />\n              ))}\n            </div>\n          )}\n        </section>\n      )}\n      \n      {activeTasks.length === 0 && groupedTasks.completed.length > 0 && (\n        <div className=\"text-center py-8 text-green-600\">\n          <PartyPopper className=\"w-16 h-16 mb-4 mx-auto\" />\n          <p className=\"text-lg font-semibold\">All done!</p>\n          <p className=\"text-sm\">You&apos;ve completed all your tasks.</p>\n        </div>\n      )}\n    </div>\n  )\n})"],
+      names: ["TaskList", "memo", "tasks", "onUpdate", "onDelete", "showCompleted", "completedExpanded", "setCompletedExpanded", "useState", "toggleCompletedExpanded", "useCallback", "prev", "groupedTasks", "useMemo", "groups", "overdue", "urgent", "high", "normal", "completed", "forEach", "task", "status", "push", "due_date", "isPast", "Date", "priority", "activeTasks", "length", "div", "className", "Target", "p", "section", "h2", "AlertTriangle", "map", "TaskCard", "id", "Flame", "TrendingUp", "button", "onClick", "FolderOpen", "Folder", "PartyPopper"],
+      mappings: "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"
+    },
+    _coverageSchema: "1a1c01bbd47fc00a2c39e90264f33305004495a9",
+    hash: "201eaf62c8b0a117ff01986c8e188adca6b222cd"
+  };
+  var coverage = global[gcv] || (global[gcv] = {});
+  if (!coverage[path] || coverage[path].hash !== hash) {
+    coverage[path] = coverageData;
+  }
+  var actualCoverage = coverage[path];
+  {
+    // @ts-ignore
+    cov_mckgy00eb = function () {
+      return actualCoverage;
+    };
+  }
+  return actualCoverage;
+}
+cov_mckgy00eb();
+cov_mckgy00eb().s[0]++;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+/* istanbul ignore next */
+cov_mckgy00eb().s[1]++;
+Object.defineProperty(exports, "TaskList", {
+  enumerable: true,
+  get: function () {
+    /* istanbul ignore next */
+    cov_mckgy00eb().f[0]++;
+    cov_mckgy00eb().s[2]++;
+    return TaskList;
+  }
+});
+const _jsxruntime =
+/* istanbul ignore next */
+(cov_mckgy00eb().s[3]++, require("react/jsx-runtime"));
+const _TaskCard =
+/* istanbul ignore next */
+(cov_mckgy00eb().s[4]++, require("./TaskCard"));
+const _react =
+/* istanbul ignore next */
+(cov_mckgy00eb().s[5]++, require("react"));
+const _datefns =
+/* istanbul ignore next */
+(cov_mckgy00eb().s[6]++, require("date-fns"));
+const _lucidereact =
+/* istanbul ignore next */
+(cov_mckgy00eb().s[7]++, require("lucide-react"));
+const TaskList =
+/* istanbul ignore next */
+(/*#__PURE__*/cov_mckgy00eb().s[8]++, (0, _react.memo)(function TaskList({
+  tasks,
+  onUpdate,
+  onDelete,
+  showCompleted =
+  /* istanbul ignore next */
+  (cov_mckgy00eb().b[0][0]++, false)
+}) {
+  /* istanbul ignore next */
+  cov_mckgy00eb().f[1]++;
+  const [completedExpanded, setCompletedExpanded] =
+  /* istanbul ignore next */
+  (cov_mckgy00eb().s[9]++, (0, _react.useState)(false));
+  const toggleCompletedExpanded =
+  /* istanbul ignore next */
+  (cov_mckgy00eb().s[10]++, (0, _react.useCallback)(() => {
+    /* istanbul ignore next */
+    cov_mckgy00eb().f[2]++;
+    cov_mckgy00eb().s[11]++;
+    setCompletedExpanded(prev => {
+      /* istanbul ignore next */
+      cov_mckgy00eb().f[3]++;
+      cov_mckgy00eb().s[12]++;
+      return !prev;
+    });
+  }, []));
+  const groupedTasks =
+  /* istanbul ignore next */
+  (cov_mckgy00eb().s[13]++, (0, _react.useMemo)(() => {
+    /* istanbul ignore next */
+    cov_mckgy00eb().f[4]++;
+    const groups =
+    /* istanbul ignore next */
+    (cov_mckgy00eb().s[14]++, {
+      overdue: [],
+      urgent: [],
+      high: [],
+      normal: [],
+      completed: []
+    });
+    /* istanbul ignore next */
+    cov_mckgy00eb().s[15]++;
+    tasks.forEach(task => {
+      /* istanbul ignore next */
+      cov_mckgy00eb().f[5]++;
+      cov_mckgy00eb().s[16]++;
+      if (task.status === 'completed') {
+        /* istanbul ignore next */
+        cov_mckgy00eb().b[1][0]++;
+        cov_mckgy00eb().s[17]++;
+        groups.completed.push(task);
+      } else {
+        /* istanbul ignore next */
+        cov_mckgy00eb().b[1][1]++;
+        cov_mckgy00eb().s[18]++;
+        if (
+        /* istanbul ignore next */
+        (cov_mckgy00eb().b[3][0]++, task.due_date) &&
+        /* istanbul ignore next */
+        (cov_mckgy00eb().b[3][1]++, (0, _datefns.isPast)(new Date(task.due_date)))) {
+          /* istanbul ignore next */
+          cov_mckgy00eb().b[2][0]++;
+          cov_mckgy00eb().s[19]++;
+          groups.overdue.push(task);
+        } else {
+          /* istanbul ignore next */
+          cov_mckgy00eb().b[2][1]++;
+          cov_mckgy00eb().s[20]++;
+          if (task.priority === 'urgent') {
+            /* istanbul ignore next */
+            cov_mckgy00eb().b[4][0]++;
+            cov_mckgy00eb().s[21]++;
+            groups.urgent.push(task);
+          } else {
+            /* istanbul ignore next */
+            cov_mckgy00eb().b[4][1]++;
+            cov_mckgy00eb().s[22]++;
+            if (task.priority === 'high') {
+              /* istanbul ignore next */
+              cov_mckgy00eb().b[5][0]++;
+              cov_mckgy00eb().s[23]++;
+              groups.high.push(task);
+            } else {
+              /* istanbul ignore next */
+              cov_mckgy00eb().b[5][1]++;
+              cov_mckgy00eb().s[24]++;
+              groups.normal.push(task);
+            }
+          }
+        }
+      }
+    });
+    /* istanbul ignore next */
+    cov_mckgy00eb().s[25]++;
+    return groups;
+  }, [tasks]));
+  const activeTasks =
+  /* istanbul ignore next */
+  (cov_mckgy00eb().s[26]++, [...groupedTasks.overdue, ...groupedTasks.urgent, ...groupedTasks.high, ...groupedTasks.normal]);
+  /* istanbul ignore next */
+  cov_mckgy00eb().s[27]++;
+  if (tasks.length === 0) {
+    /* istanbul ignore next */
+    cov_mckgy00eb().b[6][0]++;
+    cov_mckgy00eb().s[28]++;
+    return /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+      className: "text-center py-12 text-gray-500",
+      children: [/*#__PURE__*/(0, _jsxruntime.jsx)(_lucidereact.Target, {
+        className: "w-16 h-16 mb-4 mx-auto text-gray-400"
+      }), /*#__PURE__*/(0, _jsxruntime.jsx)("p", {
+        className: "text-lg",
+        children: "No tasks yet"
+      }), /*#__PURE__*/(0, _jsxruntime.jsx)("p", {
+        className: "text-sm",
+        children: "Start by creating your first task!"
+      })]
+    });
+  } else
+  /* istanbul ignore next */
+  {
+    cov_mckgy00eb().b[6][1]++;
+  }
+  cov_mckgy00eb().s[29]++;
+  return /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+    className: "space-y-6",
+    children: [
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[7][0]++, groupedTasks.overdue.length > 0) &&
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[7][1]++, /*#__PURE__*/(0, _jsxruntime.jsxs)("section", {
+      children: [/*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+        className: "bg-red-100 border border-red-200 rounded-lg p-3 mb-4",
+        children: /*#__PURE__*/(0, _jsxruntime.jsxs)("h2", {
+          className: "text-red-800 font-semibold flex items-center gap-2",
+          children: [/*#__PURE__*/(0, _jsxruntime.jsx)(_lucidereact.AlertTriangle, {
+            className: "w-5 h-5"
+          }), "Overdue (", groupedTasks.overdue.length, ")"]
+        })
+      }), /*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+        className: "space-y-3",
+        children: groupedTasks.overdue.map(task => {
+          /* istanbul ignore next */
+          cov_mckgy00eb().f[6]++;
+          cov_mckgy00eb().s[30]++;
+          return /*#__PURE__*/(0, _jsxruntime.jsx)(_TaskCard.TaskCard, {
+            task: task,
+            onUpdate: onUpdate,
+            onDelete: onDelete
+          }, task.id);
+        })
+      })]
+    })),
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[8][0]++, groupedTasks.urgent.length > 0) &&
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[8][1]++, /*#__PURE__*/(0, _jsxruntime.jsxs)("section", {
+      children: [/*#__PURE__*/(0, _jsxruntime.jsxs)("h2", {
+        className: "text-red-700 font-semibold mb-3 flex items-center gap-2",
+        children: [/*#__PURE__*/(0, _jsxruntime.jsx)(_lucidereact.Flame, {
+          className: "w-5 h-5"
+        }), "Urgent (", groupedTasks.urgent.length, ")"]
+      }), /*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+        className: "space-y-3",
+        children: groupedTasks.urgent.map(task => {
+          /* istanbul ignore next */
+          cov_mckgy00eb().f[7]++;
+          cov_mckgy00eb().s[31]++;
+          return /*#__PURE__*/(0, _jsxruntime.jsx)(_TaskCard.TaskCard, {
+            task: task,
+            onUpdate: onUpdate,
+            onDelete: onDelete
+          }, task.id);
+        })
+      })]
+    })),
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[9][0]++, groupedTasks.high.length > 0) &&
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[9][1]++, /*#__PURE__*/(0, _jsxruntime.jsxs)("section", {
+      children: [/*#__PURE__*/(0, _jsxruntime.jsxs)("h2", {
+        className: "text-orange-700 font-semibold mb-3 flex items-center gap-2",
+        children: [/*#__PURE__*/(0, _jsxruntime.jsx)(_lucidereact.TrendingUp, {
+          className: "w-5 h-5"
+        }), "High Priority (", groupedTasks.high.length, ")"]
+      }), /*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+        className: "space-y-3",
+        children: groupedTasks.high.map(task => {
+          /* istanbul ignore next */
+          cov_mckgy00eb().f[8]++;
+          cov_mckgy00eb().s[32]++;
+          return /*#__PURE__*/(0, _jsxruntime.jsx)(_TaskCard.TaskCard, {
+            task: task,
+            onUpdate: onUpdate,
+            onDelete: onDelete
+          }, task.id);
+        })
+      })]
+    })),
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[10][0]++, groupedTasks.normal.length > 0) &&
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[10][1]++, /*#__PURE__*/(0, _jsxruntime.jsxs)("section", {
+      children: [/*#__PURE__*/(0, _jsxruntime.jsxs)("h2", {
+        className: "text-gray-700 font-semibold mb-3 flex items-center",
+        children: ["Tasks (", groupedTasks.normal.length, ")"]
+      }), /*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+        className: "space-y-3",
+        children: groupedTasks.normal.map(task => {
+          /* istanbul ignore next */
+          cov_mckgy00eb().f[9]++;
+          cov_mckgy00eb().s[33]++;
+          return /*#__PURE__*/(0, _jsxruntime.jsx)(_TaskCard.TaskCard, {
+            task: task,
+            onUpdate: onUpdate,
+            onDelete: onDelete
+          }, task.id);
+        })
+      })]
+    })),
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[11][0]++, showCompleted) &&
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[11][1]++, groupedTasks.completed.length > 0) &&
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[11][2]++, /*#__PURE__*/(0, _jsxruntime.jsxs)("section", {
+      children: [/*#__PURE__*/(0, _jsxruntime.jsxs)("button", {
+        onClick: toggleCompletedExpanded,
+        className: "text-green-700 font-semibold mb-3 flex items-center gap-2 hover:text-green-800 transition-colors",
+        children: [completedExpanded ?
+        /* istanbul ignore next */
+        (/*#__PURE__*/cov_mckgy00eb().b[12][0]++, (0, _jsxruntime.jsx)(_lucidereact.FolderOpen, {
+          className: "w-5 h-5"
+        })) :
+        /* istanbul ignore next */
+        (/*#__PURE__*/cov_mckgy00eb().b[12][1]++, (0, _jsxruntime.jsx)(_lucidereact.Folder, {
+          className: "w-5 h-5"
+        })), "Completed (", groupedTasks.completed.length, ")"]
+      }),
+      /* istanbul ignore next */
+      (cov_mckgy00eb().b[13][0]++, completedExpanded) &&
+      /* istanbul ignore next */
+      (cov_mckgy00eb().b[13][1]++, /*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+        className: "space-y-3 opacity-75",
+        children: groupedTasks.completed.map(task => {
+          /* istanbul ignore next */
+          cov_mckgy00eb().f[10]++;
+          cov_mckgy00eb().s[34]++;
+          return /*#__PURE__*/(0, _jsxruntime.jsx)(_TaskCard.TaskCard, {
+            task: task,
+            onUpdate: onUpdate,
+            onDelete: onDelete
+          }, task.id);
+        })
+      }))]
+    })),
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[14][0]++, activeTasks.length === 0) &&
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[14][1]++, groupedTasks.completed.length > 0) &&
+    /* istanbul ignore next */
+    (cov_mckgy00eb().b[14][2]++, /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+      className: "text-center py-8 text-green-600",
+      children: [/*#__PURE__*/(0, _jsxruntime.jsx)(_lucidereact.PartyPopper, {
+        className: "w-16 h-16 mb-4 mx-auto"
+      }), /*#__PURE__*/(0, _jsxruntime.jsx)("p", {
+        className: "text-lg font-semibold",
+        children: "All done!"
+      }), /*#__PURE__*/(0, _jsxruntime.jsx)("p", {
+        className: "text-sm",
+        children: "You've completed all your tasks."
+      })]
+    }))]
+  });
+}));
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJUYXNrTGlzdCIsImNvdl9tY2tneTAwZWIiLCJzIiwiX3JlYWN0IiwibWVtbyIsInRhc2tzIiwib25VcGRhdGUiLCJvbkRlbGV0ZSIsInNob3dDb21wbGV0ZWQiLCJiIiwiZiIsImNvbXBsZXRlZEV4cGFuZGVkIiwic2V0Q29tcGxldGVkRXhwYW5kZWQiLCJ1c2VTdGF0ZSIsInRvZ2dsZUNvbXBsZXRlZEV4cGFuZGVkIiwidXNlQ2FsbGJhY2siLCJwcmV2IiwiZ3JvdXBlZFRhc2tzIiwidXNlTWVtbyIsImdyb3VwcyIsIm92ZXJkdWUiLCJ1cmdlbnQiLCJoaWdoIiwibm9ybWFsIiwiY29tcGxldGVkIiwiZm9yRWFjaCIsInRhc2siLCJzdGF0dXMiLCJwdXNoIiwiZHVlX2RhdGUiLCJfZGF0ZWZucyIsImlzUGFzdCIsIkRhdGUiLCJwcmlvcml0eSIsImFjdGl2ZVRhc2tzIiwibGVuZ3RoIiwiX2pzeHJ1bnRpbWUiLCJqc3hzIiwiY2xhc3NOYW1lIiwianN4IiwiX2x1Y2lkZXJlYWN0IiwiVGFyZ2V0IiwiQWxlcnRUcmlhbmdsZSIsIm1hcCIsIl9UYXNrQ2FyZCIsIlRhc2tDYXJkIiwiaWQiLCJGbGFtZSIsIlRyZW5kaW5nVXAiLCJvbkNsaWNrIiwiRm9sZGVyT3BlbiIsIkZvbGRlciIsIlBhcnR5UG9wcGVyIl0sInNvdXJjZXMiOlsiL1VzZXJzL2FqYW5vdXNlay9naXRodWIvZG91eC9zcmMvY29tcG9uZW50cy90YXNrcy9UYXNrTGlzdC50c3giXSwic291cmNlc0NvbnRlbnQiOlsiJ3VzZSBjbGllbnQnXG5cbmltcG9ydCB7IFRhc2sgfSBmcm9tICdAL3R5cGVzJ1xuaW1wb3J0IHsgVGFza0NhcmQgfSBmcm9tICcuL1Rhc2tDYXJkJ1xuaW1wb3J0IHsgdXNlU3RhdGUsIHVzZU1lbW8sIG1lbW8sIHVzZUNhbGxiYWNrIH0gZnJvbSAncmVhY3QnXG5pbXBvcnQgeyBpc1RvZGF5LCBpc1Bhc3QgfSBmcm9tICdkYXRlLWZucydcbmltcG9ydCB7IFRhcmdldCwgQWxlcnRUcmlhbmdsZSwgRmxhbWUsIFRyZW5kaW5nVXAsIEZvbGRlciwgRm9sZGVyT3BlbiwgUGFydHlQb3BwZXIgfSBmcm9tICdsdWNpZGUtcmVhY3QnXG5cbmludGVyZmFjZSBUYXNrTGlzdFByb3BzIHtcbiAgdGFza3M6IFRhc2tbXVxuICBvblVwZGF0ZTogKGlkOiBzdHJpbmcsIHVwZGF0ZXM6IFBhcnRpYWw8VGFzaz4pID0+IHZvaWRcbiAgb25EZWxldGU6IChpZDogc3RyaW5nKSA9PiB2b2lkXG4gIHNob3dDb21wbGV0ZWQ/OiBib29sZWFuXG59XG5cbmV4cG9ydCBjb25zdCBUYXNrTGlzdCA9IG1lbW8oZnVuY3Rpb24gVGFza0xpc3QoeyB0YXNrcywgb25VcGRhdGUsIG9uRGVsZXRlLCBzaG93Q29tcGxldGVkID0gZmFsc2UgfTogVGFza0xpc3RQcm9wcykge1xuICBjb25zdCBbY29tcGxldGVkRXhwYW5kZWQsIHNldENvbXBsZXRlZEV4cGFuZGVkXSA9IHVzZVN0YXRlKGZhbHNlKVxuICBcbiAgY29uc3QgdG9nZ2xlQ29tcGxldGVkRXhwYW5kZWQgPSB1c2VDYWxsYmFjaygoKSA9PiB7XG4gICAgc2V0Q29tcGxldGVkRXhwYW5kZWQocHJldiA9PiAhcHJldilcbiAgfSwgW10pXG4gIFxuICBjb25zdCBncm91cGVkVGFza3MgPSB1c2VNZW1vKCgpID0+IHtcbiAgICBjb25zdCBncm91cHMgPSB7XG4gICAgICBvdmVyZHVlOiBbXSBhcyBUYXNrW10sXG4gICAgICB1cmdlbnQ6IFtdIGFzIFRhc2tbXSxcbiAgICAgIGhpZ2g6IFtdIGFzIFRhc2tbXSxcbiAgICAgIG5vcm1hbDogW10gYXMgVGFza1tdLFxuICAgICAgY29tcGxldGVkOiBbXSBhcyBUYXNrW10sXG4gICAgfVxuICAgIFxuICAgIHRhc2tzLmZvckVhY2godGFzayA9PiB7XG4gICAgICBpZiAodGFzay5zdGF0dXMgPT09ICdjb21wbGV0ZWQnKSB7XG4gICAgICAgIGdyb3Vwcy5jb21wbGV0ZWQucHVzaCh0YXNrKVxuICAgICAgfSBlbHNlIGlmICh0YXNrLmR1ZV9kYXRlICYmIGlzUGFzdChuZXcgRGF0ZSh0YXNrLmR1ZV9kYXRlKSkpIHtcbiAgICAgICAgZ3JvdXBzLm92ZXJkdWUucHVzaCh0YXNrKVxuICAgICAgfSBlbHNlIGlmICh0YXNrLnByaW9yaXR5ID09PSAndXJnZW50Jykge1xuICAgICAgICBncm91cHMudXJnZW50LnB1c2godGFzaylcbiAgICAgIH0gZWxzZSBpZiAodGFzay5wcmlvcml0eSA9PT0gJ2hpZ2gnKSB7XG4gICAgICAgIGdyb3Vwcy5oaWdoLnB1c2godGFzaylcbiAgICAgIH0gZWxzZSB7XG4gICAgICAgIGdyb3Vwcy5ub3JtYWwucHVzaCh0YXNrKVxuICAgICAgfVxuICAgIH0pXG4gICAgXG4gICAgcmV0dXJuIGdyb3Vwc1xuICB9LCBbdGFza3NdKVxuICBcbiAgY29uc3QgYWN0aXZlVGFza3MgPSBbXG4gICAgLi4uZ3JvdXBlZFRhc2tzLm92ZXJkdWUsXG4gICAgLi4uZ3JvdXBlZFRhc2tzLnVyZ2VudCxcbiAgICAuLi5ncm91cGVkVGFza3MuaGlnaCxcbiAgICAuLi5ncm91cGVkVGFza3Mubm9ybWFsLFxuICBdXG4gIFxuICBpZiAodGFza3MubGVuZ3RoID09PSAwKSB7XG4gICAgcmV0dXJuIChcbiAgICAgIDxkaXYgY2xhc3NOYW1lPVwidGV4dC1jZW50ZXIgcHktMTIgdGV4dC1ncmF5LTUwMFwiPlxuICAgICAgICA8VGFyZ2V0IGNsYXNzTmFtZT1cInctMTYgaC0xNiBtYi00IG14LWF1dG8gdGV4dC1ncmF5LTQwMFwiIC8+XG4gICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQtbGdcIj5ObyB0YXNrcyB5ZXQ8L3A+XG4gICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQtc21cIj5TdGFydCBieSBjcmVhdGluZyB5b3VyIGZpcnN0IHRhc2shPC9wPlxuICAgICAgPC9kaXY+XG4gICAgKVxuICB9XG4gIFxuICByZXR1cm4gKFxuICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS02XCI+XG4gICAgICB7LyogT3ZlcmR1ZSBTZWN0aW9uICovfVxuICAgICAge2dyb3VwZWRUYXNrcy5vdmVyZHVlLmxlbmd0aCA+IDAgJiYgKFxuICAgICAgICA8c2VjdGlvbj5cbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImJnLXJlZC0xMDAgYm9yZGVyIGJvcmRlci1yZWQtMjAwIHJvdW5kZWQtbGcgcC0zIG1iLTRcIj5cbiAgICAgICAgICAgIDxoMiBjbGFzc05hbWU9XCJ0ZXh0LXJlZC04MDAgZm9udC1zZW1pYm9sZCBmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMlwiPlxuICAgICAgICAgICAgICA8QWxlcnRUcmlhbmdsZSBjbGFzc05hbWU9XCJ3LTUgaC01XCIgLz5cbiAgICAgICAgICAgICAgT3ZlcmR1ZSAoe2dyb3VwZWRUYXNrcy5vdmVyZHVlLmxlbmd0aH0pXG4gICAgICAgICAgICA8L2gyPlxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS0zXCI+XG4gICAgICAgICAgICB7Z3JvdXBlZFRhc2tzLm92ZXJkdWUubWFwKHRhc2sgPT4gKFxuICAgICAgICAgICAgICA8VGFza0NhcmRcbiAgICAgICAgICAgICAgICBrZXk9e3Rhc2suaWR9XG4gICAgICAgICAgICAgICAgdGFzaz17dGFza31cbiAgICAgICAgICAgICAgICBvblVwZGF0ZT17b25VcGRhdGV9XG4gICAgICAgICAgICAgICAgb25EZWxldGU9e29uRGVsZXRlfVxuICAgICAgICAgICAgICAvPlxuICAgICAgICAgICAgKSl9XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgIDwvc2VjdGlvbj5cbiAgICAgICl9XG4gICAgICBcbiAgICAgIHsvKiBVcmdlbnQgU2VjdGlvbiAqL31cbiAgICAgIHtncm91cGVkVGFza3MudXJnZW50Lmxlbmd0aCA+IDAgJiYgKFxuICAgICAgICA8c2VjdGlvbj5cbiAgICAgICAgICA8aDIgY2xhc3NOYW1lPVwidGV4dC1yZWQtNzAwIGZvbnQtc2VtaWJvbGQgbWItMyBmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMlwiPlxuICAgICAgICAgICAgPEZsYW1lIGNsYXNzTmFtZT1cInctNSBoLTVcIiAvPlxuICAgICAgICAgICAgVXJnZW50ICh7Z3JvdXBlZFRhc2tzLnVyZ2VudC5sZW5ndGh9KVxuICAgICAgICAgIDwvaDI+XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTNcIj5cbiAgICAgICAgICAgIHtncm91cGVkVGFza3MudXJnZW50Lm1hcCh0YXNrID0+IChcbiAgICAgICAgICAgICAgPFRhc2tDYXJkXG4gICAgICAgICAgICAgICAga2V5PXt0YXNrLmlkfVxuICAgICAgICAgICAgICAgIHRhc2s9e3Rhc2t9XG4gICAgICAgICAgICAgICAgb25VcGRhdGU9e29uVXBkYXRlfVxuICAgICAgICAgICAgICAgIG9uRGVsZXRlPXtvbkRlbGV0ZX1cbiAgICAgICAgICAgICAgLz5cbiAgICAgICAgICAgICkpfVxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICA8L3NlY3Rpb24+XG4gICAgICApfVxuICAgICAgXG4gICAgICB7LyogSGlnaCBQcmlvcml0eSBTZWN0aW9uICovfVxuICAgICAge2dyb3VwZWRUYXNrcy5oaWdoLmxlbmd0aCA+IDAgJiYgKFxuICAgICAgICA8c2VjdGlvbj5cbiAgICAgICAgICA8aDIgY2xhc3NOYW1lPVwidGV4dC1vcmFuZ2UtNzAwIGZvbnQtc2VtaWJvbGQgbWItMyBmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMlwiPlxuICAgICAgICAgICAgPFRyZW5kaW5nVXAgY2xhc3NOYW1lPVwidy01IGgtNVwiIC8+XG4gICAgICAgICAgICBIaWdoIFByaW9yaXR5ICh7Z3JvdXBlZFRhc2tzLmhpZ2gubGVuZ3RofSlcbiAgICAgICAgICA8L2gyPlxuICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS0zXCI+XG4gICAgICAgICAgICB7Z3JvdXBlZFRhc2tzLmhpZ2gubWFwKHRhc2sgPT4gKFxuICAgICAgICAgICAgICA8VGFza0NhcmRcbiAgICAgICAgICAgICAgICBrZXk9e3Rhc2suaWR9XG4gICAgICAgICAgICAgICAgdGFzaz17dGFza31cbiAgICAgICAgICAgICAgICBvblVwZGF0ZT17b25VcGRhdGV9XG4gICAgICAgICAgICAgICAgb25EZWxldGU9e29uRGVsZXRlfVxuICAgICAgICAgICAgICAvPlxuICAgICAgICAgICAgKSl9XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgIDwvc2VjdGlvbj5cbiAgICAgICl9XG4gICAgICBcbiAgICAgIHsvKiBOb3JtYWwgVGFza3MgU2VjdGlvbiAqL31cbiAgICAgIHtncm91cGVkVGFza3Mubm9ybWFsLmxlbmd0aCA+IDAgJiYgKFxuICAgICAgICA8c2VjdGlvbj5cbiAgICAgICAgICA8aDIgY2xhc3NOYW1lPVwidGV4dC1ncmF5LTcwMCBmb250LXNlbWlib2xkIG1iLTMgZmxleCBpdGVtcy1jZW50ZXJcIj5cbiAgICAgICAgICAgIFRhc2tzICh7Z3JvdXBlZFRhc2tzLm5vcm1hbC5sZW5ndGh9KVxuICAgICAgICAgIDwvaDI+XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTNcIj5cbiAgICAgICAgICAgIHtncm91cGVkVGFza3Mubm9ybWFsLm1hcCh0YXNrID0+IChcbiAgICAgICAgICAgICAgPFRhc2tDYXJkXG4gICAgICAgICAgICAgICAga2V5PXt0YXNrLmlkfVxuICAgICAgICAgICAgICAgIHRhc2s9e3Rhc2t9XG4gICAgICAgICAgICAgICAgb25VcGRhdGU9e29uVXBkYXRlfVxuICAgICAgICAgICAgICAgIG9uRGVsZXRlPXtvbkRlbGV0ZX1cbiAgICAgICAgICAgICAgLz5cbiAgICAgICAgICAgICkpfVxuICAgICAgICAgIDwvZGl2PlxuICAgICAgICA8L3NlY3Rpb24+XG4gICAgICApfVxuICAgICAgXG4gICAgICB7LyogQ29tcGxldGVkIFNlY3Rpb24gKi99XG4gICAgICB7c2hvd0NvbXBsZXRlZCAmJiBncm91cGVkVGFza3MuY29tcGxldGVkLmxlbmd0aCA+IDAgJiYgKFxuICAgICAgICA8c2VjdGlvbj5cbiAgICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgICBvbkNsaWNrPXt0b2dnbGVDb21wbGV0ZWRFeHBhbmRlZH1cbiAgICAgICAgICAgIGNsYXNzTmFtZT1cInRleHQtZ3JlZW4tNzAwIGZvbnQtc2VtaWJvbGQgbWItMyBmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMiBob3Zlcjp0ZXh0LWdyZWVuLTgwMCB0cmFuc2l0aW9uLWNvbG9yc1wiXG4gICAgICAgICAgPlxuICAgICAgICAgICAge2NvbXBsZXRlZEV4cGFuZGVkID8gPEZvbGRlck9wZW4gY2xhc3NOYW1lPVwidy01IGgtNVwiIC8+IDogPEZvbGRlciBjbGFzc05hbWU9XCJ3LTUgaC01XCIgLz59XG4gICAgICAgICAgICBDb21wbGV0ZWQgKHtncm91cGVkVGFza3MuY29tcGxldGVkLmxlbmd0aH0pXG4gICAgICAgICAgPC9idXR0b24+XG4gICAgICAgICAgXG4gICAgICAgICAge2NvbXBsZXRlZEV4cGFuZGVkICYmIChcbiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS0zIG9wYWNpdHktNzVcIj5cbiAgICAgICAgICAgICAge2dyb3VwZWRUYXNrcy5jb21wbGV0ZWQubWFwKHRhc2sgPT4gKFxuICAgICAgICAgICAgICAgIDxUYXNrQ2FyZFxuICAgICAgICAgICAgICAgICAga2V5PXt0YXNrLmlkfVxuICAgICAgICAgICAgICAgICAgdGFzaz17dGFza31cbiAgICAgICAgICAgICAgICAgIG9uVXBkYXRlPXtvblVwZGF0ZX1cbiAgICAgICAgICAgICAgICAgIG9uRGVsZXRlPXtvbkRlbGV0ZX1cbiAgICAgICAgICAgICAgICAvPlxuICAgICAgICAgICAgICApKX1cbiAgICAgICAgICAgIDwvZGl2PlxuICAgICAgICAgICl9XG4gICAgICAgIDwvc2VjdGlvbj5cbiAgICAgICl9XG4gICAgICBcbiAgICAgIHthY3RpdmVUYXNrcy5sZW5ndGggPT09IDAgJiYgZ3JvdXBlZFRhc2tzLmNvbXBsZXRlZC5sZW5ndGggPiAwICYmIChcbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LWNlbnRlciBweS04IHRleHQtZ3JlZW4tNjAwXCI+XG4gICAgICAgICAgPFBhcnR5UG9wcGVyIGNsYXNzTmFtZT1cInctMTYgaC0xNiBtYi00IG14LWF1dG9cIiAvPlxuICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQtbGcgZm9udC1zZW1pYm9sZFwiPkFsbCBkb25lITwvcD5cbiAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LXNtXCI+WW91JmFwb3M7dmUgY29tcGxldGVkIGFsbCB5b3VyIHRhc2tzLjwvcD5cbiAgICAgICAgPC9kaXY+XG4gICAgICApfVxuICAgIDwvZGl2PlxuICApXG59KSJdLCJtYXBwaW5ncyI6IkFBQUE7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OytCQWVhOzs7Ozs7V0FBQUEsUUFBQTs7Ozs7Ozs7aUNBWlk7OztpQ0FDNEI7OztpQ0FDckI7OztpQ0FDMEQ7QUFTbkYsTUFBTUEsUUFBQTtBQUFBO0FBQUEsY0FBQUMsYUFBQSxHQUFBQyxDQUFBLE9BQVcsSUFBQUMsTUFBQSxDQUFBQyxJQUFJLEVBQUMsU0FBU0osU0FBUztFQUFFSyxLQUFLO0VBQUVDLFFBQVE7RUFBRUMsUUFBUTtFQUFFQyxhQUFBO0VBQUE7RUFBQSxDQUFBUCxhQUFBLEdBQUFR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
