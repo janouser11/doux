@@ -170,4 +170,4 @@ For issues and questions:
 
 ---
 
-Built with ❤️ using Claude AI
+Built with ❤️ using Claude AI# Trigger deployment to apply clean environment variables
