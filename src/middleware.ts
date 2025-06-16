@@ -58,6 +58,7 @@ export async function middleware(request: NextRequest) {
   if (isPublicPath || 
       pathname.startsWith('/_next') || 
       pathname.startsWith('/api/health') ||
+      pathname.startsWith('/api/oauth-health') ||
       pathname === '/favicon.ico') {
     return response
   }

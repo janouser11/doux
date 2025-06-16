@@ -1,0 +1,43 @@
+# Claude Code Auto-Approval Configuration
+
+# Auto-approve npm commands
+auto_approve:
+  - "npm run *"
+  - "npm install *"
+  - "npm ci"
+  - "npm test *"
+  - "npm build"
+  - "npm start"
+  - "npm lint"
+  - "npm typecheck"
+  - "npm audit"
+  - "npm outdated"
+
+# Auto-approve echo commands
+  - "echo *"
+
+# Auto-approve curl commands  
+  - "curl *"
+
+# Auto-approve common diagnostic/development commands
+  - "ls *"
+  - "pwd"
+  - "whoami"
+  - "node --version"
+  - "npm --version"
+  - "git status"
+  - "git log *"
+  - "git diff *"
+  - "git branch *"
+  - "cat *"
+  - "head *"
+  - "tail *"
+  - "grep *"
+  - "find *"
+  - "which *"
+  - "ps aux"
+  - "netstat *"
+  - "lsof *"
+  - "df -h"
+  - "du -h *"
+  - "chmod +x *"
