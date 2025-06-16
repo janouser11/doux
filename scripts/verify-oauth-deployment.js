@@ -48,6 +48,7 @@ class OAuthDeploymentVerifier {
 
     this.calculateOverallStatus();
     this.printSummary();
+    this.printTroubleshootingTips();
     return this.results;
   }
 
@@ -235,6 +236,45 @@ class OAuthDeploymentVerifier {
       console.log('\n🎉 OAuth deployment verification passed!');
     } else {
       console.log('\n⚠️  OAuth deployment has issues that need attention.');
+    }
+  }
+
+  printTroubleshootingTips() {
+    const failedTests = Object.entries(this.results.tests)
+      .filter(([_, result]) => result.status === 'fail');
+    
+    if (failedTests.length > 0) {
+      console.log('\n🔧 COMMON OAUTH ISSUES & SOLUTIONS:');
+      console.log('=' .repeat(60));
+      
+      // Check for specific error patterns
+      const oauthHealthFailed = failedTests.find(([name]) => name === 'OAuth Health Check');
+      const signInFailed = failedTests.find(([name]) => name === 'OAuth Sign-in Endpoint');
+      
+      if (oauthHealthFailed) {
+        console.log('🚨 OAuth Health Check Failed:');
+        console.log('   • Check if /api/oauth-health is blocked by middleware');
+        console.log('   • Verify endpoint is deployed and accessible');
+        console.log('');
+      }
+      
+      if (signInFailed) {
+        console.log('🚨 OAuth Sign-in Failed (HTTP 400):');
+        console.log('   • MOST COMMON: Environment variables have trailing newlines/whitespace');
+        console.log('   • Check Vercel dashboard - remove \\n, \\r, spaces from env vars');
+        console.log('   • Verify GOOGLE_CLIENT_ID exactly matches Google Console');
+        console.log('   • Ensure GOOGLE_CLIENT_SECRET is not placeholder value');
+        console.log('   • Check NEXTAUTH_URL matches deployment domain exactly');
+        console.log('');
+      }
+      
+      console.log('💡 General Troubleshooting:');
+      console.log('   1. Remove trailing newlines from ALL Vercel environment variables');
+      console.log('   2. Verify Google OAuth app has correct redirect URIs');
+      console.log('   3. Check Supabase database connectivity');
+      console.log('   4. Ensure NEXTAUTH_SECRET is 32+ characters');
+      console.log('   5. Verify all env vars are set for Production environment');
+      console.log('');
     }
   }
 }
