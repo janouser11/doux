@@ -140,9 +140,11 @@ jobs:
       - name: Run security audit
         run: npm audit --audit-level=high
 
-      - name: Run dependency check
-        uses: actions/dependency-review-action@v4
-        if: github.event_name == 'pull_request'
+      # Dependency review requires GitHub Advanced Security (paid feature)
+      # Uncomment when available:
+      # - name: Run dependency check
+      #   uses: actions/dependency-review-action@v4
+      #   if: github.event_name == 'pull_request'
 
   performance:
     name: Performance Tests
