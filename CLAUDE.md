@@ -14,11 +14,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - ONLY use `dev` and `main` branches (no staging branch exists)
 - Always create feature branches from `dev`, not `main`
 - Use PRs for merging: feature → dev → main
+- **CRITICAL**: Never push directly to `main` - always use PRs from `dev`
+- If GitHub Pro is available, enable branch protection rules for `main`
 
 **CI/CD Pipeline**: 
 - Single workflow in `.github/workflows/ci.yml` enforces proper test → build → deploy order
 - Tests must pass before any deployment occurs
 - No duplicate workflows (removed problematic `auto-version.yml`)
+- All changes must go through: dev → PR → main (after CI passes)
 
 ## Project Overview
 
