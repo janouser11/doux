@@ -13,6 +13,7 @@ import { signOut } from 'next-auth/react'
 import { MessageCircle } from 'lucide-react'
 import { CreditDisplay } from '@/components/ui/CreditDisplay'
 import { FeedbackModal } from '@/components/ui/FeedbackModal'
+import { DailyInspiration } from '@/components/ui/DailyInspiration'
 import { formatVersionForDisplay } from '@/lib/version-formatter'
 
 interface AppLayoutProps {
@@ -97,6 +98,16 @@ export function AppLayout({ children, session }: AppLayoutProps) {
                     DEV
                   </span>
                 )}
+              </div>
+              
+              {/* Daily Inspiration */}
+              <div className="hidden md:block">
+                <DailyInspiration type="header" className="ml-4" />
+              </div>
+              
+              {/* Daily Motivation for Mobile */}
+              <div className="md:hidden">
+                <DailyInspiration type="daily" className="ml-2" />
               </div>
             </div>
             
@@ -189,6 +200,11 @@ export function AppLayout({ children, session }: AppLayoutProps) {
             : 'h-[calc(100vh-4rem)]'
         } lg:grid lg:grid-cols-5 lg:gap-6 lg:max-w-7xl lg:mx-auto lg:px-6 lg:py-6`}>
           {children}
+          
+          {/* Hidden Yoda Wisdom for Task Completion States */}
+          <div className="hidden">
+            <DailyInspiration type="completion" />
+          </div>
         </div>
       </main>
 

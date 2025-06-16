@@ -2,15 +2,22 @@
  * Utility function to format version strings to user-friendly display format
  */
 export function formatVersionForDisplay(version: string, environment: string = 'production'): string {
-  // Check if already formatted (starts with 'v' and contains spaces)
-  if ((version.includes('Beta') || version.includes('beta')) && (version.includes(' ') || version.startsWith('v'))) {
+  // Check if already formatted (contains user-friendly designations with spaces)
+  if ((version.includes('Beta') || version.includes('beta') || version.includes('RC') || version.includes('Dev')) && version.includes(' ')) {
     return version // Already has user-friendly designation
+  }
+  
+  // Validate input - check if version looks like a valid semver or version-like string
+  const isValidVersion = /^\d+(\.\d+)?(\.\d+)?/.test(version) || /^\d+-/.test(version)
+  
+  // If invalid format, return fallback
+  if (!isValidVersion) {
+    return 'v1.0'
   }
   
   // Convert technical version to user-friendly format
   if (version.includes('-beta')) {
-    // Extract major.minor from "1.0.0-beta.1" -> "v1.0 Beta"
-    // First, handle the beta part by splitting on '-beta'
+    // Extract major.minor from "1.0.0-beta.1" or "1-beta.1" -> "v1.0 Beta"
     const [versionPart] = version.split('-beta')
     const parts = versionPart.split('.')
     const major = parts[0] || '1'

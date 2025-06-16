@@ -1,0 +1,49 @@
+c5f14fee5ceda8fe9a10ec6bf10b50de
+/**
+ * Utility function to format version strings to user-friendly display format
+ */ "use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+Object.defineProperty(exports, "formatVersionForDisplay", {
+    enumerable: true,
+    get: function() {
+        return formatVersionForDisplay;
+    }
+});
+function formatVersionForDisplay(version, environment = 'production') {
+    // Check if already formatted (contains user-friendly designations with spaces)
+    if ((version.includes('Beta') || version.includes('beta') || version.includes('RC') || version.includes('Dev')) && version.includes(' ')) {
+        return version // Already has user-friendly designation
+        ;
+    }
+    // Validate input - check if version looks like a valid semver or version-like string
+    const isValidVersion = /^\d+(\.\d+)?(\.\d+)?/.test(version) || /^\d+-/.test(version);
+    // If invalid format, return fallback
+    if (!isValidVersion) {
+        return 'v1.0';
+    }
+    // Convert technical version to user-friendly format
+    if (version.includes('-beta')) {
+        // Extract major.minor from "1.0.0-beta.1" or "1-beta.1" -> "v1.0 Beta"
+        const [versionPart] = version.split('-beta');
+        const parts = versionPart.split('.');
+        const major = parts[0] || '1';
+        const minor = parts[1] || '0';
+        return `v${major}.${minor} Beta`;
+    } else if (version.includes('-rc')) {
+        // Release candidate: "1.0.0-rc.1" -> "v1.0 RC"
+        const [major, minor] = version.split('.');
+        return `v${major}.${minor || '0'} RC`;
+    } else if (environment === 'development') {
+        // Development: "1.0.0" -> "v1.0 Dev"
+        const [major, minor] = version.split('.');
+        return `v${major}.${minor || '0'} Dev`;
+    } else {
+        // Production release: "1.0.0" -> "v1.0"
+        const [major, minor] = version.split('.');
+        return `v${major}.${minor || '0'}`;
+    }
+}
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIi9Vc2Vycy9hamFub3VzZWsvZ2l0aHViL2RvdXgvc3JjL2xpYi92ZXJzaW9uLWZvcm1hdHRlci50cyJdLCJzb3VyY2VzQ29udGVudCI6WyIvKipcbiAqIFV0aWxpdHkgZnVuY3Rpb24gdG8gZm9ybWF0IHZlcnNpb24gc3RyaW5ncyB0byB1c2VyLWZyaWVuZGx5IGRpc3BsYXkgZm9ybWF0XG4gKi9cbmV4cG9ydCBmdW5jdGlvbiBmb3JtYXRWZXJzaW9uRm9yRGlzcGxheSh2ZXJzaW9uOiBzdHJpbmcsIGVudmlyb25tZW50OiBzdHJpbmcgPSAncHJvZHVjdGlvbicpOiBzdHJpbmcge1xuICAvLyBDaGVjayBpZiBhbHJlYWR5IGZvcm1hdHRlZCAoY29udGFpbnMgdXNlci1mcmllbmRseSBkZXNpZ25hdGlvbnMgd2l0aCBzcGFjZXMpXG4gIGlmICgodmVyc2lvbi5pbmNsdWRlcygnQmV0YScpIHx8IHZlcnNpb24uaW5jbHVkZXMoJ2JldGEnKSB8fCB2ZXJzaW9uLmluY2x1ZGVzKCdSQycpIHx8IHZlcnNpb24uaW5jbHVkZXMoJ0RldicpKSAmJiB2ZXJzaW9uLmluY2x1ZGVzKCcgJykpIHtcbiAgICByZXR1cm4gdmVyc2lvbiAvLyBBbHJlYWR5IGhhcyB1c2VyLWZyaWVuZGx5IGRlc2lnbmF0aW9uXG4gIH1cbiAgXG4gIC8vIFZhbGlkYXRlIGlucHV0IC0gY2hlY2sgaWYgdmVyc2lvbiBsb29rcyBsaWtlIGEgdmFsaWQgc2VtdmVyIG9yIHZlcnNpb24tbGlrZSBzdHJpbmdcbiAgY29uc3QgaXNWYWxpZFZlcnNpb24gPSAvXlxcZCsoXFwuXFxkKyk/KFxcLlxcZCspPy8udGVzdCh2ZXJzaW9uKSB8fCAvXlxcZCstLy50ZXN0KHZlcnNpb24pXG4gIFxuICAvLyBJZiBpbnZhbGlkIGZvcm1hdCwgcmV0dXJuIGZhbGxiYWNrXG4gIGlmICghaXNWYWxpZFZlcnNpb24pIHtcbiAgICByZXR1cm4gJ3YxLjAnXG4gIH1cbiAgXG4gIC8vIENvbnZlcnQgdGVjaG5pY2FsIHZlcnNpb24gdG8gdXNlci1mcmllbmRseSBmb3JtYXRcbiAgaWYgKHZlcnNpb24uaW5jbHVkZXMoJy1iZXRhJykpIHtcbiAgICAvLyBFeHRyYWN0IG1ham9yLm1pbm9yIGZyb20gXCIxLjAuMC1iZXRhLjFcIiBvciBcIjEtYmV0YS4xXCIgLT4gXCJ2MS4wIEJldGFcIlxuICAgIGNvbnN0IFt2ZXJzaW9uUGFydF0gPSB2ZXJzaW9uLnNwbGl0KCctYmV0YScpXG4gICAgY29uc3QgcGFydHMgPSB2ZXJzaW9uUGFydC5zcGxpdCgnLicpXG4gICAgY29uc3QgbWFqb3IgPSBwYXJ0c1swXSB8fCAnMSdcbiAgICBjb25zdCBtaW5vciA9IHBhcnRzWzFdIHx8ICcwJ1xuICAgIFxuICAgIHJldHVybiBgdiR7bWFqb3J9LiR7bWlub3J9IEJldGFgXG4gIH0gZWxzZSBpZiAodmVyc2lvbi5pbmNsdWRlcygnLXJjJykpIHtcbiAgICAvLyBSZWxlYXNlIGNhbmRpZGF0ZTogXCIxLjAuMC1yYy4xXCIgLT4gXCJ2MS4wIFJDXCJcbiAgICBjb25zdCBbbWFqb3IsIG1pbm9yXSA9IHZlcnNpb24uc3BsaXQoJy4nKVxuICAgIHJldHVybiBgdiR7bWFqb3J9LiR7bWlub3IgfHwgJzAnfSBSQ2BcbiAgfSBlbHNlIGlmIChlbnZpcm9ubWVudCA9PT0gJ2RldmVsb3BtZW50Jykge1xuICAgIC8vIERldmVsb3BtZW50OiBcIjEuMC4wXCIgLT4gXCJ2MS4wIERldlwiXG4gICAgY29uc3QgW21ham9yLCBtaW5vcl0gPSB2ZXJzaW9uLnNwbGl0KCcuJylcbiAgICByZXR1cm4gYHYke21ham9yfS4ke21pbm9yIHx8ICcwJ30gRGV2YFxuICB9IGVsc2Uge1xuICAgIC8vIFByb2R1Y3Rpb24gcmVsZWFzZTogXCIxLjAuMFwiIC0+IFwidjEuMFwiXG4gICAgY29uc3QgW21ham9yLCBtaW5vcl0gPSB2ZXJzaW9uLnNwbGl0KCcuJylcbiAgICByZXR1cm4gYHYke21ham9yfS4ke21pbm9yIHx8ICcwJ31gXG4gIH1cbn0iXSwibmFtZXMiOlsiZm9ybWF0VmVyc2lvbkZvckRpc3BsYXkiLCJ2ZXJzaW9uIiwiZW52aXJvbm1lbnQiLCJpbmNsdWRlcyIsImlzVmFsaWRWZXJzaW9uIiwidGVzdCIsInZlcnNpb25QYXJ0Iiwic3BsaXQiLCJwYXJ0cyIsIm1ham9yIiwibWlub3IiXSwibWFwcGluZ3MiOiJBQUFBOztDQUVDOzs7OytCQUNlQTs7O2VBQUFBOzs7QUFBVCxTQUFTQSx3QkFBd0JDLE9BQWUsRUFBRUMsY0FBc0IsWUFBWTtJQUN6RiwrRUFBK0U7SUFDL0UsSUFBSSxBQUFDRCxDQUFBQSxRQUFRRSxRQUFRLENBQUMsV0FBV0YsUUFBUUUsUUFBUSxDQUFDLFdBQVdGLFFBQVFFLFFBQVEsQ0FBQyxTQUFTRixRQUFRRSxRQUFRLENBQUMsTUFBSyxLQUFNRixRQUFRRSxRQUFRLENBQUMsTUFBTTtRQUN4SSxPQUFPRixRQUFRLHdDQUF3Qzs7SUFDekQ7SUFFQSxxRkFBcUY7SUFDckYsTUFBTUcsaUJBQWlCLHVCQUF1QkMsSUFBSSxDQUFDSixZQUFZLFFBQVFJLElBQUksQ0FBQ0o7SUFFNUUscUNBQXFDO0lBQ3JDLElBQUksQ0FBQ0csZ0JBQWdCO1FBQ25CLE9BQU87SUFDVDtJQUVBLG9EQUFvRDtJQUNwRCxJQUFJSCxRQUFRRSxRQUFRLENBQUMsVUFBVTtRQUM3Qix1RUFBdUU7UUFDdkUsTUFBTSxDQUFDRyxZQUFZLEdBQUdMLFFBQVFNLEtBQUssQ0FBQztRQUNwQyxNQUFNQyxRQUFRRixZQUFZQyxLQUFLLENBQUM7UUFDaEMsTUFBTUUsUUFBUUQsS0FBSyxDQUFDLEVBQUUsSUFBSTtRQUMxQixNQUFNRSxRQUFRRixLQUFLLENBQUMsRUFBRSxJQUFJO1FBRTFCLE9BQU8sQ0FBQyxDQUFDLEVBQUVDLE1BQU0sQ0FBQyxFQUFFQyxNQUFNLEtBQUssQ0FBQztJQUNsQyxPQUFPLElBQUlULFFBQVFFLFFBQVEsQ0FBQyxRQUFRO1FBQ2xDLCtDQUErQztRQUMvQyxNQUFNLENBQUNNLE9BQU9DLE1BQU0sR0FBR1QsUUFBUU0sS0FBSyxDQUFDO1FBQ3JDLE9BQU8sQ0FBQyxDQUFDLEVBQUVFLE1BQU0sQ0FBQyxFQUFFQyxTQUFTLElBQUksR0FBRyxDQUFDO0lBQ3ZDLE9BQU8sSUFBSVIsZ0JBQWdCLGVBQWU7UUFDeEMscUNBQXFDO1FBQ3JDLE1BQU0sQ0FBQ08sT0FBT0MsTUFBTSxHQUFHVCxRQUFRTSxLQUFLLENBQUM7UUFDckMsT0FBTyxDQUFDLENBQUMsRUFBRUUsTUFBTSxDQUFDLEVBQUVDLFNBQVMsSUFBSSxJQUFJLENBQUM7SUFDeEMsT0FBTztRQUNMLHdDQUF3QztRQUN4QyxNQUFNLENBQUNELE9BQU9DLE1BQU0sR0FBR1QsUUFBUU0sS0FBSyxDQUFDO1FBQ3JDLE9BQU8sQ0FBQyxDQUFDLEVBQUVFLE1BQU0sQ0FBQyxFQUFFQyxTQUFTLEtBQUs7SUFDcEM7QUFDRiJ9

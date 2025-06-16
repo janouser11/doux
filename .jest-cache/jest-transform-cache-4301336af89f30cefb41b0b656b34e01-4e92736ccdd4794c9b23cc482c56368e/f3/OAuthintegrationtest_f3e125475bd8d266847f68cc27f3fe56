@@ -1,0 +1,434 @@
+32d1dcf534f9df4f76005a6822218c94
+/**
+ * TDD Test Suite 5: Google OAuth Integration Tests
+ * 
+ * These tests verify that Google OAuth sign-in functionality works correctly,
+ * has proper error handling, and provides a smooth user experience.
+ */ "use strict";
+jest.mock('next/navigation', ()=>({
+        useRouter: ()=>({
+                push: mockPush
+            }),
+        useSearchParams: ()=>mockSearchParams
+    }));
+// Mock NextAuth functions
+jest.mock('next-auth/react', ()=>({
+        signIn: jest.fn(),
+        getSession: jest.fn()
+    }));
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+const _jsxruntime = require("react/jsx-runtime");
+const _react = /*#__PURE__*/ _interop_require_default(require("react"));
+const _react1 = require("@testing-library/react");
+const _react2 = require("next-auth/react");
+const _page = /*#__PURE__*/ _interop_require_default(require("../../app/auth/signin/page"));
+function _interop_require_default(obj) {
+    return obj && obj.__esModule ? obj : {
+        default: obj
+    };
+}
+// Mock Next.js navigation
+const mockPush = jest.fn();
+let mockSearchParamsData = new Map();
+const mockSearchParams = {
+    get: (key)=>mockSearchParamsData.get(key) || null,
+    set: (key, value)=>mockSearchParamsData.set(key, value),
+    delete: (key)=>mockSearchParamsData.delete(key),
+    has: (key)=>mockSearchParamsData.has(key)
+};
+// Mock localStorage
+const mockLocalStorage = {
+    getItem: jest.fn(),
+    setItem: jest.fn(),
+    removeItem: jest.fn(),
+    clear: jest.fn()
+};
+Object.defineProperty(window, 'localStorage', {
+    value: mockLocalStorage
+});
+describe('TDD Test Suite 5: Google OAuth Integration', ()=>{
+    beforeEach(()=>{
+        jest.clearAllMocks();
+        mockLocalStorage.getItem.mockReturnValue('true') // Return visitor to avoid quote changes
+        ;
+        mockPush.mockClear();
+        mockSearchParamsData.clear();
+    });
+    describe('Sign-in Button Functionality', ()=>{
+        test('should render Google sign-in button with proper styling', ()=>{
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            expect(signInButton).toBeInTheDocument();
+            expect(signInButton).toHaveClass('bg-blue-600', 'hover:bg-blue-700');
+            expect(signInButton).toHaveClass('text-white', 'font-medium');
+            expect(signInButton).toHaveClass('rounded-lg', 'transition-all', 'hover:scale-105');
+            expect(signInButton).toHaveClass('min-h-[48px]') // Touch-friendly
+            ;
+        });
+        test('should call signIn when Google button is clicked', async ()=>{
+            const mockSignIn = _react2.signIn;
+            mockSignIn.mockResolvedValue({
+                ok: true,
+                error: null,
+                status: 200,
+                url: null
+            });
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            await (0, _react1.act)(async ()=>{
+                _react1.fireEvent.click(signInButton);
+            });
+            expect(mockSignIn).toHaveBeenCalledWith('google', {
+                callbackUrl: '/',
+                redirect: false
+            });
+        });
+        test('should show loading state during sign-in', async ()=>{
+            const mockSignIn = _react2.signIn;
+            // Mock a delayed response
+            mockSignIn.mockImplementation(()=>new Promise((resolve)=>setTimeout(()=>resolve({
+                            ok: true,
+                            error: null,
+                            status: 200,
+                            url: null
+                        }), 100)));
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            await (0, _react1.act)(async ()=>{
+                _react1.fireEvent.click(signInButton);
+            });
+            // Should show loading state immediately
+            expect(_react1.screen.getByText('Signing in...')).toBeInTheDocument();
+            expect(_react1.screen.getByRole('button')).toBeDisabled();
+            // Should have loading spinner
+            const spinner = document.querySelector('.animate-spin');
+            expect(spinner).toBeInTheDocument();
+        });
+        test('should disable button during loading', async ()=>{
+            const mockSignIn = _react2.signIn;
+            mockSignIn.mockImplementation(()=>new Promise((resolve)=>setTimeout(()=>resolve({
+                            ok: true,
+                            error: null,
+                            status: 200,
+                            url: null
+                        }), 100)));
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            await (0, _react1.act)(async ()=>{
+                _react1.fireEvent.click(signInButton);
+            });
+            expect(signInButton).toBeDisabled();
+            expect(signInButton).toHaveClass('disabled:opacity-50', 'disabled:cursor-not-allowed');
+        });
+    });
+    describe('OAuth Flow Handling', ()=>{
+        test('should handle successful sign-in with tenant ID', async ()=>{
+            const mockSignIn = _react2.signIn;
+            const mockGetSession = _react2.getSession;
+            mockSignIn.mockResolvedValue({
+                ok: true,
+                error: null,
+                status: 200,
+                url: null
+            });
+            mockGetSession.mockResolvedValue({
+                user: {
+                    id: '1',
+                    tenant_id: 'test-tenant-123',
+                    name: 'Test User',
+                    email: 'test@example.com',
+                    image: 'https://example.com/avatar.jpg'
+                },
+                expires: '2024-12-31T23:59:59.999Z'
+            });
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            await (0, _react1.act)(async ()=>{
+                _react1.fireEvent.click(signInButton);
+            });
+            await (0, _react1.waitFor)(()=>{
+                expect(mockPush).toHaveBeenCalledWith('/');
+            });
+        });
+        test('should handle sign-in without tenant ID', async ()=>{
+            const mockSignIn = _react2.signIn;
+            const mockGetSession = _react2.getSession;
+            mockSignIn.mockResolvedValue({
+                ok: true,
+                error: null,
+                status: 200,
+                url: null
+            });
+            mockGetSession.mockResolvedValue({
+                user: {
+                    id: '1',
+                    // No tenant_id - should show error
+                    name: 'Test User',
+                    email: 'test@example.com',
+                    image: 'https://example.com/avatar.jpg'
+                },
+                expires: '2024-12-31T23:59:59.999Z'
+            });
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            await (0, _react1.act)(async ()=>{
+                _react1.fireEvent.click(signInButton);
+            });
+            await (0, _react1.waitFor)(()=>{
+                expect(_react1.screen.getByText('Try again')).toBeInTheDocument();
+            });
+        });
+        test('should handle sign-in errors', async ()=>{
+            const mockSignIn = _react2.signIn;
+            mockSignIn.mockResolvedValue({
+                ok: false,
+                error: 'OAuthSignInError',
+                status: 400,
+                url: null
+            });
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            await (0, _react1.act)(async ()=>{
+                _react1.fireEvent.click(signInButton);
+            });
+            await (0, _react1.waitFor)(()=>{
+                expect(_react1.screen.getByText('Try again')).toBeInTheDocument();
+            });
+        });
+        test('should handle callback URL parameter', async ()=>{
+            const mockSignIn = _react2.signIn;
+            mockSignIn.mockResolvedValue({
+                ok: true,
+                error: null,
+                status: 200,
+                url: null
+            });
+            // Mock callback URL in search params
+            mockSearchParams.set('callbackUrl', '/tasks');
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            await (0, _react1.act)(async ()=>{
+                _react1.fireEvent.click(signInButton);
+            });
+            expect(mockSignIn).toHaveBeenCalledWith('google', {
+                callbackUrl: '/tasks',
+                redirect: false
+            });
+        });
+    });
+    describe('Error Handling & User Experience', ()=>{
+        test('should display user-friendly error for no-tenant error', ()=>{
+            mockSearchParams.set('error', 'no-tenant');
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            expect(_react1.screen.getByText('Account setup failed. Please try again.')).toBeInTheDocument();
+        });
+        test('should display user-friendly error for callback errors', ()=>{
+            mockSearchParams.set('error', 'Callback');
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            expect(_react1.screen.getByText('Connection issue. Please try again.')).toBeInTheDocument();
+        });
+        test('should display user-friendly error for OAuth callback errors', ()=>{
+            mockSearchParams.set('error', 'OAuthCallback');
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            expect(_react1.screen.getByText('Google sign-in unavailable. Check connection.')).toBeInTheDocument();
+        });
+        test('should display generic error for unknown error types', ()=>{
+            mockSearchParams.set('error', 'UnknownError');
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            expect(_react1.screen.getByText('Sign-in cancelled. Ready when you are.')).toBeInTheDocument();
+        });
+        test('should clear error when user retries sign-in', async ()=>{
+            const mockSignIn = _react2.signIn;
+            mockSignIn.mockResolvedValue({
+                ok: true,
+                error: null,
+                status: 200,
+                url: null
+            });
+            mockSearchParams.set('error', 'no-tenant');
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            // Error should be visible initially
+            expect(_react1.screen.getByText('Account setup failed. Please try again.')).toBeInTheDocument();
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            _react1.fireEvent.click(signInButton);
+            // Error should be cleared during sign-in attempt
+            await (0, _react1.waitFor)(()=>{
+                expect(_react1.screen.queryByText('Account setup failed. Please try again.')).not.toBeInTheDocument();
+            });
+        });
+    });
+    describe('Accessibility & UX', ()=>{
+        test('should have proper button accessibility attributes', ()=>{
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            expect(signInButton).toHaveAttribute('type', 'button');
+            expect(signInButton).toHaveClass('focus:outline-none', 'focus:ring-2', 'focus:ring-blue-500');
+        });
+        test('should have keyboard navigation support', ()=>{
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            // Button should be focusable
+            signInButton.focus();
+            expect(document.activeElement).toBe(signInButton);
+        });
+        test('should have proper loading states for screen readers', async ()=>{
+            const mockSignIn = _react2.signIn;
+            mockSignIn.mockImplementation(()=>new Promise((resolve)=>setTimeout(()=>resolve({
+                            ok: true,
+                            error: null,
+                            status: 200,
+                            url: null
+                        }), 100)));
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            _react1.fireEvent.click(signInButton);
+            // Loading state should be announced
+            expect(_react1.screen.getByText('Signing in...')).toBeInTheDocument();
+            expect(signInButton).toHaveAttribute('disabled');
+        });
+        test('should have appropriate color contrast in all states', ()=>{
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            // Normal state
+            expect(signInButton).toHaveClass('text-white', 'bg-blue-600');
+            // Hover state classes
+            expect(signInButton).toHaveClass('hover:bg-blue-700');
+            // Focus state classes  
+            expect(signInButton).toHaveClass('focus:ring-blue-500');
+        });
+    });
+    describe('Session Management', ()=>{
+        test('should redirect if user is already signed in', async ()=>{
+            const mockGetSession = _react2.getSession;
+            mockGetSession.mockResolvedValue({
+                user: {
+                    id: '1',
+                    tenant_id: 'existing-tenant-123',
+                    name: 'Existing User',
+                    email: 'existing@example.com',
+                    image: 'https://example.com/existing-avatar.jpg'
+                },
+                expires: '2024-12-31T23:59:59.999Z'
+            });
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            await (0, _react1.waitFor)(()=>{
+                expect(mockPush).toHaveBeenCalledWith('/');
+            });
+        });
+        test('should redirect to callback URL if user is already signed in', async ()=>{
+            const mockGetSession = _react2.getSession;
+            mockGetSession.mockResolvedValue({
+                user: {
+                    id: '1',
+                    tenant_id: 'existing-tenant-123',
+                    name: 'Existing User',
+                    email: 'existing@example.com',
+                    image: 'https://example.com/existing-avatar.jpg'
+                },
+                expires: '2024-12-31T23:59:59.999Z'
+            });
+            mockSearchParams.set('callbackUrl', '/tasks');
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            await (0, _react1.waitFor)(()=>{
+                expect(mockPush).toHaveBeenCalledWith('/tasks');
+            });
+        });
+        test('should handle session check failures gracefully', async ()=>{
+            const mockGetSession = _react2.getSession;
+            mockGetSession.mockRejectedValue(new Error('Session check failed'));
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            // Should not crash and should still show sign-in form
+            expect(_react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            })).toBeInTheDocument();
+        });
+    });
+    describe('Integration with App Features', ()=>{
+        test('should preserve quote display during OAuth flow', async ()=>{
+            const mockSignIn = _react2.signIn;
+            mockSignIn.mockImplementation(()=>new Promise((resolve)=>setTimeout(()=>resolve({
+                            ok: true,
+                            error: null,
+                            status: 200,
+                            url: null
+                        }), 100)));
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            // Quote should be visible before sign-in
+            const quoteElement = _react1.screen.getByText(/Do, or do not|The future depends|Action is the foundational|You don't have to be|The way to get/);
+            expect(quoteElement).toBeInTheDocument();
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            _react1.fireEvent.click(signInButton);
+            // Quote should still be visible during loading
+            expect(quoteElement).toBeInTheDocument();
+        });
+        test('should maintain responsive design during OAuth states', async ()=>{
+            const mockSignIn = _react2.signIn;
+            mockSignIn.mockImplementation(()=>new Promise((resolve)=>setTimeout(()=>resolve({
+                            ok: true,
+                            error: null,
+                            status: 200,
+                            url: null
+                        }), 100)));
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            _react1.fireEvent.click(signInButton);
+            // Button should maintain responsive classes during loading
+            expect(signInButton).toHaveClass('w-full', 'py-4', 'px-6');
+            expect(signInButton).toHaveClass('min-h-[48px]') // Touch target size
+            ;
+        });
+        test('should handle concurrent sign-in attempts appropriately', async ()=>{
+            const mockSignIn = _react2.signIn;
+            mockSignIn.mockImplementation(()=>new Promise((resolve)=>setTimeout(()=>resolve({
+                            ok: true,
+                            error: null,
+                            status: 200,
+                            url: null
+                        }), 100)));
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_page.default, {}));
+            const signInButton = _react1.screen.getByRole('button', {
+                name: /sign in with google to start/i
+            });
+            // Click multiple times rapidly
+            _react1.fireEvent.click(signInButton);
+            _react1.fireEvent.click(signInButton);
+            _react1.fireEvent.click(signInButton);
+            // Should only call signIn once due to disabled state
+            expect(mockSignIn).toHaveBeenCalledTimes(1);
+        });
+    });
+});
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIi9Vc2Vycy9hamFub3VzZWsvZ2l0aHViL2RvdXgvc3JjL19fdGVzdHNfXy9jb21wb25lbnRzL09BdXRoLmludGVncmF0aW9uLnRlc3QudHN4Il0sInNvdXJjZXNDb250ZW50IjpbIi8qKlxuICogVEREIFRlc3QgU3VpdGUgNTogR29vZ2xlIE9BdXRoIEludGVncmF0aW9uIFRlc3RzXG4gKiBcbiAqIFRoZXNlIHRlc3RzIHZlcmlmeSB0aGF0IEdvb2dsZSBPQXV0aCBzaWduLWluIGZ1bmN0aW9uYWxpdHkgd29ya3MgY29ycmVjdGx5LFxuICogaGFzIHByb3BlciBlcnJvciBoYW5kbGluZywgYW5kIHByb3ZpZGVzIGEgc21vb3RoIHVzZXIgZXhwZXJpZW5jZS5cbiAqL1xuXG5pbXBvcnQgUmVhY3QgZnJvbSAncmVhY3QnXG5pbXBvcnQgeyByZW5kZXIsIHNjcmVlbiwgZmlyZUV2ZW50LCB3YWl0Rm9yLCBhY3QgfSBmcm9tICdAdGVzdGluZy1saWJyYXJ5L3JlYWN0J1xuaW1wb3J0IHsgc2lnbkluLCBnZXRTZXNzaW9uIH0gZnJvbSAnbmV4dC1hdXRoL3JlYWN0J1xuaW1wb3J0IHsgdXNlUm91dGVyLCB1c2VTZWFyY2hQYXJhbXMgfSBmcm9tICduZXh0L25hdmlnYXRpb24nXG5pbXBvcnQgU2lnbkluUGFnZSBmcm9tICdAL2FwcC9hdXRoL3NpZ25pbi9wYWdlJ1xuXG4vLyBNb2NrIE5leHQuanMgbmF2aWdhdGlvblxuY29uc3QgbW9ja1B1c2ggPSBqZXN0LmZuKClcbmxldCBtb2NrU2VhcmNoUGFyYW1zRGF0YSA9IG5ldyBNYXA8c3RyaW5nLCBzdHJpbmc+KClcbmNvbnN0IG1vY2tTZWFyY2hQYXJhbXMgPSB7XG4gIGdldDogKGtleTogc3RyaW5nKSA9PiBtb2NrU2VhcmNoUGFyYW1zRGF0YS5nZXQoa2V5KSB8fCBudWxsLFxuICBzZXQ6IChrZXk6IHN0cmluZywgdmFsdWU6IHN0cmluZykgPT4gbW9ja1NlYXJjaFBhcmFtc0RhdGEuc2V0KGtleSwgdmFsdWUpLFxuICBkZWxldGU6IChrZXk6IHN0cmluZykgPT4gbW9ja1NlYXJjaFBhcmFtc0RhdGEuZGVsZXRlKGtleSksXG4gIGhhczogKGtleTogc3RyaW5nKSA9PiBtb2NrU2VhcmNoUGFyYW1zRGF0YS5oYXMoa2V5KSxcbn1cblxuamVzdC5tb2NrKCduZXh0L25hdmlnYXRpb24nLCAoKSA9PiAoe1xuICB1c2VSb3V0ZXI6ICgpID0+ICh7XG4gICAgcHVzaDogbW9ja1B1c2gsXG4gIH0pLFxuICB1c2VTZWFyY2hQYXJhbXM6ICgpID0+IG1vY2tTZWFyY2hQYXJhbXMsXG59KSlcblxuLy8gTW9jayBOZXh0QXV0aCBmdW5jdGlvbnNcbmplc3QubW9jaygnbmV4dC1hdXRoL3JlYWN0JywgKCkgPT4gKHtcbiAgc2lnbkluOiBqZXN0LmZuKCksXG4gIGdldFNlc3Npb246IGplc3QuZm4oKSxcbn0pKVxuXG4vLyBNb2NrIGxvY2FsU3RvcmFnZVxuY29uc3QgbW9ja0xvY2FsU3RvcmFnZSA9IHtcbiAgZ2V0SXRlbTogamVzdC5mbigpLFxuICBzZXRJdGVtOiBqZXN0LmZuKCksXG4gIHJlbW92ZUl0ZW06IGplc3QuZm4oKSxcbiAgY2xlYXI6IGplc3QuZm4oKSxcbn1cbk9iamVjdC5kZWZpbmVQcm9wZXJ0eSh3aW5kb3csICdsb2NhbFN0b3JhZ2UnLCB7XG4gIHZhbHVlOiBtb2NrTG9jYWxTdG9yYWdlLFxufSlcblxuZGVzY3JpYmUoJ1RERCBUZXN0IFN1aXRlIDU6IEdvb2dsZSBPQXV0aCBJbnRlZ3JhdGlvbicsICgpID0+IHtcbiAgYmVmb3JlRWFjaCgoKSA9PiB7XG4gICAgamVzdC5jbGVhckFsbE1vY2tzKClcbiAgICBtb2NrTG9jYWxTdG9yYWdlLmdldEl0ZW0ubW9ja1JldHVyblZhbHVlKCd0cnVlJykgLy8gUmV0dXJuIHZpc2l0b3IgdG8gYXZvaWQgcXVvdGUgY2hhbmdlc1xuICAgIG1vY2tQdXNoLm1vY2tDbGVhcigpXG4gICAgbW9ja1NlYXJjaFBhcmFtc0RhdGEuY2xlYXIoKVxuICB9KVxuXG4gIGRlc2NyaWJlKCdTaWduLWluIEJ1dHRvbiBGdW5jdGlvbmFsaXR5JywgKCkgPT4ge1xuICAgIHRlc3QoJ3Nob3VsZCByZW5kZXIgR29vZ2xlIHNpZ24taW4gYnV0dG9uIHdpdGggcHJvcGVyIHN0eWxpbmcnLCAoKSA9PiB7XG4gICAgICByZW5kZXIoPFNpZ25JblBhZ2UgLz4pXG5cbiAgICAgIGNvbnN0IHNpZ25JbkJ1dHRvbiA9IHNjcmVlbi5nZXRCeVJvbGUoJ2J1dHRvbicsIHsgbmFtZTogL3NpZ24gaW4gd2l0aCBnb29nbGUgdG8gc3RhcnQvaSB9KVxuICAgICAgXG4gICAgICBleHBlY3Qoc2lnbkluQnV0dG9uKS50b0JlSW5UaGVEb2N1bWVudCgpXG4gICAgICBleHBlY3Qoc2lnbkluQnV0dG9uKS50b0hhdmVDbGFzcygnYmctYmx1ZS02MDAnLCAnaG92ZXI6YmctYmx1ZS03MDAnKVxuICAgICAgZXhwZWN0KHNpZ25JbkJ1dHRvbikudG9IYXZlQ2xhc3MoJ3RleHQtd2hpdGUnLCAnZm9udC1tZWRpdW0nKVxuICAgICAgZXhwZWN0KHNpZ25JbkJ1dHRvbikudG9IYXZlQ2xhc3MoJ3JvdW5kZWQtbGcnLCAndHJhbnNpdGlvbi1hbGwnLCAnaG92ZXI6c2NhbGUtMTA1JylcbiAgICAgIGV4cGVjdChzaWduSW5CdXR0b24pLnRvSGF2ZUNsYXNzKCdtaW4taC1bNDhweF0nKSAvLyBUb3VjaC1mcmllbmRseVxuICAgIH0pXG5cbiAgICB0ZXN0KCdzaG91bGQgY2FsbCBzaWduSW4gd2hlbiBHb29nbGUgYnV0dG9uIGlzIGNsaWNrZWQnLCBhc3luYyAoKSA9PiB7XG4gICAgICBjb25zdCBtb2NrU2lnbkluID0gc2lnbkluIGFzIGplc3QuTW9ja2VkRnVuY3Rpb248dHlwZW9mIHNpZ25Jbj5cbiAgICAgIG1vY2tTaWduSW4ubW9ja1Jlc29sdmVkVmFsdWUoeyBvazogdHJ1ZSwgZXJyb3I6IG51bGwsIHN0YXR1czogMjAwLCB1cmw6IG51bGwgfSlcbiAgICAgIFxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBjb25zdCBzaWduSW5CdXR0b24gPSBzY3JlZW4uZ2V0QnlSb2xlKCdidXR0b24nLCB7IG5hbWU6IC9zaWduIGluIHdpdGggZ29vZ2xlIHRvIHN0YXJ0L2kgfSlcbiAgICAgIFxuICAgICAgYXdhaXQgYWN0KGFzeW5jICgpID0+IHtcbiAgICAgICAgZmlyZUV2ZW50LmNsaWNrKHNpZ25JbkJ1dHRvbilcbiAgICAgIH0pXG5cbiAgICAgIGV4cGVjdChtb2NrU2lnbkluKS50b0hhdmVCZWVuQ2FsbGVkV2l0aCgnZ29vZ2xlJywge1xuICAgICAgICBjYWxsYmFja1VybDogJy8nLFxuICAgICAgICByZWRpcmVjdDogZmFsc2VcbiAgICAgIH0pXG4gICAgfSlcblxuICAgIHRlc3QoJ3Nob3VsZCBzaG93IGxvYWRpbmcgc3RhdGUgZHVyaW5nIHNpZ24taW4nLCBhc3luYyAoKSA9PiB7XG4gICAgICBjb25zdCBtb2NrU2lnbkluID0gc2lnbkluIGFzIGplc3QuTW9ja2VkRnVuY3Rpb248dHlwZW9mIHNpZ25Jbj5cbiAgICAgIC8vIE1vY2sgYSBkZWxheWVkIHJlc3BvbnNlXG4gICAgICBtb2NrU2lnbkluLm1vY2tJbXBsZW1lbnRhdGlvbigoKSA9PiBuZXcgUHJvbWlzZShyZXNvbHZlID0+IHNldFRpbWVvdXQoKCkgPT4gcmVzb2x2ZSh7IG9rOiB0cnVlLCBlcnJvcjogbnVsbCwgc3RhdHVzOiAyMDAsIHVybDogbnVsbCB9KSwgMTAwKSkpXG4gICAgICBcbiAgICAgIHJlbmRlcig8U2lnbkluUGFnZSAvPilcblxuICAgICAgY29uc3Qgc2lnbkluQnV0dG9uID0gc2NyZWVuLmdldEJ5Um9sZSgnYnV0dG9uJywgeyBuYW1lOiAvc2lnbiBpbiB3aXRoIGdvb2dsZSB0byBzdGFydC9pIH0pXG4gICAgICBcbiAgICAgIGF3YWl0IGFjdChhc3luYyAoKSA9PiB7XG4gICAgICAgIGZpcmVFdmVudC5jbGljayhzaWduSW5CdXR0b24pXG4gICAgICB9KVxuXG4gICAgICAvLyBTaG91bGQgc2hvdyBsb2FkaW5nIHN0YXRlIGltbWVkaWF0ZWx5XG4gICAgICBleHBlY3Qoc2NyZWVuLmdldEJ5VGV4dCgnU2lnbmluZyBpbi4uLicpKS50b0JlSW5UaGVEb2N1bWVudCgpXG4gICAgICBleHBlY3Qoc2NyZWVuLmdldEJ5Um9sZSgnYnV0dG9uJykpLnRvQmVEaXNhYmxlZCgpXG4gICAgICBcbiAgICAgIC8vIFNob3VsZCBoYXZlIGxvYWRpbmcgc3Bpbm5lclxuICAgICAgY29uc3Qgc3Bpbm5lciA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJy5hbmltYXRlLXNwaW4nKVxuICAgICAgZXhwZWN0KHNwaW5uZXIpLnRvQmVJblRoZURvY3VtZW50KClcbiAgICB9KVxuXG4gICAgdGVzdCgnc2hvdWxkIGRpc2FibGUgYnV0dG9uIGR1cmluZyBsb2FkaW5nJywgYXN5bmMgKCkgPT4ge1xuICAgICAgY29uc3QgbW9ja1NpZ25JbiA9IHNpZ25JbiBhcyBqZXN0Lk1vY2tlZEZ1bmN0aW9uPHR5cGVvZiBzaWduSW4+XG4gICAgICBtb2NrU2lnbkluLm1vY2tJbXBsZW1lbnRhdGlvbigoKSA9PiBuZXcgUHJvbWlzZShyZXNvbHZlID0+IHNldFRpbWVvdXQoKCkgPT4gcmVzb2x2ZSh7IG9rOiB0cnVlLCBlcnJvcjogbnVsbCwgc3RhdHVzOiAyMDAsIHVybDogbnVsbCB9KSwgMTAwKSkpXG4gICAgICBcbiAgICAgIHJlbmRlcig8U2lnbkluUGFnZSAvPilcblxuICAgICAgY29uc3Qgc2lnbkluQnV0dG9uID0gc2NyZWVuLmdldEJ5Um9sZSgnYnV0dG9uJywgeyBuYW1lOiAvc2lnbiBpbiB3aXRoIGdvb2dsZSB0byBzdGFydC9pIH0pXG4gICAgICBcbiAgICAgIGF3YWl0IGFjdChhc3luYyAoKSA9PiB7XG4gICAgICAgIGZpcmVFdmVudC5jbGljayhzaWduSW5CdXR0b24pXG4gICAgICB9KVxuXG4gICAgICBleHBlY3Qoc2lnbkluQnV0dG9uKS50b0JlRGlzYWJsZWQoKVxuICAgICAgZXhwZWN0KHNpZ25JbkJ1dHRvbikudG9IYXZlQ2xhc3MoJ2Rpc2FibGVkOm9wYWNpdHktNTAnLCAnZGlzYWJsZWQ6Y3Vyc29yLW5vdC1hbGxvd2VkJylcbiAgICB9KVxuICB9KVxuXG4gIGRlc2NyaWJlKCdPQXV0aCBGbG93IEhhbmRsaW5nJywgKCkgPT4ge1xuICAgIHRlc3QoJ3Nob3VsZCBoYW5kbGUgc3VjY2Vzc2Z1bCBzaWduLWluIHdpdGggdGVuYW50IElEJywgYXN5bmMgKCkgPT4ge1xuICAgICAgY29uc3QgbW9ja1NpZ25JbiA9IHNpZ25JbiBhcyBqZXN0Lk1vY2tlZEZ1bmN0aW9uPHR5cGVvZiBzaWduSW4+XG4gICAgICBjb25zdCBtb2NrR2V0U2Vzc2lvbiA9IGdldFNlc3Npb24gYXMgamVzdC5Nb2NrZWRGdW5jdGlvbjx0eXBlb2YgZ2V0U2Vzc2lvbj5cbiAgICAgIFxuICAgICAgbW9ja1NpZ25Jbi5tb2NrUmVzb2x2ZWRWYWx1ZSh7IG9rOiB0cnVlLCBlcnJvcjogbnVsbCwgc3RhdHVzOiAyMDAsIHVybDogbnVsbCB9KVxuICAgICAgbW9ja0dldFNlc3Npb24ubW9ja1Jlc29sdmVkVmFsdWUoe1xuICAgICAgICB1c2VyOiB7XG4gICAgICAgICAgaWQ6ICcxJyxcbiAgICAgICAgICB0ZW5hbnRfaWQ6ICd0ZXN0LXRlbmFudC0xMjMnLFxuICAgICAgICAgIG5hbWU6ICdUZXN0IFVzZXInLFxuICAgICAgICAgIGVtYWlsOiAndGVzdEBleGFtcGxlLmNvbScsXG4gICAgICAgICAgaW1hZ2U6ICdodHRwczovL2V4YW1wbGUuY29tL2F2YXRhci5qcGcnLFxuICAgICAgICB9LFxuICAgICAgICBleHBpcmVzOiAnMjAyNC0xMi0zMVQyMzo1OTo1OS45OTlaJyxcbiAgICAgIH0pXG5cbiAgICAgIHJlbmRlcig8U2lnbkluUGFnZSAvPilcblxuICAgICAgY29uc3Qgc2lnbkluQnV0dG9uID0gc2NyZWVuLmdldEJ5Um9sZSgnYnV0dG9uJywgeyBuYW1lOiAvc2lnbiBpbiB3aXRoIGdvb2dsZSB0byBzdGFydC9pIH0pXG4gICAgICBcbiAgICAgIGF3YWl0IGFjdChhc3luYyAoKSA9PiB7XG4gICAgICAgIGZpcmVFdmVudC5jbGljayhzaWduSW5CdXR0b24pXG4gICAgICB9KVxuXG4gICAgICBhd2FpdCB3YWl0Rm9yKCgpID0+IHtcbiAgICAgICAgZXhwZWN0KG1vY2tQdXNoKS50b0hhdmVCZWVuQ2FsbGVkV2l0aCgnLycpXG4gICAgICB9KVxuICAgIH0pXG5cbiAgICB0ZXN0KCdzaG91bGQgaGFuZGxlIHNpZ24taW4gd2l0aG91dCB0ZW5hbnQgSUQnLCBhc3luYyAoKSA9PiB7XG4gICAgICBjb25zdCBtb2NrU2lnbkluID0gc2lnbkluIGFzIGplc3QuTW9ja2VkRnVuY3Rpb248dHlwZW9mIHNpZ25Jbj5cbiAgICAgIGNvbnN0IG1vY2tHZXRTZXNzaW9uID0gZ2V0U2Vzc2lvbiBhcyBqZXN0Lk1vY2tlZEZ1bmN0aW9uPHR5cGVvZiBnZXRTZXNzaW9uPlxuICAgICAgXG4gICAgICBtb2NrU2lnbkluLm1vY2tSZXNvbHZlZFZhbHVlKHsgb2s6IHRydWUsIGVycm9yOiBudWxsLCBzdGF0dXM6IDIwMCwgdXJsOiBudWxsIH0pXG4gICAgICBtb2NrR2V0U2Vzc2lvbi5tb2NrUmVzb2x2ZWRWYWx1ZSh7XG4gICAgICAgIHVzZXI6IHtcbiAgICAgICAgICBpZDogJzEnLFxuICAgICAgICAgIC8vIE5vIHRlbmFudF9pZCAtIHNob3VsZCBzaG93IGVycm9yXG4gICAgICAgICAgbmFtZTogJ1Rlc3QgVXNlcicsXG4gICAgICAgICAgZW1haWw6ICd0ZXN0QGV4YW1wbGUuY29tJyxcbiAgICAgICAgICBpbWFnZTogJ2h0dHBzOi8vZXhhbXBsZS5jb20vYXZhdGFyLmpwZycsXG4gICAgICAgIH0sXG4gICAgICAgIGV4cGlyZXM6ICcyMDI0LTEyLTMxVDIzOjU5OjU5Ljk5OVonLFxuICAgICAgfSlcblxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBjb25zdCBzaWduSW5CdXR0b24gPSBzY3JlZW4uZ2V0QnlSb2xlKCdidXR0b24nLCB7IG5hbWU6IC9zaWduIGluIHdpdGggZ29vZ2xlIHRvIHN0YXJ0L2kgfSlcbiAgICAgIFxuICAgICAgYXdhaXQgYWN0KGFzeW5jICgpID0+IHtcbiAgICAgICAgZmlyZUV2ZW50LmNsaWNrKHNpZ25JbkJ1dHRvbilcbiAgICAgIH0pXG5cbiAgICAgIGF3YWl0IHdhaXRGb3IoKCkgPT4ge1xuICAgICAgICBleHBlY3Qoc2NyZWVuLmdldEJ5VGV4dCgnVHJ5IGFnYWluJykpLnRvQmVJblRoZURvY3VtZW50KClcbiAgICAgIH0pXG4gICAgfSlcblxuICAgIHRlc3QoJ3Nob3VsZCBoYW5kbGUgc2lnbi1pbiBlcnJvcnMnLCBhc3luYyAoKSA9PiB7XG4gICAgICBjb25zdCBtb2NrU2lnbkluID0gc2lnbkluIGFzIGplc3QuTW9ja2VkRnVuY3Rpb248dHlwZW9mIHNpZ25Jbj5cbiAgICAgIG1vY2tTaWduSW4ubW9ja1Jlc29sdmVkVmFsdWUoeyBvazogZmFsc2UsIGVycm9yOiAnT0F1dGhTaWduSW5FcnJvcicsIHN0YXR1czogNDAwLCB1cmw6IG51bGwgfSlcblxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBjb25zdCBzaWduSW5CdXR0b24gPSBzY3JlZW4uZ2V0QnlSb2xlKCdidXR0b24nLCB7IG5hbWU6IC9zaWduIGluIHdpdGggZ29vZ2xlIHRvIHN0YXJ0L2kgfSlcbiAgICAgIFxuICAgICAgYXdhaXQgYWN0KGFzeW5jICgpID0+IHtcbiAgICAgICAgZmlyZUV2ZW50LmNsaWNrKHNpZ25JbkJ1dHRvbilcbiAgICAgIH0pXG5cbiAgICAgIGF3YWl0IHdhaXRGb3IoKCkgPT4ge1xuICAgICAgICBleHBlY3Qoc2NyZWVuLmdldEJ5VGV4dCgnVHJ5IGFnYWluJykpLnRvQmVJblRoZURvY3VtZW50KClcbiAgICAgIH0pXG4gICAgfSlcblxuICAgIHRlc3QoJ3Nob3VsZCBoYW5kbGUgY2FsbGJhY2sgVVJMIHBhcmFtZXRlcicsIGFzeW5jICgpID0+IHtcbiAgICAgIGNvbnN0IG1vY2tTaWduSW4gPSBzaWduSW4gYXMgamVzdC5Nb2NrZWRGdW5jdGlvbjx0eXBlb2Ygc2lnbkluPlxuICAgICAgbW9ja1NpZ25Jbi5tb2NrUmVzb2x2ZWRWYWx1ZSh7IG9rOiB0cnVlLCBlcnJvcjogbnVsbCwgc3RhdHVzOiAyMDAsIHVybDogbnVsbCB9KVxuICAgICAgXG4gICAgICAvLyBNb2NrIGNhbGxiYWNrIFVSTCBpbiBzZWFyY2ggcGFyYW1zXG4gICAgICBtb2NrU2VhcmNoUGFyYW1zLnNldCgnY2FsbGJhY2tVcmwnLCAnL3Rhc2tzJylcblxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBjb25zdCBzaWduSW5CdXR0b24gPSBzY3JlZW4uZ2V0QnlSb2xlKCdidXR0b24nLCB7IG5hbWU6IC9zaWduIGluIHdpdGggZ29vZ2xlIHRvIHN0YXJ0L2kgfSlcbiAgICAgIFxuICAgICAgYXdhaXQgYWN0KGFzeW5jICgpID0+IHtcbiAgICAgICAgZmlyZUV2ZW50LmNsaWNrKHNpZ25JbkJ1dHRvbilcbiAgICAgIH0pXG5cbiAgICAgIGV4cGVjdChtb2NrU2lnbkluKS50b0hhdmVCZWVuQ2FsbGVkV2l0aCgnZ29vZ2xlJywge1xuICAgICAgICBjYWxsYmFja1VybDogJy90YXNrcycsXG4gICAgICAgIHJlZGlyZWN0OiBmYWxzZVxuICAgICAgfSlcbiAgICB9KVxuICB9KVxuXG4gIGRlc2NyaWJlKCdFcnJvciBIYW5kbGluZyAmIFVzZXIgRXhwZXJpZW5jZScsICgpID0+IHtcbiAgICB0ZXN0KCdzaG91bGQgZGlzcGxheSB1c2VyLWZyaWVuZGx5IGVycm9yIGZvciBuby10ZW5hbnQgZXJyb3InLCAoKSA9PiB7XG4gICAgICBtb2NrU2VhcmNoUGFyYW1zLnNldCgnZXJyb3InLCAnbm8tdGVuYW50JylcbiAgICAgIFxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBleHBlY3Qoc2NyZWVuLmdldEJ5VGV4dCgnQWNjb3VudCBzZXR1cCBmYWlsZWQuIFBsZWFzZSB0cnkgYWdhaW4uJykpLnRvQmVJblRoZURvY3VtZW50KClcbiAgICB9KVxuXG4gICAgdGVzdCgnc2hvdWxkIGRpc3BsYXkgdXNlci1mcmllbmRseSBlcnJvciBmb3IgY2FsbGJhY2sgZXJyb3JzJywgKCkgPT4ge1xuICAgICAgbW9ja1NlYXJjaFBhcmFtcy5zZXQoJ2Vycm9yJywgJ0NhbGxiYWNrJylcbiAgICAgIFxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBleHBlY3Qoc2NyZWVuLmdldEJ5VGV4dCgnQ29ubmVjdGlvbiBpc3N1ZS4gUGxlYXNlIHRyeSBhZ2Fpbi4nKSkudG9CZUluVGhlRG9jdW1lbnQoKVxuICAgIH0pXG5cbiAgICB0ZXN0KCdzaG91bGQgZGlzcGxheSB1c2VyLWZyaWVuZGx5IGVycm9yIGZvciBPQXV0aCBjYWxsYmFjayBlcnJvcnMnLCAoKSA9PiB7XG4gICAgICBtb2NrU2VhcmNoUGFyYW1zLnNldCgnZXJyb3InLCAnT0F1dGhDYWxsYmFjaycpXG4gICAgICBcbiAgICAgIHJlbmRlcig8U2lnbkluUGFnZSAvPilcblxuICAgICAgZXhwZWN0KHNjcmVlbi5nZXRCeVRleHQoJ0dvb2dsZSBzaWduLWluIHVuYXZhaWxhYmxlLiBDaGVjayBjb25uZWN0aW9uLicpKS50b0JlSW5UaGVEb2N1bWVudCgpXG4gICAgfSlcblxuICAgIHRlc3QoJ3Nob3VsZCBkaXNwbGF5IGdlbmVyaWMgZXJyb3IgZm9yIHVua25vd24gZXJyb3IgdHlwZXMnLCAoKSA9PiB7XG4gICAgICBtb2NrU2VhcmNoUGFyYW1zLnNldCgnZXJyb3InLCAnVW5rbm93bkVycm9yJylcbiAgICAgIFxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBleHBlY3Qoc2NyZWVuLmdldEJ5VGV4dCgnU2lnbi1pbiBjYW5jZWxsZWQuIFJlYWR5IHdoZW4geW91IGFyZS4nKSkudG9CZUluVGhlRG9jdW1lbnQoKVxuICAgIH0pXG5cbiAgICB0ZXN0KCdzaG91bGQgY2xlYXIgZXJyb3Igd2hlbiB1c2VyIHJldHJpZXMgc2lnbi1pbicsIGFzeW5jICgpID0+IHtcbiAgICAgIGNvbnN0IG1vY2tTaWduSW4gPSBzaWduSW4gYXMgamVzdC5Nb2NrZWRGdW5jdGlvbjx0eXBlb2Ygc2lnbkluPlxuICAgICAgbW9ja1NpZ25Jbi5tb2NrUmVzb2x2ZWRWYWx1ZSh7IG9rOiB0cnVlLCBlcnJvcjogbnVsbCwgc3RhdHVzOiAyMDAsIHVybDogbnVsbCB9KVxuICAgICAgXG4gICAgICBtb2NrU2VhcmNoUGFyYW1zLnNldCgnZXJyb3InLCAnbm8tdGVuYW50JylcbiAgICAgIFxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICAvLyBFcnJvciBzaG91bGQgYmUgdmlzaWJsZSBpbml0aWFsbHlcbiAgICAgIGV4cGVjdChzY3JlZW4uZ2V0QnlUZXh0KCdBY2NvdW50IHNldHVwIGZhaWxlZC4gUGxlYXNlIHRyeSBhZ2Fpbi4nKSkudG9CZUluVGhlRG9jdW1lbnQoKVxuXG4gICAgICBjb25zdCBzaWduSW5CdXR0b24gPSBzY3JlZW4uZ2V0QnlSb2xlKCdidXR0b24nLCB7IG5hbWU6IC9zaWduIGluIHdpdGggZ29vZ2xlIHRvIHN0YXJ0L2kgfSlcbiAgICAgIGZpcmVFdmVudC5jbGljayhzaWduSW5CdXR0b24pXG5cbiAgICAgIC8vIEVycm9yIHNob3VsZCBiZSBjbGVhcmVkIGR1cmluZyBzaWduLWluIGF0dGVtcHRcbiAgICAgIGF3YWl0IHdhaXRGb3IoKCkgPT4ge1xuICAgICAgICBleHBlY3Qoc2NyZWVuLnF1ZXJ5QnlUZXh0KCdBY2NvdW50IHNldHVwIGZhaWxlZC4gUGxlYXNlIHRyeSBhZ2Fpbi4nKSkubm90LnRvQmVJblRoZURvY3VtZW50KClcbiAgICAgIH0pXG4gICAgfSlcbiAgfSlcblxuICBkZXNjcmliZSgnQWNjZXNzaWJpbGl0eSAmIFVYJywgKCkgPT4ge1xuICAgIHRlc3QoJ3Nob3VsZCBoYXZlIHByb3BlciBidXR0b24gYWNjZXNzaWJpbGl0eSBhdHRyaWJ1dGVzJywgKCkgPT4ge1xuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBjb25zdCBzaWduSW5CdXR0b24gPSBzY3JlZW4uZ2V0QnlSb2xlKCdidXR0b24nLCB7IG5hbWU6IC9zaWduIGluIHdpdGggZ29vZ2xlIHRvIHN0YXJ0L2kgfSlcbiAgICAgIFxuICAgICAgZXhwZWN0KHNpZ25JbkJ1dHRvbikudG9IYXZlQXR0cmlidXRlKCd0eXBlJywgJ2J1dHRvbicpXG4gICAgICBleHBlY3Qoc2lnbkluQnV0dG9uKS50b0hhdmVDbGFzcygnZm9jdXM6b3V0bGluZS1ub25lJywgJ2ZvY3VzOnJpbmctMicsICdmb2N1czpyaW5nLWJsdWUtNTAwJylcbiAgICB9KVxuXG4gICAgdGVzdCgnc2hvdWxkIGhhdmUga2V5Ym9hcmQgbmF2aWdhdGlvbiBzdXBwb3J0JywgKCkgPT4ge1xuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBjb25zdCBzaWduSW5CdXR0b24gPSBzY3JlZW4uZ2V0QnlSb2xlKCdidXR0b24nLCB7IG5hbWU6IC9zaWduIGluIHdpdGggZ29vZ2xlIHRvIHN0YXJ0L2kgfSlcbiAgICAgIFxuICAgICAgLy8gQnV0dG9uIHNob3VsZCBiZSBmb2N1c2FibGVcbiAgICAgIHNpZ25JbkJ1dHRvbi5mb2N1cygpXG4gICAgICBleHBlY3QoZG9jdW1lbnQuYWN0aXZlRWxlbWVudCkudG9CZShzaWduSW5CdXR0b24pXG4gICAgfSlcblxuICAgIHRlc3QoJ3Nob3VsZCBoYXZlIHByb3BlciBsb2FkaW5nIHN0YXRlcyBmb3Igc2NyZWVuIHJlYWRlcnMnLCBhc3luYyAoKSA9PiB7XG4gICAgICBjb25zdCBtb2NrU2lnbkluID0gc2lnbkluIGFzIGplc3QuTW9ja2VkRnVuY3Rpb248dHlwZW9mIHNpZ25Jbj5cbiAgICAgIG1vY2tTaWduSW4ubW9ja0ltcGxlbWVudGF0aW9uKCgpID0+IG5ldyBQcm9taXNlKHJlc29sdmUgPT4gc2V0VGltZW91dCgoKSA9PiByZXNvbHZlKHsgb2s6IHRydWUsIGVycm9yOiBudWxsLCBzdGF0dXM6IDIwMCwgdXJsOiBudWxsIH0pLCAxMDApKSlcbiAgICAgIFxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBjb25zdCBzaWduSW5CdXR0b24gPSBzY3JlZW4uZ2V0QnlSb2xlKCdidXR0b24nLCB7IG5hbWU6IC9zaWduIGluIHdpdGggZ29vZ2xlIHRvIHN0YXJ0L2kgfSlcbiAgICAgIGZpcmVFdmVudC5jbGljayhzaWduSW5CdXR0b24pXG5cbiAgICAgIC8vIExvYWRpbmcgc3RhdGUgc2hvdWxkIGJlIGFubm91bmNlZFxuICAgICAgZXhwZWN0KHNjcmVlbi5nZXRCeVRleHQoJ1NpZ25pbmcgaW4uLi4nKSkudG9CZUluVGhlRG9jdW1lbnQoKVxuICAgICAgZXhwZWN0KHNpZ25JbkJ1dHRvbikudG9IYXZlQXR0cmlidXRlKCdkaXNhYmxlZCcpXG4gICAgfSlcblxuICAgIHRlc3QoJ3Nob3VsZCBoYXZlIGFwcHJvcHJpYXRlIGNvbG9yIGNvbnRyYXN0IGluIGFsbCBzdGF0ZXMnLCAoKSA9PiB7XG4gICAgICByZW5kZXIoPFNpZ25JblBhZ2UgLz4pXG5cbiAgICAgIGNvbnN0IHNpZ25JbkJ1dHRvbiA9IHNjcmVlbi5nZXRCeVJvbGUoJ2J1dHRvbicsIHsgbmFtZTogL3NpZ24gaW4gd2l0aCBnb29nbGUgdG8gc3RhcnQvaSB9KVxuICAgICAgXG4gICAgICAvLyBOb3JtYWwgc3RhdGVcbiAgICAgIGV4cGVjdChzaWduSW5CdXR0b24pLnRvSGF2ZUNsYXNzKCd0ZXh0LXdoaXRlJywgJ2JnLWJsdWUtNjAwJylcbiAgICAgIFxuICAgICAgLy8gSG92ZXIgc3RhdGUgY2xhc3Nlc1xuICAgICAgZXhwZWN0KHNpZ25JbkJ1dHRvbikudG9IYXZlQ2xhc3MoJ2hvdmVyOmJnLWJsdWUtNzAwJylcbiAgICAgIFxuICAgICAgLy8gRm9jdXMgc3RhdGUgY2xhc3NlcyAgXG4gICAgICBleHBlY3Qoc2lnbkluQnV0dG9uKS50b0hhdmVDbGFzcygnZm9jdXM6cmluZy1ibHVlLTUwMCcpXG4gICAgfSlcbiAgfSlcblxuICBkZXNjcmliZSgnU2Vzc2lvbiBNYW5hZ2VtZW50JywgKCkgPT4ge1xuICAgIHRlc3QoJ3Nob3VsZCByZWRpcmVjdCBpZiB1c2VyIGlzIGFscmVhZHkgc2lnbmVkIGluJywgYXN5bmMgKCkgPT4ge1xuICAgICAgY29uc3QgbW9ja0dldFNlc3Npb24gPSBnZXRTZXNzaW9uIGFzIGplc3QuTW9ja2VkRnVuY3Rpb248dHlwZW9mIGdldFNlc3Npb24+XG4gICAgICBtb2NrR2V0U2Vzc2lvbi5tb2NrUmVzb2x2ZWRWYWx1ZSh7XG4gICAgICAgIHVzZXI6IHtcbiAgICAgICAgICBpZDogJzEnLFxuICAgICAgICAgIHRlbmFudF9pZDogJ2V4aXN0aW5nLXRlbmFudC0xMjMnLFxuICAgICAgICAgIG5hbWU6ICdFeGlzdGluZyBVc2VyJyxcbiAgICAgICAgICBlbWFpbDogJ2V4aXN0aW5nQGV4YW1wbGUuY29tJyxcbiAgICAgICAgICBpbWFnZTogJ2h0dHBzOi8vZXhhbXBsZS5jb20vZXhpc3RpbmctYXZhdGFyLmpwZycsXG4gICAgICAgIH0sXG4gICAgICAgIGV4cGlyZXM6ICcyMDI0LTEyLTMxVDIzOjU5OjU5Ljk5OVonLFxuICAgICAgfSlcblxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBhd2FpdCB3YWl0Rm9yKCgpID0+IHtcbiAgICAgICAgZXhwZWN0KG1vY2tQdXNoKS50b0hhdmVCZWVuQ2FsbGVkV2l0aCgnLycpXG4gICAgICB9KVxuICAgIH0pXG5cbiAgICB0ZXN0KCdzaG91bGQgcmVkaXJlY3QgdG8gY2FsbGJhY2sgVVJMIGlmIHVzZXIgaXMgYWxyZWFkeSBzaWduZWQgaW4nLCBhc3luYyAoKSA9PiB7XG4gICAgICBjb25zdCBtb2NrR2V0U2Vzc2lvbiA9IGdldFNlc3Npb24gYXMgamVzdC5Nb2NrZWRGdW5jdGlvbjx0eXBlb2YgZ2V0U2Vzc2lvbj5cbiAgICAgIG1vY2tHZXRTZXNzaW9uLm1vY2tSZXNvbHZlZFZhbHVlKHtcbiAgICAgICAgdXNlcjoge1xuICAgICAgICAgIGlkOiAnMScsXG4gICAgICAgICAgdGVuYW50X2lkOiAnZXhpc3RpbmctdGVuYW50LTEyMycsXG4gICAgICAgICAgbmFtZTogJ0V4aXN0aW5nIFVzZXInLFxuICAgICAgICAgIGVtYWlsOiAnZXhpc3RpbmdAZXhhbXBsZS5jb20nLFxuICAgICAgICAgIGltYWdlOiAnaHR0cHM6Ly9leGFtcGxlLmNvbS9leGlzdGluZy1hdmF0YXIuanBnJyxcbiAgICAgICAgfSxcbiAgICAgICAgZXhwaXJlczogJzIwMjQtMTItMzFUMjM6NTk6NTkuOTk5WicsXG4gICAgICB9KVxuXG4gICAgICBtb2NrU2VhcmNoUGFyYW1zLnNldCgnY2FsbGJhY2tVcmwnLCAnL3Rhc2tzJylcblxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBhd2FpdCB3YWl0Rm9yKCgpID0+IHtcbiAgICAgICAgZXhwZWN0KG1vY2tQdXNoKS50b0hhdmVCZWVuQ2FsbGVkV2l0aCgnL3Rhc2tzJylcbiAgICAgIH0pXG4gICAgfSlcblxuICAgIHRlc3QoJ3Nob3VsZCBoYW5kbGUgc2Vzc2lvbiBjaGVjayBmYWlsdXJlcyBncmFjZWZ1bGx5JywgYXN5bmMgKCkgPT4ge1xuICAgICAgY29uc3QgbW9ja0dldFNlc3Npb24gPSBnZXRTZXNzaW9uIGFzIGplc3QuTW9ja2VkRnVuY3Rpb248dHlwZW9mIGdldFNlc3Npb24+XG4gICAgICBtb2NrR2V0U2Vzc2lvbi5tb2NrUmVqZWN0ZWRWYWx1ZShuZXcgRXJyb3IoJ1Nlc3Npb24gY2hlY2sgZmFpbGVkJykpXG5cbiAgICAgIHJlbmRlcig8U2lnbkluUGFnZSAvPilcblxuICAgICAgLy8gU2hvdWxkIG5vdCBjcmFzaCBhbmQgc2hvdWxkIHN0aWxsIHNob3cgc2lnbi1pbiBmb3JtXG4gICAgICBleHBlY3Qoc2NyZWVuLmdldEJ5Um9sZSgnYnV0dG9uJywgeyBuYW1lOiAvc2lnbiBpbiB3aXRoIGdvb2dsZSB0byBzdGFydC9pIH0pKS50b0JlSW5UaGVEb2N1bWVudCgpXG4gICAgfSlcbiAgfSlcblxuICBkZXNjcmliZSgnSW50ZWdyYXRpb24gd2l0aCBBcHAgRmVhdHVyZXMnLCAoKSA9PiB7XG4gICAgdGVzdCgnc2hvdWxkIHByZXNlcnZlIHF1b3RlIGRpc3BsYXkgZHVyaW5nIE9BdXRoIGZsb3cnLCBhc3luYyAoKSA9PiB7XG4gICAgICBjb25zdCBtb2NrU2lnbkluID0gc2lnbkluIGFzIGplc3QuTW9ja2VkRnVuY3Rpb248dHlwZW9mIHNpZ25Jbj5cbiAgICAgIG1vY2tTaWduSW4ubW9ja0ltcGxlbWVudGF0aW9uKCgpID0+IG5ldyBQcm9taXNlKHJlc29sdmUgPT4gc2V0VGltZW91dCgoKSA9PiByZXNvbHZlKHsgb2s6IHRydWUsIGVycm9yOiBudWxsLCBzdGF0dXM6IDIwMCwgdXJsOiBudWxsIH0pLCAxMDApKSlcbiAgICAgIFxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICAvLyBRdW90ZSBzaG91bGQgYmUgdmlzaWJsZSBiZWZvcmUgc2lnbi1pblxuICAgICAgY29uc3QgcXVvdGVFbGVtZW50ID0gc2NyZWVuLmdldEJ5VGV4dCgvRG8sIG9yIGRvIG5vdHxUaGUgZnV0dXJlIGRlcGVuZHN8QWN0aW9uIGlzIHRoZSBmb3VuZGF0aW9uYWx8WW91IGRvbid0IGhhdmUgdG8gYmV8VGhlIHdheSB0byBnZXQvKVxuICAgICAgZXhwZWN0KHF1b3RlRWxlbWVudCkudG9CZUluVGhlRG9jdW1lbnQoKVxuXG4gICAgICBjb25zdCBzaWduSW5CdXR0b24gPSBzY3JlZW4uZ2V0QnlSb2xlKCdidXR0b24nLCB7IG5hbWU6IC9zaWduIGluIHdpdGggZ29vZ2xlIHRvIHN0YXJ0L2kgfSlcbiAgICAgIGZpcmVFdmVudC5jbGljayhzaWduSW5CdXR0b24pXG5cbiAgICAgIC8vIFF1b3RlIHNob3VsZCBzdGlsbCBiZSB2aXNpYmxlIGR1cmluZyBsb2FkaW5nXG4gICAgICBleHBlY3QocXVvdGVFbGVtZW50KS50b0JlSW5UaGVEb2N1bWVudCgpXG4gICAgfSlcblxuICAgIHRlc3QoJ3Nob3VsZCBtYWludGFpbiByZXNwb25zaXZlIGRlc2lnbiBkdXJpbmcgT0F1dGggc3RhdGVzJywgYXN5bmMgKCkgPT4ge1xuICAgICAgY29uc3QgbW9ja1NpZ25JbiA9IHNpZ25JbiBhcyBqZXN0Lk1vY2tlZEZ1bmN0aW9uPHR5cGVvZiBzaWduSW4+XG4gICAgICBtb2NrU2lnbkluLm1vY2tJbXBsZW1lbnRhdGlvbigoKSA9PiBuZXcgUHJvbWlzZShyZXNvbHZlID0+IHNldFRpbWVvdXQoKCkgPT4gcmVzb2x2ZSh7IG9rOiB0cnVlLCBlcnJvcjogbnVsbCwgc3RhdHVzOiAyMDAsIHVybDogbnVsbCB9KSwgMTAwKSkpXG4gICAgICBcbiAgICAgIHJlbmRlcig8U2lnbkluUGFnZSAvPilcblxuICAgICAgY29uc3Qgc2lnbkluQnV0dG9uID0gc2NyZWVuLmdldEJ5Um9sZSgnYnV0dG9uJywgeyBuYW1lOiAvc2lnbiBpbiB3aXRoIGdvb2dsZSB0byBzdGFydC9pIH0pXG4gICAgICBmaXJlRXZlbnQuY2xpY2soc2lnbkluQnV0dG9uKVxuXG4gICAgICAvLyBCdXR0b24gc2hvdWxkIG1haW50YWluIHJlc3BvbnNpdmUgY2xhc3NlcyBkdXJpbmcgbG9hZGluZ1xuICAgICAgZXhwZWN0KHNpZ25JbkJ1dHRvbikudG9IYXZlQ2xhc3MoJ3ctZnVsbCcsICdweS00JywgJ3B4LTYnKVxuICAgICAgZXhwZWN0KHNpZ25JbkJ1dHRvbikudG9IYXZlQ2xhc3MoJ21pbi1oLVs0OHB4XScpIC8vIFRvdWNoIHRhcmdldCBzaXplXG4gICAgfSlcblxuICAgIHRlc3QoJ3Nob3VsZCBoYW5kbGUgY29uY3VycmVudCBzaWduLWluIGF0dGVtcHRzIGFwcHJvcHJpYXRlbHknLCBhc3luYyAoKSA9PiB7XG4gICAgICBjb25zdCBtb2NrU2lnbkluID0gc2lnbkluIGFzIGplc3QuTW9ja2VkRnVuY3Rpb248dHlwZW9mIHNpZ25Jbj5cbiAgICAgIG1vY2tTaWduSW4ubW9ja0ltcGxlbWVudGF0aW9uKCgpID0+IG5ldyBQcm9taXNlKHJlc29sdmUgPT4gc2V0VGltZW91dCgoKSA9PiByZXNvbHZlKHsgb2s6IHRydWUsIGVycm9yOiBudWxsLCBzdGF0dXM6IDIwMCwgdXJsOiBudWxsIH0pLCAxMDApKSlcbiAgICAgIFxuICAgICAgcmVuZGVyKDxTaWduSW5QYWdlIC8+KVxuXG4gICAgICBjb25zdCBzaWduSW5CdXR0b24gPSBzY3JlZW4uZ2V0QnlSb2xlKCdidXR0b24nLCB7IG5hbWU6IC9zaWduIGluIHdpdGggZ29vZ2xlIHRvIHN0YXJ0L2kgfSlcbiAgICAgIFxuICAgICAgLy8gQ2xpY2sgbXVsdGlwbGUgdGltZXMgcmFwaWRseVxuICAgICAgZmlyZUV2ZW50LmNsaWNrKHNpZ25JbkJ1dHRvbilcbiAgICAgIGZpcmVFdmVudC5jbGljayhzaWduSW5CdXR0b24pXG4gICAgICBmaXJlRXZlbnQuY2xpY2soc2lnbkluQnV0dG9uKVxuXG4gICAgICAvLyBTaG91bGQgb25seSBjYWxsIHNpZ25JbiBvbmNlIGR1ZSB0byBkaXNhYmxlZCBzdGF0ZVxuICAgICAgZXhwZWN0KG1vY2tTaWduSW4pLnRvSGF2ZUJlZW5DYWxsZWRUaW1lcygxKVxuICAgIH0pXG4gIH0pXG59KSJdLCJuYW1lcyI6WyJqZXN0IiwibW9jayIsInVzZVJvdXRlciIsInB1c2giLCJtb2NrUHVzaCIsInVzZVNlYXJjaFBhcmFtcyIsIm1vY2tTZWFyY2hQYXJhbXMiLCJzaWduSW4iLCJmbiIsImdldFNlc3Npb24iLCJtb2NrU2VhcmNoUGFyYW1zRGF0YSIsIk1hcCIsImdldCIsImtleSIsInNldCIsInZhbHVlIiwiZGVsZXRlIiwiaGFzIiwibW9ja0xvY2FsU3RvcmFnZSIsImdldEl0ZW0iLCJzZXRJdGVtIiwicmVtb3ZlSXRlbSIsImNsZWFyIiwiT2JqZWN0IiwiZGVmaW5lUHJvcGVydHkiLCJ3aW5kb3ciLCJkZXNjcmliZSIsImJlZm9yZUVhY2giLCJjbGVhckFsbE1vY2tzIiwibW9ja1JldHVyblZhbHVlIiwibW9ja0NsZWFyIiwidGVzdCIsInJlbmRlciIsIlNpZ25JblBhZ2UiLCJzaWduSW5CdXR0b24iLCJzY3JlZW4iLCJnZXRCeVJvbGUiLCJuYW1lIiwiZXhwZWN0IiwidG9CZUluVGhlRG9jdW1lbnQiLCJ0b0hhdmVDbGFzcyIsIm1vY2tTaWduSW4iLCJtb2NrUmVzb2x2ZWRWYWx1ZSIsIm9rIiwiZXJyb3IiLCJzdGF0dXMiLCJ1cmwiLCJhY3QiLCJmaXJlRXZlbnQiLCJjbGljayIsInRvSGF2ZUJlZW5DYWxsZWRXaXRoIiwiY2FsbGJhY2tVcmwiLCJyZWRpcmVjdCIsIm1vY2tJbXBsZW1lbnRhdGlvbiIsIlByb21pc2UiLCJyZXNvbHZlIiwic2V0VGltZW91dCIsImdldEJ5VGV4dCIsInRvQmVEaXNhYmxlZCIsInNwaW5uZXIiLCJkb2N1bWVudCIsInF1ZXJ5U2VsZWN0b3IiLCJtb2NrR2V0U2Vzc2lvbiIsInVzZXIiLCJpZCIsInRlbmFudF9pZCIsImVtYWlsIiwiaW1hZ2UiLCJleHBpcmVzIiwid2FpdEZvciIsInF1ZXJ5QnlUZXh0Iiwibm90IiwidG9IYXZlQXR0cmlidXRlIiwiZm9jdXMiLCJhY3RpdmVFbGVtZW50IiwidG9CZSIsIm1vY2tSZWplY3RlZFZhbHVlIiwiRXJyb3IiLCJxdW90ZUVsZW1lbnQiLCJ0b0hhdmVCZWVuQ2FsbGVkVGltZXMiXSwibWFwcGluZ3MiOiJBQUFBOzs7OztDQUtDO0FBa0JEQSxLQUFLQyxJQUFJLENBQUMsbUJBQW1CLElBQU8sQ0FBQTtRQUNsQ0MsV0FBVyxJQUFPLENBQUE7Z0JBQ2hCQyxNQUFNQztZQUNSLENBQUE7UUFDQUMsaUJBQWlCLElBQU1DO0lBQ3pCLENBQUE7QUFFQSwwQkFBMEI7QUFDMUJOLEtBQUtDLElBQUksQ0FBQyxtQkFBbUIsSUFBTyxDQUFBO1FBQ2xDTSxRQUFRUCxLQUFLUSxFQUFFO1FBQ2ZDLFlBQVlULEtBQUtRLEVBQUU7SUFDckIsQ0FBQTs7Ozs7OERBM0JrQjt3QkFDc0M7d0JBQ3JCOzZEQUVaOzs7Ozs7QUFFdkIsMEJBQTBCO0FBQzFCLE1BQU1KLFdBQVdKLEtBQUtRLEVBQUU7QUFDeEIsSUFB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
