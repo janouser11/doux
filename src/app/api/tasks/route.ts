@@ -9,8 +9,9 @@ export async function GET(request: NextRequest) {
   const session = await getServerSession(authOptions)
   
   // Check authentication
+  let authenticatedSession
   try {
-    requireAuthentication(session)
+    authenticatedSession = requireAuthentication(session)
   } catch (error) {
     return NextResponse.json(
       { error: 'unauthorized', message: 'Authentication required' },
@@ -18,7 +19,7 @@ export async function GET(request: NextRequest) {
     )
   }
   
-  const tenantId = session.user.tenant_id
+  const tenantId = authenticatedSession.user.tenant_id
   
   try {
     const { searchParams } = new URL(request.url)
@@ -70,8 +71,9 @@ export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions)
   
   // Check authentication
+  let authenticatedSession
   try {
-    requireAuthentication(session)
+    authenticatedSession = requireAuthentication(session)
   } catch (error) {
     return NextResponse.json(
       { error: 'unauthorized', message: 'Authentication required' },
@@ -79,7 +81,7 @@ export async function POST(request: NextRequest) {
     )
   }
   
-  const tenantId = session.user.tenant_id
+  const tenantId = authenticatedSession.user.tenant_id
   
   try {
     const task = await request.json()

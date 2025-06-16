@@ -85,15 +85,16 @@ export async function initializeTenantCredits(tenantId: string): Promise<void> {
   try {
     const { error } = await supabaseAdmin
       .from('api_usage')
-      .insert({
+      .upsert({
         tenant_id: tenantId,
         date: new Date().toISOString().split('T')[0],
         operations_count: 0,
+      }, {
+        onConflict: 'tenant_id,date',
+        ignoreDuplicates: true
       })
-      .on('conflict', 'tenant_id,date')
-      .ignore()
 
-    if (error && !error.message.includes('duplicate key')) {
+    if (error) {
       throw error
     }
   } catch (error) {

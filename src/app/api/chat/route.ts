@@ -12,8 +12,9 @@ export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions)
   
   // Check authentication
+  let authenticatedSession
   try {
-    requireAuthentication(session)
+    authenticatedSession = requireAuthentication(session)
   } catch (error) {
     return NextResponse.json(
       { error: 'unauthorized', message: 'Authentication required' },
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
     )
   }
   
-  const tenantId = session.user.tenant_id
+  const tenantId = authenticatedSession.user.tenant_id
   
   try {
     const { message, conversation_id, timezone = 'UTC' } = await request.json()

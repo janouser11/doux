@@ -13,8 +13,9 @@ export async function GET(
   const session = await getServerSession(authOptions)
   
   // Check authentication
+  let authenticatedSession
   try {
-    requireAuthentication(session)
+    authenticatedSession = requireAuthentication(session)
   } catch (error) {
     return NextResponse.json(
       { error: 'unauthorized', message: 'Authentication required' },
@@ -22,7 +23,7 @@ export async function GET(
     )
   }
   
-  const tenantId = session.user.tenant_id
+  const tenantId = authenticatedSession.user.tenant_id
   
   try {
     const task = await TaskService.getTaskById(id, tenantId)
@@ -55,8 +56,9 @@ export async function PUT(
   const session = await getServerSession(authOptions)
   
   // Check authentication
+  let authenticatedSession
   try {
-    requireAuthentication(session)
+    authenticatedSession = requireAuthentication(session)
   } catch (error) {
     return NextResponse.json(
       { error: 'unauthorized', message: 'Authentication required' },
@@ -64,7 +66,7 @@ export async function PUT(
     )
   }
   
-  const tenantId = session.user.tenant_id
+  const tenantId = authenticatedSession.user.tenant_id
   
   try {
     const updates = await request.json()
@@ -120,8 +122,9 @@ export async function DELETE(
   const session = await getServerSession(authOptions)
   
   // Check authentication
+  let authenticatedSession
   try {
-    requireAuthentication(session)
+    authenticatedSession = requireAuthentication(session)
   } catch (error) {
     return NextResponse.json(
       { error: 'unauthorized', message: 'Authentication required' },
@@ -129,7 +132,7 @@ export async function DELETE(
     )
   }
   
-  const tenantId = session.user.tenant_id
+  const tenantId = authenticatedSession.user.tenant_id
   
   try {
     await TaskService.deleteTask(id, tenantId)
