@@ -4,6 +4,7 @@ import { Task } from '@/types'
 import { TaskCard } from './TaskCard'
 import { useState, useMemo, memo, useCallback } from 'react'
 import { isToday, isPast } from 'date-fns'
+import { Target, AlertTriangle, Flame, TrendingUp, Folder, FolderOpen, PartyPopper } from 'lucide-react'
 
 interface TaskListProps {
   tasks: Task[]
@@ -55,7 +56,7 @@ export const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, show
   if (tasks.length === 0) {
     return (
       <div className="text-center py-12 text-gray-500">
-        <div className="text-4xl mb-4">🎯</div>
+        <Target className="w-16 h-16 mb-4 mx-auto text-gray-400" />
         <p className="text-lg">No tasks yet</p>
         <p className="text-sm">Start by creating your first task!</p>
       </div>
@@ -68,8 +69,9 @@ export const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, show
       {groupedTasks.overdue.length > 0 && (
         <section>
           <div className="bg-red-100 border border-red-200 rounded-lg p-3 mb-4">
-            <h2 className="text-red-800 font-semibold flex items-center">
-              ⚠️ Overdue ({groupedTasks.overdue.length})
+            <h2 className="text-red-800 font-semibold flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5" />
+              Overdue ({groupedTasks.overdue.length})
             </h2>
           </div>
           <div className="space-y-3">
@@ -88,8 +90,9 @@ export const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, show
       {/* Urgent Section */}
       {groupedTasks.urgent.length > 0 && (
         <section>
-          <h2 className="text-red-700 font-semibold mb-3 flex items-center">
-            🔥 Urgent ({groupedTasks.urgent.length})
+          <h2 className="text-red-700 font-semibold mb-3 flex items-center gap-2">
+            <Flame className="w-5 h-5" />
+            Urgent ({groupedTasks.urgent.length})
           </h2>
           <div className="space-y-3">
             {groupedTasks.urgent.map(task => (
@@ -107,8 +110,9 @@ export const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, show
       {/* High Priority Section */}
       {groupedTasks.high.length > 0 && (
         <section>
-          <h2 className="text-orange-700 font-semibold mb-3 flex items-center">
-            📈 High Priority ({groupedTasks.high.length})
+          <h2 className="text-orange-700 font-semibold mb-3 flex items-center gap-2">
+            <TrendingUp className="w-5 h-5" />
+            High Priority ({groupedTasks.high.length})
           </h2>
           <div className="space-y-3">
             {groupedTasks.high.map(task => (
@@ -147,9 +151,10 @@ export const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, show
         <section>
           <button
             onClick={toggleCompletedExpanded}
-            className="text-green-700 font-semibold mb-3 flex items-center hover:text-green-800 transition-colors"
+            className="text-green-700 font-semibold mb-3 flex items-center gap-2 hover:text-green-800 transition-colors"
           >
-            {completedExpanded ? '📂' : '📁'} Completed ({groupedTasks.completed.length})
+            {completedExpanded ? <FolderOpen className="w-5 h-5" /> : <Folder className="w-5 h-5" />}
+            Completed ({groupedTasks.completed.length})
           </button>
           
           {completedExpanded && (
@@ -169,7 +174,7 @@ export const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, show
       
       {activeTasks.length === 0 && groupedTasks.completed.length > 0 && (
         <div className="text-center py-8 text-green-600">
-          <div className="text-4xl mb-4">🎉</div>
+          <PartyPopper className="w-16 h-16 mb-4 mx-auto" />
           <p className="text-lg font-semibold">All done!</p>
           <p className="text-sm">You&apos;ve completed all your tasks.</p>
         </div>

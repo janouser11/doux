@@ -73,7 +73,7 @@ export async function processMessage(
         const creditResult = await checkAndDeductCredit(tenantId, 'claude_api_call')
         if (!creditResult.allowed) {
           return {
-            message: `🚫 ${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily credits. Please try again tomorrow or upgrade your plan.`
+            message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily credits. Please try again tomorrow or upgrade your plan.`
           }
         }
       } catch (error) {

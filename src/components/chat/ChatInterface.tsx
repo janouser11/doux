@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback, memo } from 'react'
 import { ChatInput } from './ChatInput'
 import { ChatMessage } from '@/types'
+import { MessageCircle, CheckCircle, Edit, Trash2 } from 'lucide-react'
 
 interface ChatInterfaceProps {
   className?: string
@@ -87,8 +88,9 @@ export const ChatInterface = memo(function ChatInterface({ className = "", onTas
     <div className={`flex flex-col bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm ${className}`} style={{ height: 'calc(100vh - 140px)' }}>
       {/* Header */}
       <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-t-lg">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-          💬 Task Assistant
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+          <MessageCircle className="w-5 h-5" />
+          Task Assistant
         </h2>
         <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
           Ask me to create, update, or find your tasks
@@ -104,7 +106,7 @@ export const ChatInterface = memo(function ChatInterface({ className = "", onTas
       >
         {messages.length === 0 ? (
           <div className="text-center text-gray-500 py-8">
-            <div className="text-4xl mb-4">💬</div>
+            <MessageCircle className="w-16 h-16 mb-4 mx-auto text-gray-400" />
             <p className="text-lg mb-2">Hi! I&apos;m your task assistant.</p>
             <p className="text-sm">
               Try saying something like:
@@ -132,10 +134,16 @@ export const ChatInterface = memo(function ChatInterface({ className = "", onTas
                 <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                 
                 {message.operation_performed && (
-                  <div className="mt-2 pt-2 border-t border-gray-200 text-xs opacity-75">
-                    {message.operation_performed.type === 'create' && '✅ Created tasks'}
-                    {message.operation_performed.type === 'update' && '✏️ Updated tasks'}
-                    {message.operation_performed.type === 'delete' && '🗑️ Deleted tasks'}
+                  <div className="mt-2 pt-2 border-t border-gray-200 text-xs opacity-75 flex items-center gap-1">
+                    {message.operation_performed.type === 'create' && (
+                      <><CheckCircle className="w-3 h-3" /> Created tasks</>
+                    )}
+                    {message.operation_performed.type === 'update' && (
+                      <><Edit className="w-3 h-3" /> Updated tasks</>
+                    )}
+                    {message.operation_performed.type === 'delete' && (
+                      <><Trash2 className="w-3 h-3" /> Deleted tasks</>
+                    )}
                   </div>
                 )}
                 
