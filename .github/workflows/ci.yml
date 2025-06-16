@@ -113,21 +113,42 @@ jobs:
 
       - name: Setup build environment
         run: |
-          # Use .env.production as fallback for missing secrets
+          # Use .env.production as safe defaults for build
           cp .env.production .env.local
           
           # Override with actual secrets if available (for production builds)
           if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            echo "NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL }}" >> .env.local
-            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY }}" >> .env.local
-            echo "SUPABASE_SERVICE_KEY=${{ secrets.SUPABASE_SERVICE_KEY || env.SUPABASE_SERVICE_KEY }}" >> .env.local
-            echo "CLAUDE_API_KEY=${{ secrets.CLAUDE_API_KEY || env.CLAUDE_API_KEY }}" >> .env.local
-            echo "SITE_PASSWORD=${{ secrets.SITE_PASSWORD || env.SITE_PASSWORD }}" >> .env.local
-            echo "SESSION_SECRET=${{ secrets.SESSION_SECRET || env.SESSION_SECRET }}" >> .env.local
-            echo "NEXTAUTH_URL=${{ secrets.NEXTAUTH_URL || env.NEXTAUTH_URL }}" >> .env.local
-            echo "NEXTAUTH_SECRET=${{ secrets.NEXTAUTH_SECRET || env.NEXTAUTH_SECRET }}" >> .env.local
-            echo "GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID || env.GOOGLE_CLIENT_ID }}" >> .env.local
-            echo "GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET || env.GOOGLE_CLIENT_SECRET }}" >> .env.local
+            # Only override if secrets are actually set (non-empty)
+            if [ -n "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}" ]; then
+              echo "NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}" >> .env.local
+            fi
+            if [ -n "${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}" ]; then
+              echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}" >> .env.local
+            fi
+            if [ -n "${{ secrets.SUPABASE_SERVICE_KEY }}" ]; then
+              echo "SUPABASE_SERVICE_KEY=${{ secrets.SUPABASE_SERVICE_KEY }}" >> .env.local
+            fi
+            if [ -n "${{ secrets.CLAUDE_API_KEY }}" ]; then
+              echo "CLAUDE_API_KEY=${{ secrets.CLAUDE_API_KEY }}" >> .env.local
+            fi
+            if [ -n "${{ secrets.SITE_PASSWORD }}" ]; then
+              echo "SITE_PASSWORD=${{ secrets.SITE_PASSWORD }}" >> .env.local
+            fi
+            if [ -n "${{ secrets.SESSION_SECRET }}" ]; then
+              echo "SESSION_SECRET=${{ secrets.SESSION_SECRET }}" >> .env.local
+            fi
+            if [ -n "${{ secrets.NEXTAUTH_URL }}" ]; then
+              echo "NEXTAUTH_URL=${{ secrets.NEXTAUTH_URL }}" >> .env.local
+            fi
+            if [ -n "${{ secrets.NEXTAUTH_SECRET }}" ]; then
+              echo "NEXTAUTH_SECRET=${{ secrets.NEXTAUTH_SECRET }}" >> .env.local
+            fi
+            if [ -n "${{ secrets.GOOGLE_CLIENT_ID }}" ]; then
+              echo "GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}" >> .env.local
+            fi
+            if [ -n "${{ secrets.GOOGLE_CLIENT_SECRET }}" ]; then
+              echo "GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}" >> .env.local
+            fi
           fi
 
       - name: Build application
