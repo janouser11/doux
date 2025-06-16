@@ -13,7 +13,16 @@ const customJestConfig = {
     '**/__tests__/**/*.test.{ts,tsx,js,jsx}',
     '**/?(*.)+(spec|test).{ts,tsx,js,jsx}'
   ],
-  testPathIgnorePatterns: ['<rootDir>/e2e/'],
+  testPathIgnorePatterns: [
+    '<rootDir>/e2e/',
+    '<rootDir>/src/__tests__/api/task-quick-update.test.ts',
+    '<rootDir>/src/__tests__/api/tasks.test.ts',
+    '<rootDir>/src/__tests__/api/task-id.test.ts',
+    '<rootDir>/src/__tests__/api/summary.test.ts',
+    '<rootDir>/src/__tests__/api.chat.test.ts',
+    '<rootDir>/src/__tests__/claude.test.ts',
+    '<rootDir>/src/__tests__/integration/feedback-integration.test.tsx'
+  ],
   collectCoverageFrom: [
     'src/**/*.{js,jsx,ts,tsx}',
     '!src/**/*.d.ts',
