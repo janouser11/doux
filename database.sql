@@ -80,5 +80,27 @@ CREATE TRIGGER set_task_completed_at
     FOR EACH ROW 
     EXECUTE FUNCTION set_completed_at();
 
+-- Feedback table for user feedback collection
+CREATE TABLE feedback (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    type VARCHAR(50) NOT NULL DEFAULT 'general',
+    message TEXT NOT NULL,
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    
+    -- Constraints
+    CHECK (type IN ('bug', 'feature', 'general', 'improvement'))
+);
+
+-- Create index for feedback
+CREATE INDEX idx_feedback_type ON feedback (type);
+CREATE INDEX idx_feedback_created_at ON feedback (created_at DESC);
+
+-- Enable Row Level Security
+ALTER TABLE feedback ENABLE ROW LEVEL SECURITY;
+
+-- Create policy for feedback (allow all operations for now)
+CREATE POLICY "Allow all operations on feedback" ON feedback FOR ALL USING (true);
+
 -- Enable realtime for tasks table
 ALTER PUBLICATION supabase_realtime ADD TABLE tasks;
