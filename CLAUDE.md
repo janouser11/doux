@@ -284,28 +284,116 @@ GOOGLE_CLIENT_SECRET=test-google-client-secret
 
 ## Development Workflow
 
+### Automated CI/CD Pipeline
+
+**Quality Gates System:**
+- **Critical Jobs**: Test Suite + Build Application (must pass for any deployment)
+- **Non-Critical Jobs**: Security, Performance, Accessibility (warnings only)
+- **Deployment Blocking**: Failed critical jobs prevent all deployments
+- **Branch Protection**: Main branch requires all status checks to pass
+
+**Pipeline Jobs:**
+1. **Test Suite** - Unit tests, integration tests, coverage reporting
+2. **Build Application** - Next.js build with environment validation
+3. **Security Scan** - npm audit for vulnerabilities  
+4. **Performance Tests** - Bundle size analysis and optimization checks
+5. **Accessibility Tests** - WCAG compliance validation
+6. **Version Validation** - Smart versioning system
+7. **Notification** - Job status aggregation and deployment gate control
+
 ### Git Branch Strategy
 
 **Simplified Two-Branch Workflow:**
 ```
-main ──────────► Production (doux.today)
-↑ PR + Review
-dev ──────────► Preview Environment (testing)
+main ──────────► Production (doux.today) [STRICT QUALITY GATES]
+↑ PR + ALL CHECKS PASS
+dev ──────────► Preview Environment [BASIC QUALITY GATES]  
 ↑ Feature PRs
 feature/* ────► Local Development
 ```
 
 **Branches:**
-- `main` - Production branch, auto-deploys to doux.today
-- `dev` - Development branch, auto-deploys to preview environment
+- `main` - Production branch, auto-deploys to doux.today (strict requirements)
+- `dev` - Development branch, auto-deploys to preview environment (basic requirements)  
 - Feature branches: `feature/feature-name` for new features
 
 **Workflow:**
 1. Create feature branch from `dev`: `git checkout -b feature/my-feature`
-2. Develop and test locally
-3. Create PR to merge feature → `dev`
+2. Develop and test locally with pre-commit checks
+3. Create PR to merge feature → `dev` (triggers preview deployment)
 4. Test on preview environment
-5. Create PR to merge `dev` → `main` for production deployment
+5. Create PR to merge `dev` → `main` (triggers production deployment if ALL checks pass)
+
+### Automated Development Process
+
+**Pre-Commit Validation:**
+```bash
+# Automatically runs before each commit
+npm run typecheck  # TypeScript validation
+npm run lint       # ESLint code quality
+npm run test:ci    # Unit test suite
+npm run build      # Build verification
+```
+
+**Development Branch (dev) Pipeline:**
+- ✅ Test Suite must pass
+- ✅ Build Application must pass  
+- ⚠️ Security/Performance warnings allowed
+- 🚀 Auto-deploy to preview environment
+
+**Production Branch (main) Pipeline:**
+- ✅ ALL jobs must pass (no exceptions)
+- ✅ Version bump and release tagging
+- ✅ Full deployment verification
+- 🚀 Auto-deploy to production (doux.today)
+
+**Failure Handling:**
+- Build failures block ALL deployments immediately
+- Test failures prevent progression to build stage
+- Security issues generate warnings but don't block dev deployments
+- Performance regressions trigger alerts but allow deployment
+
+### Pipeline Monitoring & Auto-Fix
+
+**Real-time Status Tracking:**
+```bash
+# Monitor current pipeline status
+gh run list --limit 1 --json status,conclusion,workflowName
+
+# Watch specific workflow run
+gh run watch <run-id>
+
+# View failed job logs
+gh run view <run-id> --log-failed
+```
+
+**Common Build Failures & Auto-Fixes:**
+
+1. **Environment Variable Issues:**
+   - Problem: Empty/missing environment variables causing `Invalid URL` errors
+   - Fix: Automatic fallback to `.env.production` placeholder values
+   - Implementation: Build job validates and provides safe defaults
+
+2. **Type Checking Failures:**
+   - Problem: TypeScript compilation errors
+   - Auto-Fix: Pre-commit hooks catch issues locally
+   - Escalation: Detailed error reporting with file/line references
+
+3. **Test Suite Failures:**
+   - Problem: Unit test failures due to API changes
+   - Monitoring: Coverage tracking and test result reporting
+   - Auto-Fix: MSW mock updates and test isolation improvements
+
+4. **Security Vulnerabilities:**
+   - Problem: npm audit findings above threshold
+   - Auto-Fix: Automated dependency updates (low/medium severity)
+   - Escalation: Manual review required for high/critical issues
+
+**Pipeline Health Metrics:**
+- ✅ Build success rate tracking
+- ⏱️ Average build time monitoring  
+- 🔄 Auto-retry logic for transient failures
+- 📊 Quality gate effectiveness reporting
 
 ### TDD Approach
 
