@@ -20,7 +20,11 @@
     "version:patch": "node scripts/bump-version.js patch",
     "version:minor": "node scripts/bump-version.js minor",
     "version:major": "node scripts/bump-version.js major",
-    "deploy": "node scripts/deploy.js"
+    "deploy": "node scripts/deploy.js",
+    "oauth:doctor": "node scripts/oauth-doctor.js",
+    "oauth:verify": "node scripts/verify-oauth-deployment.js",
+    "oauth:config": "node scripts/oauth-config-generator.js",
+    "oauth:health": "curl -s https://doux.today/api/oauth-health | jq"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.54.0",
