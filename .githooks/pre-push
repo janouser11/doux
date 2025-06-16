@@ -1,0 +1,56 @@
+#!/bin/sh
+#
+# Git Pre-Push Hook - Branch Protection
+# Prevents direct pushes to main branch, enforces dev → PR → main workflow
+#
+
+# Colors for output
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+GREEN='\033[0;32m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Hook configuration
+PROTECTED_BRANCH="main"
+DEVELOPMENT_BRANCH="dev"
+
+echo -e "${BLUE}🛡️  Git Branch Protection Hook${NC}"
+
+# Get the current branch
+current_branch=$(git rev-parse --abbrev-ref HEAD)
+echo -e "Current branch: ${BLUE}$current_branch${NC}"
+
+# Check if pushing to protected branch
+if [ "$current_branch" = "$PROTECTED_BRANCH" ]; then
+    echo -e "\n${RED}❌ DIRECT PUSH TO MAIN BLOCKED!${NC}"
+    echo -e "${YELLOW}⚠️  You are trying to push directly to the '$PROTECTED_BRANCH' branch.${NC}"
+    echo ""
+    echo -e "${GREEN}✅ Correct workflow:${NC}"
+    echo -e "  1. Switch to dev: ${BLUE}git checkout $DEVELOPMENT_BRANCH${NC}"
+    echo -e "  2. Make changes and commit"
+    echo -e "  3. Push dev: ${BLUE}git push origin $DEVELOPMENT_BRANCH${NC}"
+    echo -e "  4. Create PR: ${BLUE}npm run git:create-pr${NC}"
+    echo ""
+    echo -e "${YELLOW}🚨 Emergency hotfix:${NC}"
+    echo -e "  Use: ${BLUE}git push --no-verify${NC} (NOT RECOMMENDED)"
+    echo ""
+    exit 1
+fi
+
+# Check if dev branch is up to date with main
+if [ "$current_branch" = "$DEVELOPMENT_BRANCH" ]; then
+    echo -e "${GREEN}✅ Pushing to development branch - proceeding${NC}"
+    
+    # Check if dev is behind main
+    git fetch origin main >/dev/null 2>&1
+    behind_count=$(git rev-list --count HEAD..origin/main)
+    
+    if [ "$behind_count" -gt 0 ]; then
+        echo -e "${YELLOW}⚠️  Warning: dev branch is $behind_count commits behind main${NC}"
+        echo -e "Consider merging main into dev: ${BLUE}git merge origin/main${NC}"
+    fi
+fi
+
+echo -e "${GREEN}✅ Push allowed${NC}"
+exit 0
