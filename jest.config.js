@@ -24,7 +24,8 @@ const customJestConfig = {
     'feedback-integration.test.tsx',
     'quick-update.test.ts',
     'chat-bulk-operations.test.ts',
-    'integration.test.ts'
+    'integration.test.ts',
+    'FeedbackModal.test.tsx'
   ],
   collectCoverageFrom: [
     'src/**/*.{js,jsx,ts,tsx}',
