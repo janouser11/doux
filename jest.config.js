@@ -31,7 +31,12 @@ const customJestConfig = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+    '^jose': '<rootDir>/src/test/mocks/jose-mock.js',
+    '^openid-client': '<rootDir>/src/test/mocks/openid-client-mock.js'
   },
+  transformIgnorePatterns: [
+    'node_modules/(?!(jose|openid-client|oidc-token-hash|@panva)/)'
+  ],
 }
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
