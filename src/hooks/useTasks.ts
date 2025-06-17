@@ -55,12 +55,41 @@ export function useTasks() {
     setTasks(prev => [task, ...prev])
   }, [])
 
-  // Update task optimistically
-  const updateTask = useCallback((taskId: string, updates: Partial<Task>) => {
+  // Update task optimistically and persist to API
+  const updateTask = useCallback(async (taskId: string, updates: Partial<Task>) => {
+    // Optimistic update first
     setTasks(prev => prev.map(task => 
       task.id === taskId ? { ...task, ...updates } : task
     ))
-  }, [])
+    
+    try {
+      // Persist to API
+      const response = await fetch(`/api/task/${taskId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache',
+        },
+        credentials: 'include',
+        body: JSON.stringify(updates)
+      })
+      
+      if (!response.ok) {
+        throw new Error(`Failed to update task: ${response.status}`)
+      }
+      
+      const updatedTask = await response.json()
+      
+      // Update with server response to ensure consistency
+      setTasks(prev => prev.map(task => 
+        task.id === taskId ? updatedTask : task
+      ))
+    } catch (error) {
+      console.error('Failed to update task:', error)
+      // Revert optimistic update on failure
+      loadTasks() // Reload all tasks from server
+    }
+  }, [loadTasks])
 
   // Remove task optimistically
   const removeTask = useCallback((taskId: string) => {

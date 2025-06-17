@@ -93,6 +93,34 @@ export async function PUT(
     }
     
     const updatedTask = await TaskService.updateTask(id, updates, tenantId)
+    
+    // Archive the update operation for analytics
+    try {
+      const { createClient } = await import('@supabase/supabase-js')
+      const supabaseAdmin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_KEY!
+      )
+      
+      await supabaseAdmin.rpc('archive_task_operation', {
+        p_tenant_id: tenantId,
+        p_original_input: `Direct update of task: ${updatedTask.title}`,
+        p_parsed_output: { 
+          action: 'update',
+          task_id: id,
+          updates: updates,
+          updated_via: 'direct_api'
+        },
+        p_task_id: id,
+        p_operation_type: 'update',
+        p_success: true,
+        p_error_message: null
+      })
+    } catch (analyticsError) {
+      // Don't fail the main operation if analytics fails
+      console.warn('Analytics tracking failed for task update:', analyticsError)
+    }
+    
     return NextResponse.json(updatedTask)
     
   } catch (error) {
@@ -135,7 +163,46 @@ export async function DELETE(
   const tenantId = authenticatedSession.user.tenant_id
   
   try {
+    // Get task details before deletion for archiving
+    const taskToDelete = await TaskService.getTaskById(id, tenantId)
+    
+    if (!taskToDelete) {
+      return NextResponse.json(
+        { error: 'not_found', message: 'Task not found' },
+        { status: 404 }
+      )
+    }
+    
+    // Delete the task
     await TaskService.deleteTask(id, tenantId)
+    
+    // Archive the deletion operation for analytics
+    try {
+      const { createClient } = await import('@supabase/supabase-js')
+      const supabaseAdmin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_KEY!
+      )
+      
+      await supabaseAdmin.rpc('archive_task_operation', {
+        p_tenant_id: tenantId,
+        p_original_input: `Direct deletion of task: ${taskToDelete.title}`,
+        p_parsed_output: { 
+          action: 'delete',
+          task_id: id,
+          task_title: taskToDelete.title,
+          deleted_via: 'direct_api'
+        },
+        p_task_id: id,
+        p_operation_type: 'delete',
+        p_success: true,
+        p_error_message: null
+      })
+    } catch (analyticsError) {
+      // Don't fail the main operation if analytics fails
+      console.warn('Analytics tracking failed for task deletion:', analyticsError)
+    }
+    
     return NextResponse.json({ message: 'Task deleted successfully' })
     
   } catch (error) {

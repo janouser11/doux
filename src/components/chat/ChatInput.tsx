@@ -105,10 +105,10 @@ export function ChatInput({
               placeholder={placeholder}
               disabled={isLoading}
               rows={1}
-              className="w-full resize-none px-4 py-3 md:px-5 md:py-4 rounded-full border bg-gray-800 text-gray-100 text-sm
-                       min-h-[60px] md:min-h-[80px] max-h-[120px] md:max-h-[150px] placeholder:text-gray-500 border-gray-700 overflow-y-auto
-                       focus:ring-2 focus:ring-blue-500 hover:ring-2 hover:ring-indigo-500 focus:ring-offset-2 focus:border-blue-500
-                       focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full resize-none pl-7 pr-6 py-5 md:pl-8 md:pr-7 md:py-6 rounded-2xl border bg-gray-800 text-gray-100 text-sm
+                       min-h-[68px] md:min-h-[88px] max-h-[120px] md:max-h-[150px] placeholder:text-gray-500 border-gray-700 overflow-y-auto
+                       focus:ring-inset focus:ring-2 focus:ring-blue-500 hover:ring-inset hover:ring-2 hover:ring-indigo-500 focus:border-blue-500
+                       focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors leading-relaxed"
               aria-describedby="chat-input-help"
               aria-label="Type your message"
             />

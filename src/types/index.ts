@@ -33,8 +33,8 @@ export interface TaskOperation {
   tasks?: Task[]
   query_params?: {
     view?: 'today' | 'week' | 'inbox' | 'all'
-    status?: Status
-    priority?: Priority
+    status?: Status | Status[]
+    priority?: Priority | Priority[]
     search?: string
     limit?: number
     offset?: number

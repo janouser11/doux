@@ -34,8 +34,12 @@ export async function POST(request: NextRequest) {
       )
     }
     
-    // Get recent tasks for context (scoped to tenant)
-    const recentTasks = await TaskService.getRecentTasks(5, tenantId)
+    // Get current active tasks for context (scoped to tenant)
+    const activeTasksResponse = await TaskService.getTasks({ 
+      status: ['inbox', 'active'],
+      limit: 10
+    }, tenantId)
+    const recentTasks = activeTasksResponse.tasks
     
     // Conversation loop - let Claude continue until the request is complete
     const MAX_ITERATIONS = 5 // Safety limit
@@ -137,8 +141,48 @@ export async function POST(request: NextRequest) {
                   affectedTasks.push(updatedTask)
                 }
               }
-              // Format result for Claude
-              operationResult = `I've updated ${affectedTasks.length} task${affectedTasks.length > 1 ? 's' : ''}`
+              // Format result with specific completion acknowledgments and remaining tasks
+              if (affectedTasks.length === 1) {
+                const task = affectedTasks[0]
+                if (task.status === 'completed') {
+                  // Get remaining active tasks for context
+                  const remainingTasksResponse = await TaskService.getTasks({ 
+                    status: ['inbox', 'active'],
+                    limit: 5
+                  }, tenantId)
+                  const remainingCount = remainingTasksResponse.total
+                  
+                  if (remainingCount > 0) {
+                    operationResult = `I marked "${task.title}" as done! You have ${remainingCount} task${remainingCount > 1 ? 's' : ''} remaining.`
+                  } else {
+                    operationResult = `I marked "${task.title}" as done! All your tasks are now complete - great work!`
+                  }
+                } else if (operation.tasks[0].priority) {
+                  operationResult = `I updated "${task.title}" to ${task.priority} priority.`
+                } else {
+                  operationResult = `I updated the task "${task.title}".`
+                }
+              } else {
+                const completedTasks = affectedTasks.filter(t => t.status === 'completed')
+                if (completedTasks.length > 0) {
+                  const taskTitles = completedTasks.map(t => `"${t.title}"`).join(', ')
+                  
+                  // Get remaining active tasks for context
+                  const remainingTasksResponse = await TaskService.getTasks({ 
+                    status: ['inbox', 'active'],
+                    limit: 5
+                  }, tenantId)
+                  const remainingCount = remainingTasksResponse.total
+                  
+                  if (remainingCount > 0) {
+                    operationResult = `I marked ${completedTasks.length} task${completedTasks.length > 1 ? 's' : ''} as done: ${taskTitles}. You have ${remainingCount} task${remainingCount > 1 ? 's' : ''} remaining.`
+                  } else {
+                    operationResult = `I marked ${completedTasks.length} task${completedTasks.length > 1 ? 's' : ''} as done: ${taskTitles}. All your tasks are now complete!`
+                  }
+                } else {
+                  operationResult = `I've updated ${affectedTasks.length} tasks.`
+                }
+              }
             }
             break
             
@@ -156,7 +200,12 @@ export async function POST(request: NextRequest) {
             break
             
           case 'query':
-            const queryResult = await TaskService.getTasks(operation.query_params || {}, tenantId)
+            // Default to active tasks if no status specified
+            const queryParams = operation.query_params || {}
+            if (!queryParams.status && !queryParams.view) {
+              queryParams.status = ['inbox', 'active']
+            }
+            const queryResult = await TaskService.getTasks(queryParams, tenantId)
             affectedTasks.push(...queryResult.tasks)
             
             // Format query results clearly for Claude
@@ -180,7 +229,24 @@ export async function POST(request: NextRequest) {
               
               operationResult = `Here are your current tasks:\n${taskList}`
             } else {
-              operationResult = "You don't have any tasks matching that criteria."
+              // Check if this is a general status query vs filtered search
+              const isGeneralStatusQuery = !operation.query_params ||
+                (operation.query_params.status && 
+                 Array.isArray(operation.query_params.status) && 
+                 operation.query_params.status.includes('active') && 
+                 operation.query_params.status.includes('inbox') &&
+                 !operation.query_params.priority &&
+                 !operation.query_params.search &&
+                 !operation.query_params.view) ||
+                // Also handle case with no query params (general "show all" request)
+                (Object.keys(operation.query_params || {}).length === 0 || 
+                 (Object.keys(operation.query_params || {}).length === 1 && operation.query_params.limit))
+              
+              if (isGeneralStatusQuery) {
+                operationResult = "All done! You've completed all your active tasks. Great work staying on top of everything!"
+              } else {
+                operationResult = "No tasks found matching those criteria. Try adjusting your search or check if you have tasks with different priorities or statuses."
+              }
             }
             break
             
@@ -265,9 +331,15 @@ export async function POST(request: NextRequest) {
         console.log(`📝 Operation completed: ${operationResult.substring(0, 100)}...`)
         // Do NOT add this to conversationHistory - it causes Claude to repeat operations
         
-        // End conversation immediately after successful operation
-        finalResponse = claudeResponse.message
-        console.log('✅ Operation completed successfully - ending conversation')
+        // For query operations, return the formatted results instead of Claude's message
+        if (operation.action === 'query') {
+          finalResponse = operationResult
+          console.log('✅ Query operation completed - returning formatted results')
+        } else {
+          // For other operations, return Claude's message
+          finalResponse = claudeResponse.message
+          console.log('✅ Operation completed successfully - ending conversation')
+        }
         break // Exit loop after successful operation
       }
       
