@@ -1,0 +1,379 @@
+/**
+ * TDD Test Suite 1: Desktop Layout Spacing & Proportions Tests
+ * 
+ * These tests verify that the desktop homepage layout has proper spacing,
+ * proportions, and uses screen real estate effectively without looking cramped.
+ */
+
+import React from 'react'
+import { render, screen } from '@testing-library/react'
+import { SessionProvider } from 'next-auth/react'
+import { HomeClient } from '@/components/HomeClient'
+import { Session } from 'next-auth'
+
+// Mock Next.js router
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: jest.fn(),
+    pathname: '/',
+  }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}))
+
+// Mock NextAuth
+jest.mock('next-auth/react', () => ({
+  signIn: jest.fn(),
+  getSession: jest.fn().mockResolvedValue(null),
+  SessionProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}))
+
+// Mock components to avoid dependencies
+jest.mock('@/components/ui/CreditDisplay', () => ({
+  CreditDisplay: () => <div data-testid="credit-display">Mock Credits</div>
+}))
+
+jest.mock('@/components/ui/FeedbackModal', () => ({
+  FeedbackModal: () => <div data-testid="feedback-modal">Mock Feedback</div>
+}))
+
+jest.mock('@/hooks/useTasks', () => ({
+  useTasks: () => ({
+    tasks: [],
+    isLoading: false,
+    error: null,
+    createTask: jest.fn(),
+    updateTask: jest.fn(),
+    deleteTask: jest.fn(),
+  })
+}))
+
+// Mock ScrollIntoView function for ChatInterface
+Object.defineProperty(Element.prototype, 'scrollIntoView', {
+  value: jest.fn(),
+  writable: true,
+})
+
+// Mock localStorage
+const mockLocalStorage = {
+  getItem: jest.fn(),
+  setItem: jest.fn(),
+  removeItem: jest.fn(),
+  clear: jest.fn(),
+}
+Object.defineProperty(window, 'localStorage', {
+  value: mockLocalStorage,
+})
+
+// Mock session data
+const mockSession: Session = {
+  user: {
+    id: '1',
+    tenant_id: 'test-tenant',
+    name: 'Test User',
+    email: 'test@example.com',
+    image: 'https://example.com/avatar.jpg',
+  },
+  expires: '2024-12-31T23:59:59.999Z',
+}
+
+// Mock desktop viewport
+Object.defineProperty(window, 'innerWidth', {
+  writable: true,
+  configurable: true,
+  value: 1440, // Desktop width
+})
+
+Object.defineProperty(window, 'innerHeight', {
+  writable: true,
+  configurable: true,
+  value: 900, // Desktop height
+})
+
+describe('TDD Test Suite 1: Desktop Layout Spacing & Proportions', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockLocalStorage.getItem.mockReturnValue(null)
+    // Set desktop viewport
+    window.innerWidth = 1440
+    window.innerHeight = 900
+  })
+
+  describe('Main Content Area Spacing', () => {
+    test('should have proper content container spacing on desktop', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Main content should have proper desktop spacing
+      const mainContent = screen.getByRole('main')
+      expect(mainContent).toHaveClass('lg:max-w-7xl', 'lg:mx-auto', 'lg:px-6', 'lg:py-6')
+      
+      // Should not feel cramped - adequate padding
+      const contentWrapper = mainContent.querySelector('.lg\\:grid')
+      expect(contentWrapper).toHaveClass('lg:gap-6') // Proper gap between columns
+    })
+
+    test('should have adequate padding around main content area', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Content should have breathing room, not edge-to-edge
+      const mainContent = screen.getByRole('main')
+      const computedStyle = window.getComputedStyle(mainContent)
+      
+      // Should have horizontal padding on desktop
+      expect(mainContent).toHaveClass('lg:px-6') // 1.5rem = 24px padding
+      
+      // Should have vertical padding 
+      expect(mainContent).toHaveClass('lg:py-6') // 1.5rem = 24px padding
+    })
+
+    test('should have proper maximum width constraint for readability', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Content should not stretch full width on very large screens
+      const mainContent = screen.getByRole('main')
+      expect(mainContent).toHaveClass('lg:max-w-7xl') // max-width: 80rem = 1280px
+      expect(mainContent).toHaveClass('lg:mx-auto') // Center the content
+    })
+
+    test('should have proper spacing between header and main content', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      const header = screen.getByRole('banner')
+      const main = screen.getByRole('main')
+      
+      // Header should have proper height
+      expect(header.querySelector('.h-16')).toBeInTheDocument() // 4rem = 64px
+      
+      // Main content should account for header height
+      expect(main).toHaveClass('h-[calc(100vh-4rem)]') // Full height minus header
+    })
+  })
+
+  describe('Typography Spacing & Line Height', () => {
+    test('should have proper line-height for body text', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Check for inline line-height style on root element
+      const rootElement = document.querySelector('.min-h-screen')
+      const hasInlineLineHeight = rootElement && rootElement.style.lineHeight === '1.6'
+      
+      // Also check for computed styles on text elements
+      const textElements = document.querySelectorAll('p, div, span')
+      const hasComputedLineHeight = Array.from(textElements).some(element => {
+        const computedStyle = window.getComputedStyle(element)
+        const lineHeight = parseFloat(computedStyle.lineHeight)
+        const fontSize = parseFloat(computedStyle.fontSize)
+        return lineHeight / fontSize >= 1.4 // Minimum 1.4x line-height for readability
+      })
+      
+      // Should have either inline or computed proper line-height
+      expect(hasInlineLineHeight || hasComputedLineHeight).toBe(true)
+    })
+
+    test('should have adequate margins between text blocks', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Look for elements with proper margin classes
+      const elementsWithMargins = document.querySelectorAll('.mb-2, .mb-3, .mb-4, .mb-6, .mb-8')
+      expect(elementsWithMargins.length).toBeGreaterThan(0)
+    })
+
+    test('should have proper heading hierarchy and spacing', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // H1 should have proper desktop sizing
+      const h1Elements = document.querySelectorAll('h1')
+      h1Elements.forEach(h1 => {
+        expect(h1).toHaveClass('text-xl') // Base size
+        // Should have responsive sizing for desktop
+        const hasDesktopSizing = h1.classList.contains('lg:text-2xl') || 
+                                h1.classList.contains('lg:text-3xl') ||
+                                h1.classList.contains('text-2xl')
+        expect(hasDesktopSizing).toBe(true)
+      })
+    })
+  })
+
+  describe('Grid Layout Proportions', () => {
+    test('should use proper two-column layout proportions on desktop', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Should use CSS Grid with proper column distribution
+      const gridContainer = document.querySelector('.lg\\:grid-cols-5')
+      expect(gridContainer).toBeInTheDocument()
+      
+      // Should have proper gap between columns
+      expect(gridContainer).toHaveClass('lg:gap-6')
+    })
+
+    test('should have proper column sizing for chat and tasks sections', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Chat section should span proper columns (3 out of 5 = 60%)
+      const chatSection = document.querySelector('[class*="lg:col-span-3"]')
+      expect(chatSection).toBeInTheDocument()
+      
+      // Tasks section should span remaining columns (2 out of 5 = 40%)
+      const tasksSection = document.querySelector('[class*="lg:col-span-2"]')
+      expect(tasksSection).toBeInTheDocument()
+    })
+
+    test('should maintain proper aspect ratios for content areas', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Main content should use available height efficiently
+      const main = screen.getByRole('main')
+      expect(main).toHaveClass('h-[calc(100vh-4rem)]') // Full viewport height minus header
+      
+      // Should not have excessive unused space
+      const gridContainer = main.querySelector('.lg\\:grid')
+      expect(gridContainer).toBeInTheDocument()
+    })
+  })
+
+  describe('Visual Hierarchy & Whitespace', () => {
+    test('should have adequate whitespace around interactive elements', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Buttons should have proper spacing
+      const buttons = document.querySelectorAll('button')
+      buttons.forEach(button => {
+        const hasProperSpacing = button.classList.contains('p-2') || 
+                                button.classList.contains('p-3') ||
+                                button.classList.contains('px-4') ||
+                                button.classList.contains('py-2')
+        expect(hasProperSpacing).toBe(true)
+      })
+    })
+
+    test('should have proper section separation and visual grouping', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Header should be visually separated
+      const header = screen.getByRole('banner')
+      expect(header).toHaveClass('border-b') // Bottom border for separation
+      
+      // Main sections should have proper separation
+      const sectionsWithBorders = document.querySelectorAll('.border, .border-b, .border-t, .border-l, .border-r')
+      expect(sectionsWithBorders.length).toBeGreaterThan(0)
+    })
+
+    test('should maintain proper focus states and accessibility spacing', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Interactive elements should have proper focus rings with adequate space
+      const focusableElements = document.querySelectorAll('button, input, textarea')
+      focusableElements.forEach(element => {
+        const hasFocusRing = element.classList.contains('focus:ring-2') ||
+                           element.classList.contains('focus:ring-blue-500') ||
+                           element.classList.contains('focus:outline-none')
+        expect(hasFocusRing).toBe(true)
+      })
+    })
+  })
+
+  describe('Desktop-Specific Layout Optimizations', () => {
+    test('should show both columns simultaneously on desktop', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Mobile navigation should be hidden on desktop
+      const mobileNav = document.querySelector('[role="tablist"]')
+      if (mobileNav) {
+        expect(mobileNav.parentElement).toHaveClass('lg:hidden')
+      }
+      
+      // Desktop layout should show split view
+      const gridLayout = document.querySelector('.lg\\:grid')
+      expect(gridLayout).toBeInTheDocument()
+    })
+
+    test('should utilize available screen width effectively', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Content should not be unnecessarily narrow on desktop
+      const main = screen.getByRole('main')
+      expect(main).toHaveClass('lg:max-w-7xl') // Use up to 1280px width
+      
+      // Should not have excessive unused space on sides
+      const hasProperWidthUtilization = main.classList.contains('lg:px-6') // Some padding, not excessive
+      expect(hasProperWidthUtilization).toBe(true)
+    })
+
+    test('should have appropriate content density for desktop viewing', () => {
+      render(
+        <SessionProvider session={mockSession}>
+          <HomeClient session={mockSession} />
+        </SessionProvider>
+      )
+
+      // Desktop should show more content per screen due to larger viewport
+      const main = screen.getByRole('main')
+      
+      // Should use CSS Grid for efficient space utilization
+      expect(main.querySelector('.lg\\:grid-cols-5')).toBeInTheDocument()
+      
+      // Should have proper gap for content breathing room
+      expect(main.querySelector('.lg\\:gap-6')).toBeInTheDocument()
+    })
+  })
+})

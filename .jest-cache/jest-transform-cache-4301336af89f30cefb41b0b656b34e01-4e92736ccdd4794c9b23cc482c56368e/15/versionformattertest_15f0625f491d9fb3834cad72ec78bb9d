@@ -1,0 +1,46 @@
+b6332c8ad73f444413f14508740fce27
+"use strict";
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+const _versionformatter = require("../../lib/version-formatter");
+describe('Version Formatter', ()=>{
+    test('should format beta versions correctly', ()=>{
+        expect((0, _versionformatter.formatVersionForDisplay)('1.0.0-beta.1')).toBe('v1.0 Beta');
+        expect((0, _versionformatter.formatVersionForDisplay)('2.5.0-beta.3')).toBe('v2.5 Beta');
+        expect((0, _versionformatter.formatVersionForDisplay)('10.15.0-beta.1')).toBe('v10.15 Beta');
+    });
+    test('should format release candidate versions correctly', ()=>{
+        expect((0, _versionformatter.formatVersionForDisplay)('1.0.0-rc.1')).toBe('v1.0 RC');
+        expect((0, _versionformatter.formatVersionForDisplay)('2.3.0-rc.2')).toBe('v2.3 RC');
+    });
+    test('should format development versions correctly', ()=>{
+        expect((0, _versionformatter.formatVersionForDisplay)('1.0.0', 'development')).toBe('v1.0 Dev');
+        expect((0, _versionformatter.formatVersionForDisplay)('3.2.0', 'development')).toBe('v3.2 Dev');
+    });
+    test('should format production versions correctly', ()=>{
+        expect((0, _versionformatter.formatVersionForDisplay)('1.0.0', 'production')).toBe('v1.0');
+        expect((0, _versionformatter.formatVersionForDisplay)('2.5.0', 'production')).toBe('v2.5');
+        expect((0, _versionformatter.formatVersionForDisplay)('1.0.0')).toBe('v1.0') // default environment
+        ;
+    });
+    test('should handle already formatted versions', ()=>{
+        expect((0, _versionformatter.formatVersionForDisplay)('v1.0 Beta')).toBe('v1.0 Beta');
+        expect((0, _versionformatter.formatVersionForDisplay)('Beta v2.0')).toBe('Beta v2.0');
+        expect((0, _versionformatter.formatVersionForDisplay)('v1.5 beta')).toBe('v1.5 beta');
+    });
+    test('should handle edge cases', ()=>{
+        // Single digit versions
+        expect((0, _versionformatter.formatVersionForDisplay)('1.0.0-beta.1')).toBe('v1.0 Beta');
+        // Missing minor version (graceful fallback)
+        expect((0, _versionformatter.formatVersionForDisplay)('1-beta.1')).toBe('v1.0 Beta');
+        // Empty or undefined minor
+        expect((0, _versionformatter.formatVersionForDisplay)('5.0.0-beta.2')).toBe('v5.0 Beta');
+    });
+    test('should prioritize user-friendly formats', ()=>{
+        // The current package.json version should become user-friendly
+        expect((0, _versionformatter.formatVersionForDisplay)('1.0.0-beta.1')).toBe('v1.0 Beta');
+    });
+});
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIi9Vc2Vycy9hamFub3VzZWsvZ2l0aHViL2RvdXgvc3JjL19fdGVzdHNfXy9saWIvdmVyc2lvbi1mb3JtYXR0ZXIudGVzdC50cyJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyBmb3JtYXRWZXJzaW9uRm9yRGlzcGxheSB9IGZyb20gJ0AvbGliL3ZlcnNpb24tZm9ybWF0dGVyJ1xuXG5kZXNjcmliZSgnVmVyc2lvbiBGb3JtYXR0ZXInLCAoKSA9PiB7XG4gIHRlc3QoJ3Nob3VsZCBmb3JtYXQgYmV0YSB2ZXJzaW9ucyBjb3JyZWN0bHknLCAoKSA9PiB7XG4gICAgZXhwZWN0KGZvcm1hdFZlcnNpb25Gb3JEaXNwbGF5KCcxLjAuMC1iZXRhLjEnKSkudG9CZSgndjEuMCBCZXRhJylcbiAgICBleHBlY3QoZm9ybWF0VmVyc2lvbkZvckRpc3BsYXkoJzIuNS4wLWJldGEuMycpKS50b0JlKCd2Mi41IEJldGEnKVxuICAgIGV4cGVjdChmb3JtYXRWZXJzaW9uRm9yRGlzcGxheSgnMTAuMTUuMC1iZXRhLjEnKSkudG9CZSgndjEwLjE1IEJldGEnKVxuICB9KVxuXG4gIHRlc3QoJ3Nob3VsZCBmb3JtYXQgcmVsZWFzZSBjYW5kaWRhdGUgdmVyc2lvbnMgY29ycmVjdGx5JywgKCkgPT4ge1xuICAgIGV4cGVjdChmb3JtYXRWZXJzaW9uRm9yRGlzcGxheSgnMS4wLjAtcmMuMScpKS50b0JlKCd2MS4wIFJDJylcbiAgICBleHBlY3QoZm9ybWF0VmVyc2lvbkZvckRpc3BsYXkoJzIuMy4wLXJjLjInKSkudG9CZSgndjIuMyBSQycpXG4gIH0pXG5cbiAgdGVzdCgnc2hvdWxkIGZvcm1hdCBkZXZlbG9wbWVudCB2ZXJzaW9ucyBjb3JyZWN0bHknLCAoKSA9PiB7XG4gICAgZXhwZWN0KGZvcm1hdFZlcnNpb25Gb3JEaXNwbGF5KCcxLjAuMCcsICdkZXZlbG9wbWVudCcpKS50b0JlKCd2MS4wIERldicpXG4gICAgZXhwZWN0KGZvcm1hdFZlcnNpb25Gb3JEaXNwbGF5KCczLjIuMCcsICdkZXZlbG9wbWVudCcpKS50b0JlKCd2My4yIERldicpXG4gIH0pXG5cbiAgdGVzdCgnc2hvdWxkIGZvcm1hdCBwcm9kdWN0aW9uIHZlcnNpb25zIGNvcnJlY3RseScsICgpID0+IHtcbiAgICBleHBlY3QoZm9ybWF0VmVyc2lvbkZvckRpc3BsYXkoJzEuMC4wJywgJ3Byb2R1Y3Rpb24nKSkudG9CZSgndjEuMCcpXG4gICAgZXhwZWN0KGZvcm1hdFZlcnNpb25Gb3JEaXNwbGF5KCcyLjUuMCcsICdwcm9kdWN0aW9uJykpLnRvQmUoJ3YyLjUnKVxuICAgIGV4cGVjdChmb3JtYXRWZXJzaW9uRm9yRGlzcGxheSgnMS4wLjAnKSkudG9CZSgndjEuMCcpIC8vIGRlZmF1bHQgZW52aXJvbm1lbnRcbiAgfSlcblxuICB0ZXN0KCdzaG91bGQgaGFuZGxlIGFscmVhZHkgZm9ybWF0dGVkIHZlcnNpb25zJywgKCkgPT4ge1xuICAgIGV4cGVjdChmb3JtYXRWZXJzaW9uRm9yRGlzcGxheSgndjEuMCBCZXRhJykpLnRvQmUoJ3YxLjAgQmV0YScpXG4gICAgZXhwZWN0KGZvcm1hdFZlcnNpb25Gb3JEaXNwbGF5KCdCZXRhIHYyLjAnKSkudG9CZSgnQmV0YSB2Mi4wJylcbiAgICBleHBlY3QoZm9ybWF0VmVyc2lvbkZvckRpc3BsYXkoJ3YxLjUgYmV0YScpKS50b0JlKCd2MS41IGJldGEnKVxuICB9KVxuXG4gIHRlc3QoJ3Nob3VsZCBoYW5kbGUgZWRnZSBjYXNlcycsICgpID0+IHtcbiAgICAvLyBTaW5nbGUgZGlnaXQgdmVyc2lvbnNcbiAgICBleHBlY3QoZm9ybWF0VmVyc2lvbkZvckRpc3BsYXkoJzEuMC4wLWJldGEuMScpKS50b0JlKCd2MS4wIEJldGEnKVxuICAgIFxuICAgIC8vIE1pc3NpbmcgbWlub3IgdmVyc2lvbiAoZ3JhY2VmdWwgZmFsbGJhY2spXG4gICAgZXhwZWN0KGZvcm1hdFZlcnNpb25Gb3JEaXNwbGF5KCcxLWJldGEuMScpKS50b0JlKCd2MS4wIEJldGEnKVxuICAgIFxuICAgIC8vIEVtcHR5IG9yIHVuZGVmaW5lZCBtaW5vclxuICAgIGV4cGVjdChmb3JtYXRWZXJzaW9uRm9yRGlzcGxheSgnNS4wLjAtYmV0YS4yJykpLnRvQmUoJ3Y1LjAgQmV0YScpXG4gIH0pXG5cbiAgdGVzdCgnc2hvdWxkIHByaW9yaXRpemUgdXNlci1mcmllbmRseSBmb3JtYXRzJywgKCkgPT4ge1xuICAgIC8vIFRoZSBjdXJyZW50IHBhY2thZ2UuanNvbiB2ZXJzaW9uIHNob3VsZCBiZWNvbWUgdXNlci1mcmllbmRseVxuICAgIGV4cGVjdChmb3JtYXRWZXJzaW9uRm9yRGlzcGxheSgnMS4wLjAtYmV0YS4xJykpLnRvQmUoJ3YxLjAgQmV0YScpXG4gIH0pXG59KSJdLCJuYW1lcyI6WyJkZXNjcmliZSIsInRlc3QiLCJleHBlY3QiLCJmb3JtYXRWZXJzaW9uRm9yRGlzcGxheSIsInRvQmUiXSwibWFwcGluZ3MiOiI7Ozs7a0NBQXdDO0FBRXhDQSxTQUFTLHFCQUFxQjtJQUM1QkMsS0FBSyx5Q0FBeUM7UUFDNUNDLE9BQU9DLElBQUFBLHlDQUF1QixFQUFDLGlCQUFpQkMsSUFBSSxDQUFDO1FBQ3JERixPQUFPQyxJQUFBQSx5Q0FBdUIsRUFBQyxpQkFBaUJDLElBQUksQ0FBQztRQUNyREYsT0FBT0MsSUFBQUEseUNBQXVCLEVBQUMsbUJBQW1CQyxJQUFJLENBQUM7SUFDekQ7SUFFQUgsS0FBSyxzREFBc0Q7UUFDekRDLE9BQU9DLElBQUFBLHlDQUF1QixFQUFDLGVBQWVDLElBQUksQ0FBQztRQUNuREYsT0FBT0MsSUFBQUEseUNBQXVCLEVBQUMsZUFBZUMsSUFBSSxDQUFDO0lBQ3JEO0lBRUFILEtBQUssZ0RBQWdEO1FBQ25EQyxPQUFPQyxJQUFBQSx5Q0FBdUIsRUFBQyxTQUFTLGdCQUFnQkMsSUFBSSxDQUFDO1FBQzdERixPQUFPQyxJQUFBQSx5Q0FBdUIsRUFBQyxTQUFTLGdCQUFnQkMsSUFBSSxDQUFDO0lBQy9EO0lBRUFILEtBQUssK0NBQStDO1FBQ2xEQyxPQUFPQyxJQUFBQSx5Q0FBdUIsRUFBQyxTQUFTLGVBQWVDLElBQUksQ0FBQztRQUM1REYsT0FBT0MsSUFBQUEseUNBQXVCLEVBQUMsU0FBUyxlQUFlQyxJQUFJLENBQUM7UUFDNURGLE9BQU9DLElBQUFBLHlDQUF1QixFQUFDLFVBQVVDLElBQUksQ0FBQyxRQUFRLHNCQUFzQjs7SUFDOUU7SUFFQUgsS0FBSyw0Q0FBNEM7UUFDL0NDLE9BQU9DLElBQUFBLHlDQUF1QixFQUFDLGNBQWNDLElBQUksQ0FBQztRQUNsREYsT0FBT0MsSUFBQUEseUNBQXVCLEVBQUMsY0FBY0MsSUFBSSxDQUFDO1FBQ2xERixPQUFPQyxJQUFBQSx5Q0FBdUIsRUFBQyxjQUFjQyxJQUFJLENBQUM7SUFDcEQ7SUFFQUgsS0FBSyw0QkFBNEI7UUFDL0Isd0JBQXdCO1FBQ3hCQyxPQUFPQyxJQUFBQSx5Q0FBdUIsRUFBQyxpQkFBaUJDLElBQUksQ0FBQztRQUVyRCw0Q0FBNEM7UUFDNUNGLE9BQU9DLElBQUFBLHlDQUF1QixFQUFDLGFBQWFDLElBQUksQ0FBQztRQUVqRCwyQkFBMkI7UUFDM0JGLE9BQU9DLElBQUFBLHlDQUF1QixFQUFDLGlCQUFpQkMsSUFBSSxDQUFDO0lBQ3ZEO0lBRUFILEtBQUssMkNBQTJDO1FBQzlDLCtEQUErRDtRQUMvREMsT0FBT0MsSUFBQUEseUNBQXVCLEVBQUMsaUJBQWlCQyxJQUFJLENBQUM7SUFDdkQ7QUFDRiJ9

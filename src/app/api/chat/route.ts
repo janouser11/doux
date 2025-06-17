@@ -37,35 +37,80 @@ export async function POST(request: NextRequest) {
     // Get recent tasks for context (scoped to tenant)
     const recentTasks = await TaskService.getRecentTasks(5, tenantId)
     
-    let claudeResponse
-    let operation: TaskOperation | undefined
+    // Conversation loop - let Claude continue until the request is complete
+    const MAX_ITERATIONS = 5 // Safety limit
+    let iteration = 0
+    let conversationHistory: Array<{ role: 'user' | 'assistant', content: string }> = [
+      { role: 'user', content: message }
+    ]
+    let allAffectedTasks: Task[] = []
+    let finalResponse = ''
     
-    try {
-      // Try Claude API first (with credit checking)
-      claudeResponse = await processMessage(message, recentTasks, timezone, tenantId)
-      operation = claudeResponse.operation
-    } catch (error) {
-      console.error('Claude API failed, using fallback:', error)
+    while (iteration < MAX_ITERATIONS) {
+      iteration++
+      console.log(`\n🔄 CONVERSATION ITERATION ${iteration}`)
       
-      // Fallback to basic keyword parsing
-      operation = parseBasicKeywords(message) || undefined
-      claudeResponse = {
-        message: operation 
-          ? 'I understood your request and will process it.'
-          : "I'm having trouble understanding that request. Try something like 'create task' or 'show today's tasks'.",
-      }
-    }
-    
-    const affectedTasks: Task[] = []
-    let operationType: 'create' | 'update' | 'delete' | 'query' | 'none' = 'none'
-    
-    // Execute the operation
-    if (operation) {
-      operationType = operation.action as any
+      let claudeResponse
+      let operation: TaskOperation | undefined
       
       try {
-        switch (operation.action) {
-          case 'create':
+        // Call Claude with conversation history
+        console.log('=== CALLING CLAUDE API ===')
+        console.log('Conversation turns:', conversationHistory.length)
+        console.log('Recent tasks count:', recentTasks.length)
+        
+        // Add timeout protection (30 seconds)
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Claude API timeout')), 30000)
+        )
+        
+        // For subsequent iterations, pass the conversation history
+        const claudeMessages = iteration === 1 
+          ? conversationHistory[0].content  // First iteration - just the user message
+          : conversationHistory             // Subsequent - full conversation history
+        
+        claudeResponse = await Promise.race([
+          processMessage(
+            iteration === 1 ? message : conversationHistory, 
+            recentTasks, 
+            timezone, 
+            tenantId
+          ),
+          timeoutPromise
+        ]) as any
+        
+        operation = claudeResponse.operation
+        console.log('=== CLAUDE API SUCCESS ===')
+        console.log('Claude response message:', claudeResponse.message)
+        console.log('Operation:', operation)
+        
+        // Add Claude's response to conversation history
+        conversationHistory.push({ role: 'assistant', content: claudeResponse.message })
+        
+      } catch (error) {
+        console.error('=== CLAUDE API FAILED ===', error)
+        break // Exit loop on API failure
+      }
+    
+      // Check if Claude is done (no operation = conversation complete)
+      if (!operation) {
+        console.log('✅ Claude has completed the request (no more operations)')
+        finalResponse = claudeResponse.message
+        break // Exit loop - Claude is done
+      }
+      
+      // Execute the operation and format results for Claude
+      const affectedTasks: Task[] = []
+      let operationType: 'create' | 'update' | 'delete' | 'query' | 'none' = 'none'
+      let operationResult = ''
+      
+      // Execute the operation
+      if (operation) {
+        operationType = operation.action as any
+        
+        try {
+          switch (operation.action) {
+            case 'create':
             if (operation.tasks) {
               for (const task of operation.tasks) {
                 const createdTask = await TaskService.createTask({
@@ -78,6 +123,9 @@ export async function POST(request: NextRequest) {
                 }, tenantId)
                 affectedTasks.push(createdTask)
               }
+              // Format result for Claude
+              const taskTitles = affectedTasks.map(t => `"${t.title}"`).join(', ')
+              operationResult = `I've successfully added ${affectedTasks.length} task${affectedTasks.length > 1 ? 's' : ''}: ${taskTitles}`
             }
             break
             
@@ -89,6 +137,8 @@ export async function POST(request: NextRequest) {
                   affectedTasks.push(updatedTask)
                 }
               }
+              // Format result for Claude
+              operationResult = `I've updated ${affectedTasks.length} task${affectedTasks.length > 1 ? 's' : ''}`
             }
             break
             
@@ -100,6 +150,8 @@ export async function POST(request: NextRequest) {
                   affectedTasks.push(task)
                 }
               }
+              // Format result for Claude
+              operationResult = `I've deleted ${affectedTasks.length} task${affectedTasks.length > 1 ? 's' : ''}`
             }
             break
             
@@ -107,9 +159,9 @@ export async function POST(request: NextRequest) {
             const queryResult = await TaskService.getTasks(operation.query_params || {}, tenantId)
             affectedTasks.push(...queryResult.tasks)
             
-            // Format query results for chat display
+            // Format query results clearly for Claude
             if (queryResult.tasks.length > 0) {
-              const taskList = queryResult.tasks.map((task, index) => {
+              const taskList = queryResult.tasks.map((task) => {
                 // Simple status indicator  
                 const statusIndicator = task.status === 'completed' ? '✓' : 
                                       task.status === 'active' ? '→' : '•'
@@ -118,7 +170,7 @@ export async function POST(request: NextRequest) {
                 const priorityIndicator = task.priority === 'urgent' ? ' [URGENT]' : 
                                         task.priority === 'high' ? ' [HIGH]' : ''
                 
-                let taskInfo = `${index + 1}. ${statusIndicator} ${task.title}${priorityIndicator}`
+                let taskInfo = `${statusIndicator} ${task.title}${priorityIndicator}`
                 if (task.due_date) {
                   const dueDate = new Date(task.due_date).toLocaleDateString()
                   taskInfo += ` (due: ${dueDate})`
@@ -126,13 +178,9 @@ export async function POST(request: NextRequest) {
                 return taskInfo
               }).join('\n')
               
-              // Combine Claude's personalized intro with formatted task list
-              const existingMessage = claudeResponse.message || ""
-              claudeResponse.message = existingMessage + "\n\n" + taskList
+              operationResult = `Here are your current tasks:\n${taskList}`
             } else {
-              // Append a helpful message about having no tasks
-              const existingMessage = claudeResponse.message || "I checked your tasks for you."
-              claudeResponse.message = existingMessage + "\n\nYou don't have any tasks matching that criteria. Looks like you're all caught up!"
+              operationResult = "You don't have any tasks matching that criteria."
             }
             break
             
@@ -203,19 +251,35 @@ export async function POST(request: NextRequest) {
           }
         }
         
-        return NextResponse.json(
-          { error: 'internal_error', message: 'Failed to execute task operation' },
-          { status: 500 }
-        )
+        console.error('Operation execution failed, exiting conversation loop')
+        finalResponse = 'I encountered an error processing that operation. ' + (dbError instanceof Error ? dbError.message : String(dbError))
+        break // Exit loop on operation failure
       }
+      
+      // Add operation results to all affected tasks
+      allAffectedTasks.push(...affectedTasks)
+      
+      // Send operation results back to Claude as next user message
+      if (operationResult) {
+        conversationHistory.push({ role: 'user', content: operationResult })
+        console.log(`📝 Sending operation result to Claude: ${operationResult.substring(0, 100)}...`)
+      }
+      
+      // Track the last successful response
+      finalResponse = claudeResponse.message
     }
     
+    } // End of conversation loop
+    
+    console.log(`\n🎉 CONVERSATION COMPLETE after ${iteration} iteration(s)`)
+    console.log(`Total affected tasks: ${allAffectedTasks.length}`)
+    
     const response: ChatResponse = {
-      response: claudeResponse.message,
+      response: finalResponse,
       operation: {
-        type: operationType,
-        affected_tasks: affectedTasks,
-        count: affectedTasks.length,
+        type: allAffectedTasks.length > 0 ? 'create' : 'none', // Simplified for now
+        affected_tasks: allAffectedTasks,
+        count: allAffectedTasks.length,
       },
       conversation_id: conversation_id || uuidv4(),
     }

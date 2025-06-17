@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run *)",
+      "Bash(npm install *)",
+      "Bash(npm ci)",
+      "Bash(npm test *)",
+      "Bash(npm build)",
+      "Bash(npm start)",
+      "Bash(npm lint)",
+      "Bash(npm typecheck)",
+      "Bash(npm audit)",
+      "Bash(npm outdated)",
+      "Bash(echo *)",
+      "Bash(curl *)",
+      "Bash(curl -s *)",
+      "Bash(curl -X GET *)",
+      "Bash(curl -s -X GET *)",
+      "Bash(ls *)",
+      "Bash(pwd)",
+      "Bash(whoami)",
+      "Bash(node --version)",
+      "Bash(npm --version)",
+      "Bash(git status)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git branch *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(grep *)",
+      "Bash(find *)",
+      "Bash(which *)",
+      "Bash(ps aux)",
+      "Bash(netstat *)",
+      "Bash(lsof *)",
+      "Bash(df -h)",
+      "Bash(du -h *)",
+      "Bash(chmod +x *)"
+    ]
+  }
+}

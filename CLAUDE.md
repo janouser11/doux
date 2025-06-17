@@ -11,13 +11,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Keep commit messages professional and concise
 
 **Branch Management**:
+- **AUTOMATED PROTECTION**: Git hooks prevent direct pushes to `main` branch
 - ONLY use `dev` and `main` branches (no staging branch exists)
 - Always create feature branches from `dev`, not `main`
 - Use PRs for merging: feature → dev → main
-- **CRITICAL**: Never push directly to `main` - always use PRs from `dev`
+- **ENFORCED**: Direct pushes to `main` are blocked by pre-push hooks
 - **NEVER DELETE**: Do not delete `dev` or `main` branches under any circumstances
-- When merging PRs, do NOT use `--delete-branch` flag for `dev` or `main`
-- If GitHub Pro is available, enable branch protection rules for `main`
+- Emergency hotfixes: Use `git push --no-verify` (NOT RECOMMENDED)
+- **AUTO-SETUP**: Run `npm run git:setup` to configure branch protection
 
 **CI/CD Pipeline**: 
 - Single workflow in `.github/workflows/ci.yml` enforces proper test → build → deploy order
@@ -62,6 +63,17 @@ npm run dev:test     # Start test server on port 3001
 
 ```bash
 npm run deploy       # Automated deployment: dev → CI/CD → main → production
+```
+
+**Git Workflow:**
+
+```bash
+npm run git:setup           # Initial setup of branch protection and hooks
+npm run git:start-feature   # Start new feature branch from dev
+npm run git:finish-feature  # Merge feature branch to dev
+npm run git:create-pr       # Create PR from dev to main
+npm run git:sync            # Sync dev branch with main
+npm run git:status          # Show workflow status and available commands
 ```
 
 **Database:**
@@ -424,15 +436,16 @@ gh run view <run-id> --log-failed
 
 ### Standard Workflow
 
-1. **Database First**: Set up Supabase and run `database.sql`
-2. **Environment**: Copy `.env.example` to both `.env.local` and `.env.test`
-3. **Test Setup**: Run `npm run test:ci` to verify test infrastructure
-4. **Local Development**: `npm run dev` and test with sample tasks
-5. **API Testing**: Use chat interface to test Claude integration
-6. **E2E Testing**: Run `npm run test:e2e` for full workflow validation
-7. **Type Safety**: Run `npm run typecheck` before commits
-8. **Preview**: Create PR to merge to `dev` branch for preview testing
-9. **Production**: Create PR to merge `dev` to `main` for production deployment
+1. **Initial Setup**: Run `npm run git:setup` to configure branch protection
+2. **Database Setup**: Set up Supabase and run `database.sql`
+3. **Environment**: Copy `.env.example` to both `.env.local` and `.env.test`
+4. **Start Feature**: `npm run git:start-feature my-feature-name`
+5. **Development**: Make changes, commit to feature branch
+6. **Finish Feature**: `npm run git:finish-feature` (merges to dev)
+7. **Testing**: Run `npm run test:ci` and `npm run test:e2e`
+8. **Type Safety**: Run `npm run typecheck` before PR
+9. **Create PR**: `npm run git:create-pr` (dev → main)
+10. **Production**: Merge PR to deploy to production
 
 ## Common Tasks
 
@@ -515,28 +528,52 @@ gh run view <run-id> --log-failed
 
 ## Quick Reference
 
-### Common Commands
+### Git Workflow Commands
 ```bash
-# Start development
-git checkout dev
-npm run dev
+# Setup (run once)
+npm run git:setup
 
+# Feature development
+npm run git:start-feature my-feature    # Start new feature
+# ... make changes and commit ...
+npm run git:finish-feature              # Merge to dev
+
+# Create PR and deploy
+npm run git:create-pr                   # Create dev → main PR
+# ... merge PR on GitHub for production deployment ...
+
+# Maintenance
+npm run git:sync                        # Sync dev with main
+npm run git:status                      # Check workflow status
+```
+
+### Development Commands
+```bash
 # Run tests
 npm run test:ci      # All tests with coverage
 npm run typecheck    # TypeScript checks
 npm run lint         # ESLint
 
-# Create feature
-git checkout -b feature/my-feature
-
-# Deploy to preview
-git checkout dev
-git merge feature/my-feature
-git push
-
-# Deploy to production (via PR)
-# Create PR: dev → main on GitHub
+# Local development
+npm run dev          # Start development server
 ```
+
+### Troubleshooting Git Workflow
+
+**"Direct push to main blocked" error:**
+- Expected behavior - hooks are working correctly
+- Use `npm run git:create-pr` instead
+- Emergency only: `git push --no-verify`
+
+**Git hooks not working:**
+- Re-run: `npm run git:setup`
+- Check: `.git/hooks/pre-push` exists and is executable
+- Manual copy: `cp .githooks/pre-push .git/hooks/pre-push`
+
+**Feature branch conflicts:**
+- Sync first: `npm run git:sync`
+- Then start feature: `npm run git:start-feature`
+- Or manually: `git checkout dev && git pull && git merge origin/main`
 
 ## 🚧 FUTURE FEATURE: Multi-Tenant Architecture
 

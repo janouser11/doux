@@ -116,7 +116,7 @@ describe('Claude Integration', () => {
       // Verify Claude API was called with correct parameters
       expect(mockCreate).toHaveBeenCalledWith(
         expect.objectContaining({
-          model: 'claude-3-5-haiku-20241022',
+          model: 'claude-sonnet-4-20250514',
           max_tokens: 1000,
           system: expect.stringContaining('task management assistant'),
           messages: [{ role: 'user', content: 'create a task to buy groceries tomorrow' }],

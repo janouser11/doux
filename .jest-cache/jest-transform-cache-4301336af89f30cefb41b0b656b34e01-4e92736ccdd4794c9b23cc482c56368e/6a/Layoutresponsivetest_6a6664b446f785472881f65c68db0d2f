@@ -1,0 +1,345 @@
+e59b0459f0982f860d72c8247f536a57
+/**
+ * TDD Test Suite 2: Layout & Responsive Design Tests
+ * 
+ * These tests verify that there are no black spaces on sides of main content
+ * and that the layout is fully responsive across different screen sizes.
+ */ "use strict";
+// Mock Next.js router
+jest.mock('next/navigation', ()=>({
+        useRouter: ()=>({
+                push: jest.fn(),
+                pathname: '/'
+            }),
+        usePathname: ()=>'/'
+    }));
+// Mock components to avoid dependencies
+jest.mock('@/components/ui/CreditDisplay', ()=>({
+        CreditDisplay: ()=>/*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                "data-testid": "credit-display",
+                children: "Mock Credits"
+            })
+    }));
+jest.mock('@/components/ui/FeedbackModal', ()=>({
+        FeedbackModal: ()=>/*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                "data-testid": "feedback-modal",
+                children: "Mock Feedback"
+            })
+    }));
+Object.defineProperty(exports, "__esModule", {
+    value: true
+});
+const _jsxruntime = require("react/jsx-runtime");
+const _react = /*#__PURE__*/ _interop_require_default(require("react"));
+const _react1 = require("@testing-library/react");
+const _react2 = require("next-auth/react");
+const _AppLayout = require("../../components/layout/AppLayout");
+function _interop_require_default(obj) {
+    return obj && obj.__esModule ? obj : {
+        default: obj
+    };
+}
+// Mock session data
+const mockSession = {
+    user: {
+        id: '1',
+        tenant_id: 'test-tenant',
+        name: 'Test User',
+        email: 'test@example.com',
+        image: 'https://example.com/avatar.jpg'
+    },
+    expires: '2024-12-31T23:59:59.999Z'
+};
+// Helper to simulate window resize
+const mockWindowResize = (width, height = 768)=>{
+    Object.defineProperty(window, 'innerWidth', {
+        writable: true,
+        configurable: true,
+        value: width
+    });
+    Object.defineProperty(window, 'innerHeight', {
+        writable: true,
+        configurable: true,
+        value: height
+    });
+    window.dispatchEvent(new Event('resize'));
+};
+describe('TDD Test Suite 2: Layout & Responsive Design', ()=>{
+    beforeEach(()=>{
+        // Reset window size before each test
+        mockWindowResize(1024, 768);
+    });
+    describe('Full-Width Layout', ()=>{
+        test('should have no black spaces on sides - container should use full width', ()=>{
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            const mainElement = _react1.screen.getByRole('main');
+            // Main element should have full-width background
+            expect(mainElement).toHaveClass('bg-gray-50', 'dark:bg-gray-900');
+            // Should not have fixed width that causes black spaces
+            expect(mainElement).not.toHaveClass('max-w-4xl', 'max-w-6xl', 'max-w-screen-lg');
+            // Should use proper responsive classes for full width
+            expect(mainElement).toHaveClass('flex-1', 'overflow-hidden');
+        });
+        test('should use proper container sizing for content area', ()=>{
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            const contentContainer = _react1.screen.getByRole('main').firstChild;
+            // Content container should have proper responsive grid classes
+            expect(contentContainer).toHaveClass('lg:max-w-7xl', 'lg:mx-auto');
+            // Should use CSS Grid for desktop layout
+            expect(contentContainer).toHaveClass('lg:grid', 'lg:grid-cols-5');
+            // Should have proper spacing
+            expect(contentContainer).toHaveClass('lg:gap-6', 'lg:px-6', 'lg:py-6');
+        });
+        test('should have proper header width without black spaces', ()=>{
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            const header = _react1.screen.getByRole('banner');
+            // Header should span full width with background
+            expect(header).toHaveClass('bg-white', 'dark:bg-gray-800');
+            expect(header).toHaveClass('border-b', 'border-gray-200', 'dark:border-gray-700');
+            // Header content should have constrained width
+            const headerContent = header.querySelector('.max-w-7xl');
+            expect(headerContent).not.toBeNull();
+            expect(headerContent).toHaveClass('mx-auto', 'px-4', 'sm:px-6', 'lg:px-8');
+        });
+    });
+    describe('Mobile Responsive Layout', ()=>{
+        test('should display mobile navigation on small screens', ()=>{
+            mockWindowResize(375) // Mobile width
+            ;
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            // Mobile navigation should be visible
+            const mobileNav = _react1.screen.getByRole('tablist');
+            expect(mobileNav).toBeInTheDocument();
+            expect(mobileNav).toHaveAttribute('aria-label', 'Main navigation');
+            // Should have proper mobile navigation styling
+            expect(mobileNav).toHaveClass('bg-white', 'dark:bg-gray-800');
+            expect(mobileNav).toHaveClass('border-b', 'border-gray-200', 'dark:border-gray-700');
+        });
+        test('should have proper mobile tab styling and accessibility', ()=>{
+            mockWindowResize(375) // Mobile width
+            ;
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            const chatTab = _react1.screen.getByRole('tab', {
+                name: /chat/i
+            });
+            const tasksTab = _react1.screen.getByRole('tab', {
+                name: /tasks/i
+            });
+            // Should have proper accessibility attributes
+            expect(chatTab).toHaveAttribute('aria-selected', 'true');
+            expect(chatTab).toHaveAttribute('aria-controls', 'chat-panel');
+            expect(tasksTab).toHaveAttribute('aria-selected', 'false');
+            expect(tasksTab).toHaveAttribute('aria-controls', 'tasks-panel');
+            // Should have minimum touch target size (44px)
+            expect(chatTab).toHaveClass('min-h-[44px]');
+            expect(tasksTab).toHaveClass('min-h-[44px]');
+            // Should have proper responsive heights
+            expect(chatTab.parentElement).toHaveClass('h-12', 'md:h-14');
+        });
+        test('should adjust content height for mobile navigation', ()=>{
+            mockWindowResize(375) // Mobile width
+            ;
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            const contentContainer = _react1.screen.getByRole('main').firstChild;
+            // Should account for header + mobile nav height
+            expect(contentContainer).toHaveClass('h-[calc(100vh-7rem)]', 'md:h-[calc(100vh-7.5rem)]');
+        });
+    });
+    describe('Desktop Layout', ()=>{
+        test('should hide mobile navigation on desktop', ()=>{
+            mockWindowResize(1280) // Desktop width
+            ;
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            // Mobile navigation should not be visible on desktop
+            const mobileNav = _react1.screen.queryByRole('tablist');
+            expect(mobileNav).not.toBeInTheDocument();
+        });
+        test('should use grid layout for desktop content', ()=>{
+            mockWindowResize(1280) // Desktop width
+            ;
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            const contentContainer = _react1.screen.getByRole('main').firstChild;
+            // Desktop should use full height minus header only
+            expect(contentContainer).toHaveClass('h-[calc(100vh-4rem)]');
+            // Should use CSS Grid layout
+            expect(contentContainer).toHaveClass('lg:grid', 'lg:grid-cols-5');
+            expect(contentContainer).toHaveClass('lg:gap-6');
+        });
+    });
+    describe('Background and Spacing', ()=>{
+        test('should have consistent background colors without gaps', ()=>{
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            const rootContainer = _react1.screen.getByRole('main').closest('.min-h-screen');
+            const mainElement = _react1.screen.getByRole('main');
+            // Root container should have full viewport coverage
+            expect(rootContainer).toHaveClass('min-h-screen', 'h-screen');
+            expect(rootContainer).toHaveClass('bg-gray-50', 'dark:bg-gray-900');
+            // Main element should inherit background
+            expect(mainElement).toHaveClass('bg-gray-50', 'dark:bg-gray-900');
+            // Should prevent overflow that could cause black spaces
+            expect(rootContainer).toHaveClass('overflow-hidden');
+        });
+        test('should have proper content padding and margins', ()=>{
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            const contentContainer = _react1.screen.getByRole('main').firstChild;
+            // Should have responsive padding
+            expect(contentContainer).toHaveClass('lg:px-6', 'lg:py-6');
+            // Should center content on larger screens
+            expect(contentContainer).toHaveClass('lg:mx-auto');
+            expect(contentContainer).toHaveClass('lg:max-w-7xl');
+        });
+    });
+    describe('Viewport Handling', ()=>{
+        test('should handle viewport height correctly on mobile devices', ()=>{
+            mockWindowResize(375, 667) // iPhone SE
+            ;
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            const rootContainer = _react1.screen.getByRole('main').closest('.min-h-screen');
+            // Should always cover full viewport
+            expect(rootContainer).toHaveClass('h-screen');
+            expect(rootContainer).toHaveClass('min-h-screen');
+            // Should prevent any scrolling on root
+            expect(rootContainer).toHaveClass('overflow-hidden');
+        });
+        test('should handle viewport height correctly on desktop devices', ()=>{
+            mockWindowResize(1920, 1080) // Desktop FHD
+            ;
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            const rootContainer = _react1.screen.getByRole('main').closest('.min-h-screen');
+            // Should always cover full viewport
+            expect(rootContainer).toHaveClass('h-screen');
+            expect(rootContainer).toHaveClass('min-h-screen');
+            // Should prevent any scrolling on root
+            expect(rootContainer).toHaveClass('overflow-hidden');
+        });
+        test('should prevent horizontal scrolling', ()=>{
+            (0, _react1.render)(/*#__PURE__*/ (0, _jsxruntime.jsx)(_react2.SessionProvider, {
+                session: mockSession,
+                children: /*#__PURE__*/ (0, _jsxruntime.jsx)(_AppLayout.AppLayout, {
+                    session: mockSession,
+                    children: /*#__PURE__*/ (0, _jsxruntime.jsx)("div", {
+                        "data-testid": "main-content",
+                        children: "Test Content"
+                    })
+                })
+            }));
+            const rootContainer = _react1.screen.getByRole('main').closest('.min-h-screen');
+            // Should use flexbox for vertical layout
+            expect(rootContainer).toHaveClass('flex', 'flex-col');
+            // Main content should be flex-1 to fill remaining space
+            expect(_react1.screen.getByRole('main')).toHaveClass('flex-1');
+            // Should prevent overflow
+            expect(rootContainer).toHaveClass('overflow-hidden');
+        });
+    });
+});
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIi9Vc2Vycy9hamFub3VzZWsvZ2l0aHViL2RvdXgvc3JjL19fdGVzdHNfXy9jb21wb25lbnRzL0xheW91dC5yZXNwb25zaXZlLnRlc3QudHN4Il0sInNvdXJjZXNDb250ZW50IjpbIi8qKlxuICogVEREIFRlc3QgU3VpdGUgMjogTGF5b3V0ICYgUmVzcG9uc2l2ZSBEZXNpZ24gVGVzdHNcbiAqIFxuICogVGhlc2UgdGVzdHMgdmVyaWZ5IHRoYXQgdGhlcmUgYXJlIG5vIGJsYWNrIHNwYWNlcyBvbiBzaWRlcyBvZiBtYWluIGNvbnRlbnRcbiAqIGFuZCB0aGF0IHRoZSBsYXlvdXQgaXMgZnVsbHkgcmVzcG9uc2l2ZSBhY3Jvc3MgZGlmZmVyZW50IHNjcmVlbiBzaXplcy5cbiAqL1xuXG5pbXBvcnQgUmVhY3QgZnJvbSAncmVhY3QnXG5pbXBvcnQgeyByZW5kZXIsIHNjcmVlbiB9IGZyb20gJ0B0ZXN0aW5nLWxpYnJhcnkvcmVhY3QnXG5pbXBvcnQgeyBTZXNzaW9uUHJvdmlkZXIgfSBmcm9tICduZXh0LWF1dGgvcmVhY3QnXG5pbXBvcnQgeyBBcHBMYXlvdXQgfSBmcm9tICdAL2NvbXBvbmVudHMvbGF5b3V0L0FwcExheW91dCdcbmltcG9ydCB7IFNlc3Npb24gfSBmcm9tICduZXh0LWF1dGgnXG5cbi8vIE1vY2sgTmV4dC5qcyByb3V0ZXJcbmplc3QubW9jaygnbmV4dC9uYXZpZ2F0aW9uJywgKCkgPT4gKHtcbiAgdXNlUm91dGVyOiAoKSA9PiAoe1xuICAgIHB1c2g6IGplc3QuZm4oKSxcbiAgICBwYXRobmFtZTogJy8nLFxuICB9KSxcbiAgdXNlUGF0aG5hbWU6ICgpID0+ICcvJyxcbn0pKVxuXG4vLyBNb2NrIGNvbXBvbmVudHMgdG8gYXZvaWQgZGVwZW5kZW5jaWVzXG5qZXN0Lm1vY2soJ0AvY29tcG9uZW50cy91aS9DcmVkaXREaXNwbGF5JywgKCkgPT4gKHtcbiAgQ3JlZGl0RGlzcGxheTogKCkgPT4gPGRpdiBkYXRhLXRlc3RpZD1cImNyZWRpdC1kaXNwbGF5XCI+TW9jayBDcmVkaXRzPC9kaXY+XG59KSlcblxuamVzdC5tb2NrKCdAL2NvbXBvbmVudHMvdWkvRmVlZGJhY2tNb2RhbCcsICgpID0+ICh7XG4gIEZlZWRiYWNrTW9kYWw6ICgpID0+IDxkaXYgZGF0YS10ZXN0aWQ9XCJmZWVkYmFjay1tb2RhbFwiPk1vY2sgRmVlZGJhY2s8L2Rpdj5cbn0pKVxuXG4vLyBNb2NrIHNlc3Npb24gZGF0YVxuY29uc3QgbW9ja1Nlc3Npb246IFNlc3Npb24gPSB7XG4gIHVzZXI6IHtcbiAgICBpZDogJzEnLFxuICAgIHRlbmFudF9pZDogJ3Rlc3QtdGVuYW50JyxcbiAgICBuYW1lOiAnVGVzdCBVc2VyJyxcbiAgICBlbWFpbDogJ3Rlc3RAZXhhbXBsZS5jb20nLFxuICAgIGltYWdlOiAnaHR0cHM6Ly9leGFtcGxlLmNvbS9hdmF0YXIuanBnJyxcbiAgfSxcbiAgZXhwaXJlczogJzIwMjQtMTItMzFUMjM6NTk6NTkuOTk5WicsXG59XG5cbi8vIEhlbHBlciB0byBzaW11bGF0ZSB3aW5kb3cgcmVzaXplXG5jb25zdCBtb2NrV2luZG93UmVzaXplID0gKHdpZHRoOiBudW1iZXIsIGhlaWdodDogbnVtYmVyID0gNzY4KSA9PiB7XG4gIE9iamVjdC5kZWZpbmVQcm9wZXJ0eSh3aW5kb3csICdpbm5lcldpZHRoJywge1xuICAgIHdyaXRhYmxlOiB0cnVlLFxuICAgIGNvbmZpZ3VyYWJsZTogdHJ1ZSxcbiAgICB2YWx1ZTogd2lkdGgsXG4gIH0pXG4gIE9iamVjdC5kZWZpbmVQcm9wZXJ0eSh3aW5kb3csICdpbm5lckhlaWdodCcsIHtcbiAgICB3cml0YWJsZTogdHJ1ZSxcbiAgICBjb25maWd1cmFibGU6IHRydWUsXG4gICAgdmFsdWU6IGhlaWdodCxcbiAgfSlcbiAgd2luZG93LmRpc3BhdGNoRXZlbnQobmV3IEV2ZW50KCdyZXNpemUnKSlcbn1cblxuZGVzY3JpYmUoJ1RERCBUZXN0IFN1aXRlIDI6IExheW91dCAmIFJlc3BvbnNpdmUgRGVzaWduJywgKCkgPT4ge1xuICBiZWZvcmVFYWNoKCgpID0+IHtcbiAgICAvLyBSZXNldCB3aW5kb3cgc2l6ZSBiZWZvcmUgZWFjaCB0ZXN0XG4gICAgbW9ja1dpbmRvd1Jlc2l6ZSgxMDI0LCA3NjgpXG4gIH0pXG5cbiAgZGVzY3JpYmUoJ0Z1bGwtV2lkdGggTGF5b3V0JywgKCkgPT4ge1xuICAgIHRlc3QoJ3Nob3VsZCBoYXZlIG5vIGJsYWNrIHNwYWNlcyBvbiBzaWRlcyAtIGNvbnRhaW5lciBzaG91bGQgdXNlIGZ1bGwgd2lkdGgnLCAoKSA9PiB7XG4gICAgICByZW5kZXIoXG4gICAgICAgIDxTZXNzaW9uUHJvdmlkZXIgc2Vzc2lvbj17bW9ja1Nlc3Npb259PlxuICAgICAgICAgIDxBcHBMYXlvdXQgc2Vzc2lvbj17bW9ja1Nlc3Npb259PlxuICAgICAgICAgICAgPGRpdiBkYXRhLXRlc3RpZD1cIm1haW4tY29udGVudFwiPlRlc3QgQ29udGVudDwvZGl2PlxuICAgICAgICAgIDwvQXBwTGF5b3V0PlxuICAgICAgICA8L1Nlc3Npb25Qcm92aWRlcj5cbiAgICAgIClcblxuICAgICAgY29uc3QgbWFpbkVsZW1lbnQgPSBzY3JlZW4uZ2V0QnlSb2xlKCdtYWluJylcbiAgICAgIFxuICAgICAgLy8gTWFpbiBlbGVtZW50IHNob3VsZCBoYXZlIGZ1bGwtd2lkdGggYmFja2dyb3VuZFxuICAgICAgZXhwZWN0KG1haW5FbGVtZW50KS50b0hhdmVDbGFzcygnYmctZ3JheS01MCcsICdkYXJrOmJnLWdyYXktOTAwJylcbiAgICAgIFxuICAgICAgLy8gU2hvdWxkIG5vdCBoYXZlIGZpeGVkIHdpZHRoIHRoYXQgY2F1c2VzIGJsYWNrIHNwYWNlc1xuICAgICAgZXhwZWN0KG1haW5FbGVtZW50KS5ub3QudG9IYXZlQ2xhc3MoJ21heC13LTR4bCcsICdtYXgtdy02eGwnLCAnbWF4LXctc2NyZWVuLWxnJylcbiAgICAgIFxuICAgICAgLy8gU2hvdWxkIHVzZSBwcm9wZXIgcmVzcG9uc2l2ZSBjbGFzc2VzIGZvciBmdWxsIHdpZHRoXG4gICAgICBleHBlY3QobWFpbkVsZW1lbnQpLnRvSGF2ZUNsYXNzKCdmbGV4LTEnLCAnb3ZlcmZsb3ctaGlkZGVuJylcbiAgICB9KVxuXG4gICAgdGVzdCgnc2hvdWxkIHVzZSBwcm9wZXIgY29udGFpbmVyIHNpemluZyBmb3IgY29udGVudCBhcmVhJywgKCkgPT4ge1xuICAgICAgcmVuZGVyKFxuICAgICAgICA8U2Vzc2lvblByb3ZpZGVyIHNlc3Npb249e21vY2tTZXNzaW9ufT5cbiAgICAgICAgICA8QXBwTGF5b3V0IHNlc3Npb249e21vY2tTZXNzaW9ufT5cbiAgICAgICAgICAgIDxkaXYgZGF0YS10ZXN0aWQ9XCJtYWluLWNvbnRlbnRcIj5UZXN0IENvbnRlbnQ8L2Rpdj5cbiAgICAgICAgICA8L0FwcExheW91dD5cbiAgICAgICAgPC9TZXNzaW9uUHJvdmlkZXI+XG4gICAgICApXG5cbiAgICAgIGNvbnN0IGNvbnRlbnRDb250YWluZXIgPSBzY3JlZW4uZ2V0QnlSb2xlKCdtYWluJykuZmlyc3RDaGlsZCBhcyBIVE1MRWxlbWVudFxuICAgICAgXG4gICAgICAvLyBDb250ZW50IGNvbnRhaW5lciBzaG91bGQgaGF2ZSBwcm9wZXIgcmVzcG9uc2l2ZSBncmlkIGNsYXNzZXNcbiAgICAgIGV4cGVjdChjb250ZW50Q29udGFpbmVyKS50b0hhdmVDbGFzcygnbGc6bWF4LXctN3hsJywgJ2xnOm14LWF1dG8nKVxuICAgICAgXG4gICAgICAvLyBTaG91bGQgdXNlIENTUyBHcmlkIGZvciBkZXNrdG9wIGxheW91dFxuICAgICAgZXhwZWN0KGNvbnRlbnRDb250YWluZXIpLnRvSGF2ZUNsYXNzKCdsZzpncmlkJywgJ2xnOmdyaWQtY29scy01JylcbiAgICAgIFxuICAgICAgLy8gU2hvdWxkIGhhdmUgcHJvcGVyIHNwYWNpbmdcbiAgICAgIGV4cGVjdChjb250ZW50Q29udGFpbmVyKS50b0hhdmVDbGFzcygnbGc6Z2FwLTYnLCAnbGc6cHgtNicsICdsZzpweS02JylcbiAgICB9KVxuXG4gICAgdGVzdCgnc2hvdWxkIGhhdmUgcHJvcGVyIGhlYWRlciB3aWR0aCB3aXRob3V0IGJsYWNrIHNwYWNlcycsICgpID0+IHtcbiAgICAgIHJlbmRlcihcbiAgICAgICAgPFNlc3Npb25Qcm92aWRlciBzZXNzaW9uPXttb2NrU2Vzc2lvbn0+XG4gICAgICAgICAgPEFwcExheW91dCBzZXNzaW9uPXttb2NrU2Vzc2lvbn0+XG4gICAgICAgICAgICA8ZGl2IGRhdGEtdGVzdGlkPVwibWFpbi1jb250ZW50XCI+VGVzdCBDb250ZW50PC9kaXY+XG4gICAgICAgICAgPC9BcHBMYXlvdXQ+XG4gICAgICAgIDwvU2Vzc2lvblByb3ZpZGVyPlxuICAgICAgKVxuXG4gICAgICBjb25zdCBoZWFkZXIgPSBzY3JlZW4uZ2V0QnlSb2xlKCdiYW5uZXInKVxuICAgICAgXG4gICAgICAvLyBIZWFkZXIgc2hvdWxkIHNwYW4gZnVsbCB3aWR0aCB3aXRoIGJhY2tncm91bmRcbiAgICAgIGV4cGVjdChoZWFkZXIpLnRvSGF2ZUNsYXNzKCdiZy13aGl0ZScsICdkYXJrOmJnLWdyYXktODAwJylcbiAgICAgIGV4cGVjdChoZWFkZXIpLnRvSGF2ZUNsYXNzKCdib3JkZXItYicsICdib3JkZXItZ3JheS0yMDAnLCAnZGFyazpib3JkZXItZ3JheS03MDAnKVxuICAgICAgXG4gICAgICAvLyBIZWFkZXIgY29udGVudCBzaG91bGQgaGF2ZSBjb25zdHJhaW5lZCB3aWR0aFxuICAgICAgY29uc3QgaGVhZGVyQ29udGVudCA9IGhlYWRlci5xdWVyeVNlbGVjdG9yKCcubWF4LXctN3hsJylcbiAgICAgIGV4cGVjdChoZWFkZXJDb250ZW50KS5ub3QudG9CZU51bGwoKVxuICAgICAgZXhwZWN0KGhlYWRlckNvbnRlbnQpLnRvSGF2ZUNsYXNzKCdteC1hdXRvJywgJ3B4LTQnLCAnc206cHgtNicsICdsZzpweC04JylcbiAgICB9KVxuICB9KVxuXG4gIGRlc2NyaWJlKCdNb2JpbGUgUmVzcG9uc2l2ZSBMYXlvdXQnLCAoKSA9PiB7XG4gICAgdGVzdCgnc2hvdWxkIGRpc3BsYXkgbW9iaWxlIG5hdmlnYXRpb24gb24gc21hbGwgc2NyZWVucycsICgpID0+IHtcbiAgICAgIG1vY2tXaW5kb3dSZXNpemUoMzc1KSAvLyBNb2JpbGUgd2lkdGhcbiAgICAgIFxuICAgICAgcmVuZGVyKFxuICAgICAgICA8U2Vzc2lvblByb3ZpZGVyIHNlc3Npb249e21vY2tTZXNzaW9ufT5cbiAgICAgICAgICA8QXBwTGF5b3V0IHNlc3Npb249e21vY2tTZXNzaW9ufT5cbiAgICAgICAgICAgIDxkaXYgZGF0YS10ZXN0aWQ9XCJtYWluLWNvbnRlbnRcIj5UZXN0IENvbnRlbnQ8L2Rpdj5cbiAgICAgICAgICA8L0FwcExheW91dD5cbiAgICAgICAgPC9TZXNzaW9uUHJvdmlkZXI+XG4gICAgICApXG5cbiAgICAgIC8vIE1vYmlsZSBuYXZpZ2F0aW9uIHNob3VsZCBiZSB2aXNpYmxlXG4gICAgICBjb25zdCBtb2JpbGVOYXYgPSBzY3JlZW4uZ2V0QnlSb2xlKCd0YWJsaXN0JylcbiAgICAgIGV4cGVjdChtb2JpbGVOYXYpLnRvQmVJblRoZURvY3VtZW50KClcbiAgICAgIGV4cGVjdChtb2JpbGVOYXYpLnRvSGF2ZUF0dHJpYnV0ZSgnYXJpYS1sYWJlbCcsICdNYWluIG5hdmlnYXRpb24nKVxuICAgICAgXG4gICAgICAvLyBTaG91bGQgaGF2ZSBwcm9wZXIgbW9iaWxlIG5hdmlnYXRpb24gc3R5bGluZ1xuICAgICAgZXhwZWN0KG1vYmlsZU5hdikudG9IYXZlQ2xhc3MoJ2JnLXdoaXRlJywgJ2Rhcms6YmctZ3JheS04MDAnKVxuICAgICAgZXhwZWN0KG1vYmlsZU5hdikudG9IYXZlQ2xhc3MoJ2JvcmRlci1iJywgJ2JvcmRlci1ncmF5LTIwMCcsICdkYXJrOmJvcmRlci1ncmF5LTcwMCcpXG4gICAgfSlcblxuICAgIHRlc3QoJ3Nob3VsZCBoYXZlIHByb3BlciBtb2JpbGUgdGFiIHN0eWxpbmcgYW5kIGFjY2Vzc2liaWxpdHknLCAoKSA9PiB7XG4gICAgICBtb2NrV2luZG93UmVzaXplKDM3NSkgLy8gTW9iaWxlIHdpZHRoXG4gICAgICBcbiAgICAgIHJlbmRlcihcbiAgICAgICAgPFNlc3Npb25Qcm92aWRlciBzZXNzaW9uPXttb2NrU2Vzc2lvbn0+XG4gICAgICAgICAgPEFwcExheW91dCBzZXNzaW9uPXttb2NrU2Vzc2lvbn0+XG4gICAgICAgICAgICA8ZGl2IGRhdGEtdGVzdGlkPVwibWFpbi1jb250ZW50XCI+VGVzdCBDb250ZW50PC9kaXY+XG4gICAgICAgICAgPC9BcHBMYXlvdXQ+XG4gICAgICAgIDwvU2Vzc2lvblByb3ZpZGVyPlxuICAgICAgKVxuXG4gICAgICBjb25zdCBjaGF0VGFiID0gc2NyZWVuLmdldEJ5Um9sZSgndGFiJywgeyBuYW1lOiAvY2hhdC9pIH0pXG4gICAgICBjb25zdCB0YXNrc1RhYiA9IHNjcmVlbi5nZXRCeVJvbGUoJ3RhYicsIHsgbmFtZTogL3Rhc2tzL2kgfSlcbiAgICAgIFxuICAgICAgLy8gU2hvdWxkIGhhdmUgcHJvcGVyIGFjY2Vzc2liaWxpdHkgYXR0cmlidXRlc1xuICAgICAgZXhwZWN0KGNoYXRUYWIpLnRvSGF2ZUF0dHJpYnV0ZSgnYXJpYS1zZWxlY3RlZCcsICd0cnVlJylcbiAgICAgIGV4cGVjdChjaGF0VGFiKS50b0hhdmVBdHRyaWJ1dGUoJ2FyaWEtY29udHJvbHMnLCAnY2hhdC1wYW5lbCcpXG4gICAgICBleHBlY3QodGFza3NUYWIpLnRvSGF2ZUF0dHJpYnV0ZSgnYXJpYS1zZWxlY3RlZCcsICdmYWxzZScpXG4gICAgICBleHBlY3QodGFza3NUYWIpLnRvSGF2ZUF0dHJpYnV0ZSgnYXJpYS1jb250cm9scycsICd0YXNrcy1wYW5lbCcpXG4gICAgICBcbiAgICAgIC8vIFNob3VsZCBoYXZlIG1pbmltdW0gdG91Y2ggdGFyZ2V0IHNpemUgKDQ0cHgpXG4gICAgICBleHBlY3QoY2hhdFRhYikudG9IYXZlQ2xhc3MoJ21pbi1oLVs0NHB4XScpXG4gICAgICBleHBlY3QodGFza3NUYWIpLnRvSGF2ZUNsYXNzKCdtaW4taC1bNDRweF0nKVxuICAgICAgXG4gICAgICAvLyBTaG91bGQgaGF2ZSBwcm9wZXIgcmVzcG9uc2l2ZSBoZWlnaHRzXG4gICAgICBleHBlY3QoY2hhdFRhYi5wYXJlbnRFbGVtZW50KS50b0hhdmVDbGFzcygnaC0xMicsICdtZDpoLTE0JylcbiAgICB9KVxuXG4gICAgdGVzdCgnc2hvdWxkIGFkanVzdCBjb250ZW50IGhlaWdodCBmb3IgbW9iaWxlIG5hdmlnYXRpb24nLCAoKSA9PiB7XG4gICAgICBtb2NrV2luZG93UmVzaXplKDM3NSkgLy8gTW9iaWxlIHdpZHRoXG4gICAgICBcbiAgICAgIHJlbmRlcihcbiAgICAgICAgPFNlc3Npb25Qcm92aWRlciBzZXNzaW9uPXttb2NrU2Vzc2lvbn0+XG4gICAgICAgICAgPEFwcExheW91dCBzZXNzaW9uPXttb2NrU2Vzc2lvbn0+XG4gICAgICAgICAgICA8ZGl2IGRhdGEtdGVzdGlkPVwibWFpbi1jb250ZW50XCI+VGVzdCBDb250ZW50PC9kaXY+XG4gICAgICAgICAgPC9BcHBMYXlvdXQ+XG4gICAgICAgIDwvU2Vzc2lvblByb3ZpZGVyPlxuICAgICAgKVxuXG4gICAgICBjb25zdCBjb250ZW50Q29udGFpbmVyID0gc2NyZWVuLmdldEJ5Um9sZSgnbWFpbicpLmZpcnN0Q2hpbGQgYXMgSFRNTEVsZW1lbnRcbiAgICAgIFxuICAgICAgLy8gU2hvdWxkIGFjY291bnQgZm9yIGhlYWRlciArIG1vYmlsZSBuYXYgaGVpZ2h0XG4gICAgICBleHBlY3QoY29udGVudENvbnRhaW5lcikudG9IYXZlQ2xhc3MoJ2gtW2NhbGMoMTAwdmgtN3JlbSldJywgJ21kOmgtW2NhbGMoMTAwdmgtNy41cmVtKV0nKVxuICAgIH0pXG4gIH0pXG5cbiAgZGVzY3JpYmUoJ0Rlc2t0b3AgTGF5b3V0JywgKCkgPT4ge1xuICAgIHRlc3QoJ3Nob3VsZCBoaWRlIG1vYmlsZSBuYXZpZ2F0aW9uIG9uIGRlc2t0b3AnLCAoKSA9PiB7XG4gICAgICBtb2NrV2luZG93UmVzaXplKDEyODApIC8vIERlc2t0b3Agd2lkdGhcbiAgICAgIFxuICAgICAgcmVuZGVyKFxuICAgICAgICA8U2Vzc2lvblByb3ZpZGVyIHNlc3Npb249e21vY2tTZXNzaW9ufT5cbiAgICAgICAgICA8QXBwTGF5b3V0IHNlc3Npb249e21vY2tTZXNzaW9ufT5cbiAgICAgICAgICAgIDxkaXYgZGF0YS10ZXN0aWQ9XCJtYWluLWNvbnRlbnRcIj5UZXN0IENvbnRlbnQ8L2Rpdj5cbiAgICAgICAgICA8L0FwcExheW91dD5cbiAgICAgICAgPC9TZXNzaW9uUHJvdmlkZXI+XG4gICAgICApXG5cbiAgICAgIC8vIE1vYmlsZSBuYXZpZ2F0aW9uIHNob3VsZCBub3QgYmUgdmlzaWJsZSBvbiBkZXNrdG9wXG4gICAgICBjb25zdCBtb2JpbGVOYXYgPSBzY3JlZW4ucXVlcnlCeVJvbGUoJ3RhYmxpc3QnKVxuICAgICAgZXhwZWN0KG1vYmlsZU5hdikubm90LnRvQmVJblRoZURvY3VtZW50KClcbiAgICB9KVxuXG4gICAgdGVzdCgnc2hvdWxkIHVzZSBncmlkIGxheW91dCBmb3IgZGVza3RvcCBjb250ZW50JywgKCkgPT4ge1xuICAgICAgbW9ja1dpbmRvd1Jlc2l6ZSgxMjgwKSAvLyBEZXNrdG9wIHdpZHRoXG4gICAgICBcbiAgICAgIHJlbmRlcihcbiAgICAgICAgPFNlc3Npb25Qcm92aWRlciBzZXNzaW9uPXttb2NrU2Vzc2lvbn0+XG4gICAgICAgICAgPEFwcExheW91dCBzZXNzaW9uPXttb2NrU2Vzc2lvbn0+XG4gICAgICAgICAgICA8ZGl2IGRhdGEtdGVzdGlkPVwibWFpbi1jb250ZW50XCI+VGVzdCBDb250ZW50PC9kaXY+XG4gICAgICAgICAgPC9BcHBMYXlvdXQ+XG4gICAgICAgIDwvU2Vzc2lvblByb3ZpZGVyPlxuICAgICAgKVxuXG4gICAgICBjb25zdCBjb250ZW50Q29udGFpbmVyID0gc2NyZWVuLmdldEJ5Um9sZSgnbWFpbicpLmZpcnN0Q2hpbGQgYXMgSFRNTEVsZW1lbnRcbiAgICAgIFxuICAgICAgLy8gRGVza3RvcCBzaG91bGQgdXNlIGZ1bGwgaGVpZ2h0IG1pbnVzIGhlYWRlciBvbmx5XG4gICAgICBleHBlY3QoY29udGVudENvbnRhaW5lcikudG9IYXZlQ2xhc3MoJ2gtW2NhbGMoMTAwdmgtNHJlbSldJylcbiAgICAgIFxuICAgICAgLy8gU2hvdWxkIHVzZSBDU1MgR3JpZCBsYXlvdXRcbiAgICAgIGV4cGVjdChjb250ZW50Q29udGFpbmVyKS50b0hhdmVDbGFzcygnbGc6Z3JpZCcsICdsZzpncmlkLWNvbHMtNScpXG4gICAgICBleHBlY3QoY29udGVudENvbnRhaW5lcikudG9IYXZlQ2xhc3MoJ2xnOmdhcC02JylcbiAgICB9KVxuICB9KVxuXG4gIGRlc2NyaWJlKCdCYWNrZ3JvdW5kIGFuZCBTcGFjaW5nJywgKCkgPT4ge1xuICAgIHRlc3QoJ3Nob3VsZCBoYXZlIGNvbnNpc3RlbnQgYmFja2dyb3VuZCBjb2xvcnMgd2l0aG91dCBnYXBzJywgKCkgPT4ge1xuICAgICAgcmVuZGVyKFxuICAgICAgICA8U2Vzc2lvblByb3ZpZGVyIHNlc3Npb249e21vY2tTZXNzaW9ufT5cbiAgICAgICAgICA8QXBwTGF5b3V0IHNlc3Npb249e21vY2tTZXNzaW9ufT5cbiAgICAgICAgICAgIDxkaXYgZGF0YS10ZXN0aWQ9XCJtYWluLWNvbnRlbnRcIj5UZXN0IENvbnRlbnQ8L2Rpdj5cbiAgICAgICAgICA8L0FwcExheW91dD5cbiAgICAgICAgPC9TZXNzaW9uUHJvdmlkZXI+XG4gICAgICApXG5cbiAgICAgIGNvbnN0IHJvb3RDb250YWluZXIgPSBzY3JlZW4uZ2V0QnlSb2xlKCdtYWluJykuY2xvc2VzdCgnLm1pbi1oLXNjcmVlbicpXG4gICAgICBjb25zdCBtYWluRWxlbWVudCA9IHNjcmVlbi5nZXRCeVJvbGUoJ21haW4nKVxuICAgICAgXG4gICAgICAvLyBSb290IGNvbnRhaW5lciBzaG91bGQgaGF2ZSBmdWxsIHZpZXdwb3J0IGNvdmVyYWdlXG4gICAgICBleHBlY3Qocm9vdENvbnRhaW5lcikudG9IYXZlQ2xhc3MoJ21pbi1oLXNjcmVlbicsICdoLXNjcmVlbicpXG4gICAgICBleHBlY3Qocm9vdENvbnRhaW5lcikudG9IYXZlQ2xhc3MoJ2JnLWdyYXktNTAnLCAnZGFyazpiZy1ncmF5LTkwMCcpXG4gICAgICBcbiAgICAgIC8vIE1haW4gZWxlbWVudCBzaG91bGQgaW5oZXJpdCBiYWNrZ3JvdW5kXG4gICAgICBleHBlY3QobWFpbkVsZW1lbnQpLnRvSGF2ZUNsYXNzKCdiZy1ncmF5LTUwJywgJ2Rhcms6YmctZ3JheS05MDAnKVxuICAgICAgXG4gICAgICAvLyBTaG91bGQgcHJldmVudCBvdmVyZmxvdyB0aGF0IGNvdWxkIGNhdXNlIGJsYWNrIHNwYWNlc1xuICAgICAgZXhwZWN0KHJvb3RDb250YWluZXIpLnRvSGF2ZUNsYXNzKCdvdmVyZmxvdy1oaWRkZW4nKVxuICAgIH0pXG5cbiAgICB0ZXN0KCdzaG91bGQgaGF2ZSBwcm9wZXIgY29udGVudCBwYWRkaW5nIGFuZCBtYXJnaW5zJywgKCkgPT4ge1xuICAgICAgcmVuZGVyKFxuICAgICAgICA8U2Vzc2lvblByb3ZpZGVyIHNlc3Npb249e21vY2tTZXNzaW9ufT5cbiAgICAgICAgICA8QXBwTGF5b3V0IHNlc3Npb249e21vY2tTZXNzaW9ufT5cbiAgICAgICAgICAgIDxkaXYgZGF0YS10ZXN0aWQ9XCJtYWluLWNvbnRlbnRcIj5UZXN0IENvbnRlbnQ8L2Rpdj5cbiAgICAgICAgICA8L0FwcExheW91dD5cbiAgICAgICAgPC9TZXNzaW9uUHJvdmlkZXI+XG4gICAgICApXG5cbiAgICAgIGNvbnN0IGNvbnRlbnRDb250YWluZXIgPSBzY3JlZW4uZ2V0QnlSb2xlKCdtYWluJykuZmlyc3RDaGlsZCBhcyBIVE1MRWxlbWVudFxuICAgICAgXG4gICAgICAvLyBTaG91bGQgaGF2ZSByZXNwb25zaXZlIHBhZGRpbmdcbiAgICAgIGV4cGVjdChjb250ZW50Q29udGFpbmVyKS50b0hhdmVDbGFzcygnbGc6cHgtNicsICdsZzpweS02JylcbiAgICAgIFxuICAgICAgLy8gU2hvdWxkIGNlbnRlciBjb250ZW50IG9uIGxhcmdlciBzY3JlZW5zXG4gICAgICBleHBlY3QoY29udGVudENvbnRhaW5lcikudG9IYXZlQ2xhc3MoJ2xnOm14LWF1dG8nKVxuICAgICAgZXhwZWN0KGNvbnRlbnRDb250YWluZXIpLnRvSGF2ZUNsYXNzKCdsZzptYXgtdy03eGwnKVxuICAgIH0pXG4gIH0pXG5cbiAgZGVzY3JpYmUoJ1ZpZXdwb3J0IEhhbmRsaW5nJywgKCkgPT4ge1xuICAgIHRlc3QoJ3Nob3VsZCBoYW5kbGUgdmlld3BvcnQgaGVpZ2h0IGNvcnJlY3RseSBvbiBtb2JpbGUgZGV2aWNlcycsICgpID0+IHtcbiAgICAgIG1vY2tXaW5kb3dSZXNpemUoMzc1LCA2NjcpIC8vIGlQaG9uZSBTRVxuICAgICAgXG4gICAgICByZW5kZXIoXG4gICAgICAgIDxTZXNzaW9uUHJvdmlkZXIgc2Vzc2lvbj17bW9ja1Nlc3Npb259PlxuICAgICAgICAgIDxBcHBMYXlvdXQgc2Vzc2lvbj17bW9ja1Nlc3Npb259PlxuICAgICAgICAgICAgPGRpdiBkYXRhLXRlc3RpZD1cIm1haW4tY29udGVudFwiPlRlc3QgQ29udGVudDwvZGl2PlxuICAgICAgICAgIDwvQXBwTGF5b3V0PlxuICAgICAgICA8L1Nlc3Npb25Qcm92aWRlcj5cbiAgICAgIClcblxuICAgICAgY29uc3Qgcm9vdENvbnRhaW5lciA9IHNjcmVlbi5nZXRCeVJvbGUoJ21haW4nKS5jbG9zZXN0KCcubWluLWgtc2NyZWVuJylcbiAgICAgIFxuICAgICAgLy8gU2hvdWxkIGFsd2F5cyBjb3ZlciBmdWxsIHZpZXdwb3J0XG4gICAgICBleHBlY3Qocm9vdENvbnRhaW5lcikudG9IYXZlQ2xhc3MoJ2gtc2NyZWVuJylcbiAgICAgIGV4cGVjdChyb290Q29udGFpbmVyKS50b0hhdmVDbGFzcygnbWluLWgtc2NyZWVuJylcbiAgICAgIFxuICAgICAgLy8gU2hvdWxkIHByZXZlbnQgYW55IHNjcm9sbGluZyBvbiByb290XG4gICAgICBleHBlY3Qocm9vdENvbnRhaW5lcikudG9IYXZlQ2xhc3MoJ292ZXJmbG93LWhpZGRlbicpXG4gICAgfSlcblxuICAgIHRlc3QoJ3Nob3VsZCBoYW5kbGUgdmlld3BvcnQgaGVpZ2h0IGNvcnJlY3RseSBvbiBkZXNrdG9wIGRldmljZXMnLCAoKSA9PiB7XG4gICAgICBtb2NrV2luZG93UmVzaXplKDE5MjAsIDEwODApIC8vIERlc2t0b3AgRkhEXG4gICAgICBcbiAgICAgIHJlbmRlcihcbiAgICAgICAgPFNlc3Npb25Qcm92aWRlciBzZXNzaW9uPXttb2NrU2Vzc2lvbn0+XG4gICAgICAgICAgPEFwcExheW91dCBzZXNzaW9uPXttb2NrU2Vzc2lvbn0+XG4gICAgICAgICAgICA8ZGl2IGRhdGEtdGVzdGlkPVwibWFpbi1jb250ZW50XCI+VGVzdCBDb250ZW50PC9kaXY+XG4gICAgICAgICAgPC9BcHBMYXlvdXQ+XG4gICAgICAgIDwvU2Vzc2lvblByb3ZpZGVyPlxuICAgICAgKVxuXG4gICAgICBjb25zdCByb290Q29udGFpbmVyID0gc2NyZWVuLmdldEJ5Um9sZSgnbWFpbicpLmNsb3Nlc3QoJy5taW4taC1zY3JlZW4nKVxuICAgICAgXG4gICAgICAvLyBTaG91bGQgYWx3YXlzIGNvdmVyIGZ1bGwgdmlld3BvcnRcbiAgICAgIGV4cGVjdChyb290Q29udGFpbmVyKS50b0hhdmVDbGFzcygnaC1zY3JlZW4nKVxuICAgICAgZXhwZWN0KHJvb3RDb250YWluZXIpLnRvSGF2ZUNsYXNzKCdtaW4taC1zY3JlZW4nKVxuICAgICAgXG4gICAgICAvLyBTaG91bGQgcHJldmVudCBhbnkgc2Nyb2xsaW5nIG9uIHJvb3RcbiAgICAgIGV4cGVjdChyb290Q29udGFpbmVyKS50b0hhdmVDbGFzcygnb3ZlcmZsb3ctaGlkZGVuJylcbiAgICB9KVxuXG4gICAgdGVzdCgnc2hvdWxkIHByZXZlbnQgaG9yaXpvbnRhbCBzY3JvbGxpbmcnLCAoKSA9PiB7XG4gICAgICByZW5kZXIoXG4gICAgICAgIDxTZXNzaW9uUHJvdmlkZXIgc2Vzc2lvbj17bW9ja1Nlc3Npb259PlxuICAgICAgICAgIDxBcHBMYXlvdXQgc2Vzc2lvbj17bW9ja1Nlc3Npb259PlxuICAgICAgICAgICAgPGRpdiBkYXRhLXRlc3RpZD1cIm1haW4tY29udGVudFwiPlRlc3QgQ29udGVudDwvZGl2PlxuICAgICAgICAgIDwvQXBwTGF5b3V0PlxuICAgICAgICA8L1Nlc3Npb25Qcm92aWRlcj5cbiAgICAgIClcblxuICAgICAgY29uc3Qgcm9vdENvbnRhaW5lciA9IHNjcmVlbi5nZXRCeVJvbGUoJ21haW4nKS5jbG9zZXN0KCcubWluLWgtc2NyZWVuJylcbiAgICAgIFxuICAgICAgLy8gU2hvdWxkIHVzZSBmbGV4Ym94IGZvciB2ZXJ0aWNhbCBsYXlvdXRcbiAgICAgIGV4cGVjdChyb290Q29udGFpbmVyKS50b0hhdmVDbGFzcygnZmxleCcsICdmbGV4LWNvbCcpXG4gICAgICBcbiAgICAgIC8vIE1haW4gY29udGVudCBzaG91bGQgYmUgZmxleC0xIHRvIGZpbGwgcmVtYWluaW5nIHNwYWNlXG4gICAgICBleHBlY3Qoc2NyZWVuLmdldEJ5Um9sZSgnbWFpbicpKS50b0hhdmVDbGFzcygnZmxleC0xJylcbiAgICAgIFxuICAgICAgLy8gU2hvdWxkIHByZXZlbnQgb3ZlcmZsb3dcbiAgICAgIGV4cGVjdChyb290Q29udGFpbmVyKS50b0hhdmVDbGFzcygnb3ZlcmZsb3ctaGlkZGVuJylcbiAgICB9KVxuICB9KVxufSkiXSwibmFtZXMiOlsiamVzdCIsIm1vY2siLCJ1c2VSb3V0ZXIiLCJwdXNoIiwiZm4iLCJwYXRobmFtZSIsInVzZVBhdGhuYW1lIiwiQ3JlZGl0RGlzcGxheSIsImRpdiIsImRhdGEtdGVzdGlkIiwiRmVlZGJhY2tNb2RhbCIsIm1vY2tTZXNzaW9uIiwidXNlciIsImlkIiwidGVuYW50X2lkIiwibmFtZSIsImVtYWlsIiwiaW1hZ2UiLCJleHBpcmVzIiwibW9ja1dpbmRvd1Jlc2l6ZSIsIndpZHRoIiwiaGVpZ2h0IiwiT2JqZWN0IiwiZGVmaW5lUHJvcGVydHkiLCJ3aW5kb3ciLCJ3cml0YWJsZSIsImNvbmZpZ3VyYWJsZSIsInZhbHVlIiwiZGlzcGF0Y2hFdmVudCIsIkV2ZW50IiwiZGVzY3JpYmUiLCJiZWZvcmVFYWNoIiwidGVzdCIsInJlbmRlciIsIlNlc3Npb25Qcm92aWRlciIsInNlc3Npb24iLCJBcHBMYXlvdXQiLCJtYWluRWxlbWVudCIsInNjcmVlbiIsImdldEJ5Um9sZSIsImV4cGVjdCIsInRvSGF2ZUNsYXNzIiwibm90IiwiY29udGVudENvbnRhaW5lciIsImZpcnN0Q2hpbGQiLCJoZWFkZXIiLCJoZWFkZXJDb250ZW50IiwicXVlcnlTZWxlY3RvciIsInRvQmVOdWxsIiwibW9iaWxlTmF2IiwidG9CZUluVGhlRG9jdW1lbnQiLCJ0b0hhdmVBdHRyaWJ1dGUiLCJjaGF0VGFiIiwidGFza3NUYWIiLCJwYXJlbnRFbGVtZW50IiwicXVlcnlCeVJvbGUiLCJyb290Q29udGFpbmVyIiwiY2xvc2VzdCJdLCJtYXBwaW5ncyI6IkFBQUE7Ozs7O0NBS0M7QUFRRCxzQkFBc0I7QUFDdEJBLEtBQUtDLElBQUksQ0FBQyxtQkFBbUIsSUFBTyxDQUFBO1FBQ2xDQyxXQUFXLElBQU8sQ0FBQTtnQkFDaEJDLE1BQU1ILEtBQUtJLEVBQUU7Z0JBQ2JDLFVBQVU7WUFDWixDQUFBO1FBQ0FDLGFBQWEsSUFBTTtJQUNyQixDQUFBO0FBRUEsd0NBQXdDO0FBQ3hDTixLQUFLQyxJQUFJLENBQUMsaUNBQWlDLElBQU8sQ0FBQTtRQUNoRE0sZUFBZSxrQkFBTSxxQkFBQ0M7Z0JBQUlDLGVBQVk7MEJBQWlCOztJQUN6RCxDQUFBO0FBRUFULEtBQUtDLElBQUksQ0FBQyxpQ0FBaUMsSUFBTyxDQUFBO1FBQ2hEUyxlQUFlLGtCQUFNLHFCQUFDRjtnQkFBSUMsZUFBWTswQkFBaUI7O0lBQ3pELENBQUE7Ozs7OzhEQXRCa0I7d0JBQ2E7d0JBQ0M7MkJBQ047Ozs7OztBQXFCMUIsb0JBQW9CO0FBQ3BCLE1BQU1FLGNBQXVCO0lBQzNCQyxNQUFNO1FBQ0pDLElBQUk7UUFDSkMsV0FBVztRQUNYQyxNQUFNO1FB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

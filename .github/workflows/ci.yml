@@ -363,7 +363,8 @@ jobs:
       github.ref == 'refs/heads/dev' && 
       github.event_name == 'push' && 
       needs.test.result == 'success' && 
-      needs.build.result == 'success'
+      needs.build.result == 'success' &&
+      needs.notify.result == 'success'
 
     steps:
       - name: Checkout code
@@ -393,6 +394,7 @@ jobs:
       - name: Deploy Project Artifacts to Vercel (Preview)
         id: deploy-preview
         run: |
+          echo "🔒 Deploying only after ALL quality gates passed"
           url=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})
           echo "deployment_url=$url" >> $GITHUB_OUTPUT
         env:

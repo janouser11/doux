@@ -1,0 +1,959 @@
+0ab69fe234dcac5f505793705c24bfa7
+'use client';
+"use strict";
+
+/* istanbul ignore next */
+function cov_1b0zel49zv() {
+  var path = "/Users/ajanousek/github/doux/src/components/PWAInstallPrompt.tsx";
+  var hash = "3fd5ace24a00ea0a0b208c1be9fc2e399b8805ee";
+  var global = new Function("return this")();
+  var gcv = "__coverage__";
+  var coverageData = {
+    path: "/Users/ajanousek/github/doux/src/components/PWAInstallPrompt.tsx",
+    statementMap: {
+      "0": {
+        start: {
+          line: 3,
+          column: 0
+        },
+        end: {
+          line: 5,
+          column: 3
+        }
+      },
+      "1": {
+        start: {
+          line: 6,
+          column: 0
+        },
+        end: {
+          line: 11,
+          column: 3
+        }
+      },
+      "2": {
+        start: {
+          line: 9,
+          column: 8
+        },
+        end: {
+          line: 9,
+          column: 32
+        }
+      },
+      "3": {
+        start: {
+          line: 12,
+          column: 20
+        },
+        end: {
+          line: 12,
+          column: 48
+        }
+      },
+      "4": {
+        start: {
+          line: 13,
+          column: 15
+        },
+        end: {
+          line: 13,
+          column: 31
+        }
+      },
+      "5": {
+        start: {
+          line: 14,
+          column: 16
+        },
+        end: {
+          line: 14,
+          column: 38
+        }
+      },
+      "6": {
+        start: {
+          line: 16,
+          column: 48
+        },
+        end: {
+          line: 16,
+          column: 74
+        }
+      },
+      "7": {
+        start: {
+          line: 17,
+          column: 54
+        },
+        end: {
+          line: 17,
+          column: 81
+        }
+      },
+      "8": {
+        start: {
+          line: 18,
+          column: 4
+        },
+        end: {
+          line: 30,
+          column: 11
+        }
+      },
+      "9": {
+        start: {
+          line: 19,
+          column: 24
+        },
+        end: {
+          line: 25,
+          column: 9
+        }
+      },
+      "10": {
+        start: {
+          line: 21,
+          column: 12
+        },
+        end: {
+          line: 21,
+          column: 31
+        }
+      },
+      "11": {
+        start: {
+          line: 23,
+          column: 12
+        },
+        end: {
+          line: 23,
+          column: 33
+        }
+      },
+      "12": {
+        start: {
+          line: 24,
+          column: 12
+        },
+        end: {
+          line: 24,
+          column: 39
+        }
+      },
+      "13": {
+        start: {
+          line: 26,
+          column: 8
+        },
+        end: {
+          line: 26,
+          column: 64
+        }
+      },
+      "14": {
+        start: {
+          line: 27,
+          column: 8
+        },
+        end: {
+          line: 29,
+          column: 10
+        }
+      },
+      "15": {
+        start: {
+          line: 28,
+          column: 12
+        },
+        end: {
+          line: 28,
+          column: 71
+        }
+      },
+      "16": {
+        start: {
+          line: 31,
+          column: 31
+        },
+        end: {
+          line: 45,
+          column: 5
+        }
+      },
+      "17": {
+        start: {
+          line: 32,
+          column: 8
+        },
+        end: {
+          line: 32,
+          column: 36
+        }
+      },
+      "18": {
+        start: {
+          line: 32,
+          column: 29
+        },
+        end: {
+          line: 32,
+          column: 36
+        }
+      },
+      "19": {
+        start: {
+          line: 34,
+          column: 8
+        },
+        end: {
+          line: 34,
+          column: 32
+        }
+      },
+      "20": {
+        start: {
+          line: 36,
+          column: 28
+        },
+        end: {
+          line: 36,
+          column: 59
+        }
+      },
+      "21": {
+        start: {
+          line: 37,
+          column: 8
+        },
+        end: {
+          line: 41,
+          column: 9
+        }
+      },
+      "22": {
+        start: {
+          line: 38,
+          column: 12
+        },
+        end: {
+          line: 38,
+          column: 60
+        }
+      },
+      "23": {
+        start: {
+          line: 40,
+          column: 12
+        },
+        end: {
+          line: 40,
+          column: 61
+        }
+      },
+      "24": {
+        start: {
+          line: 43,
+          column: 8
+        },
+        end: {
+          line: 43,
+          column: 32
+        }
+      },
+      "25": {
+        start: {
+          line: 44,
+          column: 8
+        },
+        end: {
+          line: 44,
+          column: 36
+        }
+      },
+      "26": {
+        start: {
+          line: 46,
+          column: 26
+        },
+        end: {
+          line: 50,
+          column: 5
+        }
+      },
+      "27": {
+        start: {
+          line: 47,
+          column: 8
+        },
+        end: {
+          line: 47,
+          column: 36
+        }
+      },
+      "28": {
+        start: {
+          line: 49,
+          column: 8
+        },
+        end: {
+          line: 49,
+          column: 64
+        }
+      },
+      "29": {
+        start: {
+          line: 52,
+          column: 4
+        },
+        end: {
+          line: 54,
+          column: 5
+        }
+      },
+      "30": {
+        start: {
+          line: 53,
+          column: 8
+        },
+        end: {
+          line: 53,
+          column: 20
+        }
+      },
+      "31": {
+        start: {
+          line: 55,
+          column: 4
+        },
+        end: {
+          line: 57,
+          column: 5
+        }
+      },
+      "32": {
+        start: {
+          line: 56,
+          column: 8
+        },
+        end: {
+          line: 56,
+          column: 20
+        }
+      },
+      "33": {
+        start: {
+          line: 58,
+          column: 4
+        },
+        end: {
+          line: 108,
+          column: 7
+        }
+      }
+    },
+    fnMap: {
+      "0": {
+        name: "(anonymous_0)",
+        decl: {
+          start: {
+            line: 8,
+            column: 9
+          },
+          end: {
+            line: 8,
+            column: 10
+          }
+        },
+        loc: {
+          start: {
+            line: 8,
+            column: 20
+          },
+          end: {
+            line: 10,
+            column: 5
+          }
+        },
+        line: 8
+      },
+      "1": {
+        name: "PWAInstallPrompt",
+        decl: {
+          start: {
+            line: 15,
+            column: 9
+          },
+          end: {
+            line: 15,
+            column: 25
+          }
+        },
+        loc: {
+          start: {
+            line: 15,
+            column: 28
+          },
+          end: {
+            line: 109,
+            column: 1
+          }
+        },
+        line: 15
+      },
+      "2": {
+        name: "(anonymous_2)",
+        decl: {
+          start: {
+            line: 18,
+            column: 26
+          },
+          end: {
+            line: 18,
+            column: 27
+          }
+        },
+        loc: {
+          start: {
+            line: 18,
+            column: 30
+          },
+          end: {
+            line: 30,
+            column: 5
+          }
+        },
+        line: 18
+      },
+      "3": {
+        name: "(anonymous_3)",
+        decl: {
+          start: {
+            line: 19,
+            column: 24
+          },
+          end: {
+            line: 19,
+            column: 25
+          }
+        },
+        loc: {
+          start: {
+            line: 19,
+            column: 29
+          },
+          end: {
+            line: 25,
+            column: 9
+          }
+        },
+        line: 19
+      },
+      "4": {
+        name: "(anonymous_4)",
+        decl: {
+          start: {
+            line: 27,
+            column: 15
+          },
+          end: {
+            line: 27,
+            column: 16
+          }
+        },
+        loc: {
+          start: {
+            line: 27,
+            column: 19
+          },
+          end: {
+            line: 29,
+            column: 9
+          }
+        },
+        line: 27
+      },
+      "5": {
+        name: "(anonymous_5)",
+        decl: {
+          start: {
+            line: 31,
+            column: 31
+          },
+          end: {
+            line: 31,
+            column: 32
+          }
+        },
+        loc: {
+          start: {
+            line: 31,
+            column: 41
+          },
+          end: {
+            line: 45,
+            column: 5
+          }
+        },
+        line: 31
+      },
+      "6": {
+        name: "(anonymous_6)",
+        decl: {
+          start: {
+            line: 46,
+            column: 26
+          },
+          end: {
+            line: 46,
+            column: 27
+          }
+        },
+        loc: {
+          start: {
+            line: 46,
+            column: 30
+          },
+          end: {
+            line: 50,
+            column: 5
+          }
+        },
+        line: 46
+      }
+    },
+    branchMap: {
+      "0": {
+        loc: {
+          start: {
+            line: 32,
+            column: 8
+          },
+          end: {
+            line: 32,
+            column: 36
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 32,
+            column: 8
+          },
+          end: {
+            line: 32,
+            column: 36
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 32
+      },
+      "1": {
+        loc: {
+          start: {
+            line: 37,
+            column: 8
+          },
+          end: {
+            line: 41,
+            column: 9
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 37,
+            column: 8
+          },
+          end: {
+            line: 41,
+            column: 9
+          }
+        }, {
+          start: {
+            line: 39,
+            column: 15
+          },
+          end: {
+            line: 41,
+            column: 9
+          }
+        }],
+        line: 37
+      },
+      "2": {
+        loc: {
+          start: {
+            line: 52,
+            column: 4
+          },
+          end: {
+            line: 54,
+            column: 5
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 52,
+            column: 4
+          },
+          end: {
+            line: 54,
+            column: 5
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 52
+      },
+      "3": {
+        loc: {
+          start: {
+            line: 55,
+            column: 4
+          },
+          end: {
+            line: 57,
+            column: 5
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 55,
+            column: 4
+          },
+          end: {
+            line: 57,
+            column: 5
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 55
+      },
+      "4": {
+        loc: {
+          start: {
+            line: 55,
+            column: 8
+          },
+          end: {
+            line: 55,
+            column: 45
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 55,
+            column: 8
+          },
+          end: {
+            line: 55,
+            column: 26
+          }
+        }, {
+          start: {
+            line: 55,
+            column: 30
+          },
+          end: {
+            line: 55,
+            column: 45
+          }
+        }],
+        line: 55
+      }
+    },
+    s: {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 0,
+      "17": 0,
+      "18": 0,
+      "19": 0,
+      "20": 0,
+      "21": 0,
+      "22": 0,
+      "23": 0,
+      "24": 0,
+      "25": 0,
+      "26": 0,
+      "27": 0,
+      "28": 0,
+      "29": 0,
+      "30": 0,
+      "31": 0,
+      "32": 0,
+      "33": 0
+    },
+    f: {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0
+    },
+    b: {
+      "0": [0, 0],
+      "1": [0, 0],
+      "2": [0, 0],
+      "3": [0, 0],
+      "4": [0, 0]
+    },
+    inputSourceMap: {
+      version: 3,
+      sources: ["/Users/ajanousek/github/doux/src/components/PWAInstallPrompt.tsx"],
+      sourcesContent: ["'use client'\n\nimport { useState, useEffect } from 'react'\nimport { Button } from '@/components/ui/Button'\n\ninterface BeforeInstallPromptEvent extends Event {\n  readonly platforms: string[]\n  readonly userChoice: Promise<{\n    outcome: 'accepted' | 'dismissed'\n    platform: string\n  }>\n  prompt(): Promise<void>\n}\n\nexport function PWAInstallPrompt() {\n  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)\n  const [showInstallPrompt, setShowInstallPrompt] = useState(false)\n\n  useEffect(() => {\n    const handler = (e: Event) => {\n      // Prevent the mini-infobar from appearing on mobile\n      e.preventDefault()\n      // Save the event so it can be triggered later\n      setDeferredPrompt(e as BeforeInstallPromptEvent)\n      setShowInstallPrompt(true)\n    }\n\n    window.addEventListener('beforeinstallprompt', handler)\n\n    return () => {\n      window.removeEventListener('beforeinstallprompt', handler)\n    }\n  }, [])\n\n  const handleInstallClick = async () => {\n    if (!deferredPrompt) return\n\n    // Show the install prompt\n    deferredPrompt.prompt()\n\n    // Wait for the user to respond to the prompt\n    const { outcome } = await deferredPrompt.userChoice\n\n    if (outcome === 'accepted') {\n      console.log('User accepted the install prompt')\n    } else {\n      console.log('User dismissed the install prompt')\n    }\n\n    // Clear the deferredPrompt so it can only be used once\n    setDeferredPrompt(null)\n    setShowInstallPrompt(false)\n  }\n\n  const handleDismiss = () => {\n    setShowInstallPrompt(false)\n    // Remember dismissal for this session\n    sessionStorage.setItem('pwa-install-dismissed', 'true')\n  }\n\n  // Don't show if already dismissed this session\n  if (sessionStorage.getItem('pwa-install-dismissed')) {\n    return null\n  }\n\n  if (!showInstallPrompt || !deferredPrompt) {\n    return null\n  }\n\n  return (\n    <div className=\"fixed bottom-4 left-4 right-4 bg-white border border-gray-200 rounded-lg shadow-lg p-4 z-50 md:max-w-sm md:left-auto\">\n      <div className=\"flex items-start gap-3\">\n        <div className=\"text-2xl\">\uD83D\uDCF1</div>\n        <div className=\"flex-1\">\n          <h3 className=\"font-semibold text-gray-900 text-sm\">\n            Install Doux\n          </h3>\n          <p className=\"text-gray-600 text-xs mt-1\">\n            Add to your home screen for quick access\n          </p>\n        </div>\n        <button\n          onClick={handleDismiss}\n          className=\"text-gray-400 hover:text-gray-600 text-lg leading-none\"\n          aria-label=\"Dismiss\"\n        >\n          \xD7\n        </button>\n      </div>\n      <div className=\"flex gap-2 mt-3\">\n        <Button\n          onClick={handleInstallClick}\n          size=\"sm\"\n          className=\"flex-1 text-xs\"\n        >\n          Install\n        </Button>\n        <Button\n          onClick={handleDismiss}\n          variant=\"outline\"\n          size=\"sm\"\n          className=\"text-xs\"\n        >\n          Not now\n        </Button>\n      </div>\n    </div>\n  )\n}"],
+      names: ["PWAInstallPrompt", "deferredPrompt", "setDeferredPrompt", "useState", "showInstallPrompt", "setShowInstallPrompt", "useEffect", "handler", "e", "preventDefault", "window", "addEventListener", "removeEventListener", "handleInstallClick", "prompt", "outcome", "userChoice", "console", "log", "handleDismiss", "sessionStorage", "setItem", "getItem", "div", "className", "h3", "p", "button", "onClick", "aria-label", "Button", "size", "variant"],
+      mappings: "AAAA;;;;;+BAcgBA;;;eAAAA;;;;uBAZoB;wBACb;AAWhB,SAASA;IACd,MAAM,CAACC,gBAAgBC,kBAAkB,GAAGC,IAAAA,eAAQ,EAAkC;IACtF,MAAM,CAACC,mBAAmBC,qBAAqB,GAAGF,IAAAA,eAAQ,EAAC;IAE3DG,IAAAA,gBAAS,EAAC;QACR,MAAMC,UAAU,CAACC;YACf,oDAAoD;YACpDA,EAAEC,cAAc;YAChB,8CAA8C;YAC9CP,kBAAkBM;YAClBH,qBAAqB;QACvB;QAEAK,OAAOC,gBAAgB,CAAC,uBAAuBJ;QAE/C,OAAO;YACLG,OAAOE,mBAAmB,CAAC,uBAAuBL;QACpD;IACF,GAAG,EAAE;IAEL,MAAMM,qBAAqB;QACzB,IAAI,CAACZ,gBAAgB;QAErB,0BAA0B;QAC1BA,eAAea,MAAM;QAErB,6CAA6C;QAC7C,MAAM,EAAEC,OAAO,EAAE,GAAG,MAAMd,eAAee,UAAU;QAEnD,IAAID,YAAY,YAAY;YAC1BE,QAAQC,GAAG,CAAC;QACd,OAAO;YACLD,QAAQC,GAAG,CAAC;QACd;QAEA,uDAAuD;QACvDhB,kBAAkB;QAClBG,qBAAqB;IACvB;IAEA,MAAMc,gBAAgB;QACpBd,qBAAqB;QACrB,sCAAsC;QACtCe,eAAeC,OAAO,CAAC,yBAAyB;IAClD;IAEA,+CAA+C;IAC/C,IAAID,eAAeE,OAAO,CAAC,0BAA0B;QACnD,OAAO;IACT;IAEA,IAAI,CAAClB,qBAAqB,CAACH,gBAAgB;QACzC,OAAO;IACT;IAEA,qBACE,sBAACsB;QAAIC,WAAU;;0BACb,sBAACD;gBAAIC,WAAU;;kCACb,qBAACD;wBAAIC,WAAU;kCAAW;;kCAC1B,sBAACD;wBAAIC,WAAU;;0CACb,qBAACC;gCAAGD,WAAU;0CAAsC;;0CAGpD,qBAACE;gCAAEF,WAAU;0CAA6B;;;;kCAI5C,qBAACG;wBACCC,SAAST;wBACTK,WAAU;wBACVK,cAAW;kCACZ;;;;0BAIH,sBAACN;gBAAIC,WAAU;;kCACb,qBAACM,cAAM;wBACLF,SAASf;wBACTkB,MAAK;wBACLP,WAAU;kCACX;;kCAGD,qBAACM,cAAM;wBACLF,SAAST;wBACTa,SAAQ;wBACRD,MAAK;wBACLP,WAAU;kCACX;;;;;;AAMT"
+    },
+    _coverageSchema: "1a1c01bbd47fc00a2c39e90264f33305004495a9",
+    hash: "3fd5ace24a00ea0a0b208c1be9fc2e399b8805ee"
+  };
+  var coverage = global[gcv] || (global[gcv] = {});
+  if (!coverage[path] || coverage[path].hash !== hash) {
+    coverage[path] = coverageData;
+  }
+  var actualCoverage = coverage[path];
+  {
+    // @ts-ignore
+    cov_1b0zel49zv = function () {
+      return actualCoverage;
+    };
+  }
+  return actualCoverage;
+}
+cov_1b0zel49zv();
+cov_1b0zel49zv().s[0]++;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+/* istanbul ignore next */
+cov_1b0zel49zv().s[1]++;
+Object.defineProperty(exports, "PWAInstallPrompt", {
+  enumerable: true,
+  get: function () {
+    /* istanbul ignore next */
+    cov_1b0zel49zv().f[0]++;
+    cov_1b0zel49zv().s[2]++;
+    return PWAInstallPrompt;
+  }
+});
+const _jsxruntime =
+/* istanbul ignore next */
+(cov_1b0zel49zv().s[3]++, require("react/jsx-runtime"));
+const _react =
+/* istanbul ignore next */
+(cov_1b0zel49zv().s[4]++, require("react"));
+const _Button =
+/* istanbul ignore next */
+(cov_1b0zel49zv().s[5]++, require("./ui/Button"));
+function PWAInstallPrompt() {
+  /* istanbul ignore next */
+  cov_1b0zel49zv().f[1]++;
+  const [deferredPrompt, setDeferredPrompt] =
+  /* istanbul ignore next */
+  (cov_1b0zel49zv().s[6]++, (0, _react.useState)(null));
+  const [showInstallPrompt, setShowInstallPrompt] =
+  /* istanbul ignore next */
+  (cov_1b0zel49zv().s[7]++, (0, _react.useState)(false));
+  /* istanbul ignore next */
+  cov_1b0zel49zv().s[8]++;
+  (0, _react.useEffect)(() => {
+    /* istanbul ignore next */
+    cov_1b0zel49zv().f[2]++;
+    cov_1b0zel49zv().s[9]++;
+    const handler = e => {
+      /* istanbul ignore next */
+      cov_1b0zel49zv().f[3]++;
+      cov_1b0zel49zv().s[10]++;
+      // Prevent the mini-infobar from appearing on mobile
+      e.preventDefault();
+      // Save the event so it can be triggered later
+      /* istanbul ignore next */
+      cov_1b0zel49zv().s[11]++;
+      setDeferredPrompt(e);
+      /* istanbul ignore next */
+      cov_1b0zel49zv().s[12]++;
+      setShowInstallPrompt(true);
+    };
+    /* istanbul ignore next */
+    cov_1b0zel49zv().s[13]++;
+    window.addEventListener('beforeinstallprompt', handler);
+    /* istanbul ignore next */
+    cov_1b0zel49zv().s[14]++;
+    return () => {
+      /* istanbul ignore next */
+      cov_1b0zel49zv().f[4]++;
+      cov_1b0zel49zv().s[15]++;
+      window.removeEventListener('beforeinstallprompt', handler);
+    };
+  }, []);
+  /* istanbul ignore next */
+  cov_1b0zel49zv().s[16]++;
+  const handleInstallClick = async () => {
+    /* istanbul ignore next */
+    cov_1b0zel49zv().f[5]++;
+    cov_1b0zel49zv().s[17]++;
+    if (!deferredPrompt) {
+      /* istanbul ignore next */
+      cov_1b0zel49zv().b[0][0]++;
+      cov_1b0zel49zv().s[18]++;
+      return;
+    } else
+    /* istanbul ignore next */
+    {
+      cov_1b0zel49zv().b[0][1]++;
+    }
+    // Show the install prompt
+    cov_1b0zel49zv().s[19]++;
+    deferredPrompt.prompt();
+    // Wait for the user to respond to the prompt
+    const {
+      outcome
+    } =
+    /* istanbul ignore next */
+    (cov_1b0zel49zv().s[20]++, await deferredPrompt.userChoice);
+    /* istanbul ignore next */
+    cov_1b0zel49zv().s[21]++;
+    if (outcome === 'accepted') {
+      /* istanbul ignore next */
+      cov_1b0zel49zv().b[1][0]++;
+      cov_1b0zel49zv().s[22]++;
+      console.log('User accepted the install prompt');
+    } else {
+      /* istanbul ignore next */
+      cov_1b0zel49zv().b[1][1]++;
+      cov_1b0zel49zv().s[23]++;
+      console.log('User dismissed the install prompt');
+    }
+    // Clear the deferredPrompt so it can only be used once
+    /* istanbul ignore next */
+    cov_1b0zel49zv().s[24]++;
+    setDeferredPrompt(null);
+    /* istanbul ignore next */
+    cov_1b0zel49zv().s[25]++;
+    setShowInstallPrompt(false);
+  };
+  /* istanbul ignore next */
+  cov_1b0zel49zv().s[26]++;
+  const handleDismiss = () => {
+    /* istanbul ignore next */
+    cov_1b0zel49zv().f[6]++;
+    cov_1b0zel49zv().s[27]++;
+    setShowInstallPrompt(false);
+    // Remember dismissal for this session
+    /* istanbul ignore next */
+    cov_1b0zel49zv().s[28]++;
+    sessionStorage.setItem('pwa-install-dismissed', 'true');
+  };
+  // Don't show if already dismissed this session
+  /* istanbul ignore next */
+  cov_1b0zel49zv().s[29]++;
+  if (sessionStorage.getItem('pwa-install-dismissed')) {
+    /* istanbul ignore next */
+    cov_1b0zel49zv().b[2][0]++;
+    cov_1b0zel49zv().s[30]++;
+    return null;
+  } else
+  /* istanbul ignore next */
+  {
+    cov_1b0zel49zv().b[2][1]++;
+  }
+  cov_1b0zel49zv().s[31]++;
+  if (
+  /* istanbul ignore next */
+  (cov_1b0zel49zv().b[4][0]++, !showInstallPrompt) ||
+  /* istanbul ignore next */
+  (cov_1b0zel49zv().b[4][1]++, !deferredPrompt)) {
+    /* istanbul ignore next */
+    cov_1b0zel49zv().b[3][0]++;
+    cov_1b0zel49zv().s[32]++;
+    return null;
+  } else
+  /* istanbul ignore next */
+  {
+    cov_1b0zel49zv().b[3][1]++;
+  }
+  cov_1b0zel49zv().s[33]++;
+  return /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+    className: "fixed bottom-4 left-4 right-4 bg-white border border-gray-200 rounded-lg shadow-lg p-4 z-50 md:max-w-sm md:left-auto",
+    children: [/*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+      className: "flex items-start gap-3",
+      children: [/*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+        className: "text-2xl",
+        children: "\uD83D\uDCF1"
+      }), /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+        className: "flex-1",
+        children: [/*#__PURE__*/(0, _jsxruntime.jsx)("h3", {
+          className: "font-semibold text-gray-900 text-sm",
+          children: "Install Doux"
+        }), /*#__PURE__*/(0, _jsxruntime.jsx)("p", {
+          className: "text-gray-600 text-xs mt-1",
+          children: "Add to your home screen for quick access"
+        })]
+      }), /*#__PURE__*/(0, _jsxruntime.jsx)("button", {
+        onClick: handleDismiss,
+        className: "text-gray-400 hover:text-gray-600 text-lg leading-none",
+        "aria-label": "Dismiss",
+        children: "\xd7"
+      })]
+    }), /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+      className: "flex gap-2 mt-3",
+      children: [/*#__PURE__*/(0, _jsxruntime.jsx)(_Button.Button, {
+        onClick: handleInstallClick,
+        size: "sm",
+        className: "flex-1 text-xs",
+        children: "Install"
+      }), /*#__PURE__*/(0, _jsxruntime.jsx)(_Button.Button, {
+        onClick: handleDismiss,
+        variant: "outline",
+        size: "sm",
+        className: "text-xs",
+        children: "Not now"
+      })]
+    })]
+  });
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJjb3ZfMWIwemVsNDl6diIsImFjdHVhbENvdmVyYWdlIiwicyIsIlBXQUluc3RhbGxQcm9tcHQiLCJmIiwiZGVmZXJyZWRQcm9tcHQiLCJzZXREZWZlcnJlZFByb21wdCIsIl9yZWFjdCIsInVzZVN0YXRlIiwic2hvd0luc3RhbGxQcm9tcHQiLCJzZXRTaG93SW5zdGFsbFByb21wdCIsInVzZUVmZmVjdCIsImhhbmRsZXIiLCJlIiwicHJldmVudERlZmF1bHQiLCJ3aW5kb3ciLCJhZGRFdmVudExpc3RlbmVyIiwicmVtb3ZlRXZlbnRMaXN0ZW5lciIsImhhbmRsZUluc3RhbGxDbGljayIsImIiLCJwcm9tcHQiLCJvdXRjb21lIiwidXNlckNob2ljZSIsImNvbnNvbGUiLCJsb2ciLCJoYW5kbGVEaXNtaXNzIiwic2Vzc2lvblN0b3JhZ2UiLCJzZXRJdGVtIiwiZ2V0SXRlbSIsIl9qc3hydW50aW1lIiwianN4cyIsImNsYXNzTmFtZSIsImpzeCIsIm9uQ2xpY2siLCJfQnV0dG9uIiwiQnV0dG9uIiwic2l6ZSIsInZhcmlhbnQiXSwic291cmNlcyI6WyIvVXNlcnMvYWphbm91c2VrL2dpdGh1Yi9kb3V4L3NyYy9jb21wb25lbnRzL1BXQUluc3RhbGxQcm9tcHQudHN4Il0sInNvdXJjZXNDb250ZW50IjpbIid1c2UgY2xpZW50J1xuXG5pbXBvcnQgeyB1c2VTdGF0ZSwgdXNlRWZmZWN0IH0gZnJvbSAncmVhY3QnXG5pbXBvcnQgeyBCdXR0b24gfSBmcm9tICdAL2NvbXBvbmVudHMvdWkvQnV0dG9uJ1xuXG5pbnRlcmZhY2UgQmVmb3JlSW5zdGFsbFByb21wdEV2ZW50IGV4dGVuZHMgRXZlbnQge1xuICByZWFkb25seSBwbGF0Zm9ybXM6IHN0cmluZ1tdXG4gIHJlYWRvbmx5IHVzZXJDaG9pY2U6IFByb21pc2U8e1xuICAgIG91dGNvbWU6ICdhY2NlcHRlZCcgfCAnZGlzbWlzc2VkJ1xuICAgIHBsYXRmb3JtOiBzdHJpbmdcbiAgfT5cbiAgcHJvbXB0KCk6IFByb21pc2U8dm9pZD5cbn1cblxuZXhwb3J0IGZ1bmN0aW9uIFBXQUluc3RhbGxQcm9tcHQoKSB7XG4gIGNvbnN0IFtkZWZlcnJlZFByb21wdCwgc2V0RGVmZXJyZWRQcm9tcHRdID0gdXNlU3RhdGU8QmVmb3JlSW5zdGFsbFByb21wdEV2ZW50IHwgbnVsbD4obnVsbClcbiAgY29uc3QgW3Nob3dJbnN0YWxsUHJvbXB0LCBzZXRTaG93SW5zdGFsbFByb21wdF0gPSB1c2VTdGF0ZShmYWxzZSlcblxuICB1c2VFZmZlY3QoKCkgPT4ge1xuICAgIGNvbnN0IGhhbmRsZXIgPSAoZTogRXZlbnQpID0+IHtcbiAgICAgIC8vIFByZXZlbnQgdGhlIG1pbmktaW5mb2JhciBmcm9tIGFwcGVhcmluZyBvbiBtb2JpbGVcbiAgICAgIGUucHJldmVudERlZmF1bHQoKVxuICAgICAgLy8gU2F2ZSB0aGUgZXZlbnQgc28gaXQgY2FuIGJlIHRyaWdnZXJlZCBsYXRlclxuICAgICAgc2V0RGVmZXJyZWRQcm9tcHQoZSBhcyBCZWZvcmVJbnN0YWxsUHJvbXB0RXZlbnQpXG4gICAgICBzZXRTaG93SW5zdGFsbFByb21wdCh0cnVlKVxuICAgIH1cblxuICAgIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdiZWZvcmVpbnN0YWxscHJvbXB0JywgaGFuZGxlcilcblxuICAgIHJldHVybiAoKSA9PiB7XG4gICAgICB3aW5kb3cucmVtb3ZlRXZlbnRMaXN0ZW5lcignYmVmb3JlaW5zdGFsbHByb21wdCcsIGhhbmRsZXIpXG4gICAgfVxuICB9LCBbXSlcblxuICBjb25zdCBoYW5kbGVJbnN0YWxsQ2xpY2sgPSBhc3luYyAoKSA9PiB7XG4gICAgaWYgKCFkZWZlcnJlZFByb21wdCkgcmV0dXJuXG5cbiAgICAvLyBTaG93IHRoZSBpbnN0YWxsIHByb21wdFxuICAgIGRlZmVycmVkUHJvbXB0LnByb21wdCgpXG5cbiAgICAvLyBXYWl0IGZvciB0aGUgdXNlciB0byByZXNwb25kIHRvIHRoZSBwcm9tcHRcbiAgICBjb25zdCB7IG91dGNvbWUgfSA9IGF3YWl0IGRlZmVycmVkUHJvbXB0LnVzZXJDaG9pY2VcblxuICAgIGlmIChvdXRjb21lID09PSAnYWNjZXB0ZWQnKSB7XG4gICAgICBjb25zb2xlLmxvZygnVXNlciBhY2NlcHRlZCB0aGUgaW5zdGFsbCBwcm9tcHQnKVxuICAgIH0gZWxzZSB7XG4gICAgICBjb25zb2xlLmxvZygnVXNlciBkaXNtaXNzZWQgdGhlIGluc3RhbGwgcHJvbXB0JylcbiAgICB9XG5cbiAgICAvLyBDbGVhciB0aGUgZGVmZXJyZWRQcm9tcHQgc28gaXQgY2FuIG9ubHkgYmUgdXNlZCBvbmNlXG4gICAgc2V0RGVmZXJyZWRQcm9tcHQobnVsbClcbiAgICBzZXRTaG93SW5zdGFsbFByb21wdChmYWxzZSlcbiAgfVxuXG4gIGNvbnN0IGhhbmRsZURpc21pc3MgPSAoKSA9PiB7XG4gICAgc2V0U2hvd0luc3RhbGxQcm9tcHQoZmFsc2UpXG4gICAgLy8gUmVtZW1iZXIgZGlzbWlzc2FsIGZvciB0aGlzIHNlc3Npb25cbiAgICBzZXNzaW9uU3RvcmFnZS5zZXRJdGVtKCdwd2EtaW5zdGFsbC1kaXNtaXNzZWQnLCAndHJ1ZScpXG4gIH1cblxuICAvLyBEb24ndCBzaG93IGlmIGFscmVhZHkgZGlzbWlzc2VkIHRoaXMgc2Vzc2lvblxuICBpZiAoc2Vzc2lvblN0b3JhZ2UuZ2V0SXRlbSgncHdhLWluc3RhbGwtZGlzbWlzc2VkJykpIHtcbiAgICByZXR1cm4gbnVsbFxuICB9XG5cbiAgaWYgKCFzaG93SW5zdGFsbFByb21wdCB8fCAhZGVmZXJyZWRQcm9tcHQpIHtcbiAgICByZXR1cm4gbnVsbFxuICB9XG5cbiAgcmV0dXJuIChcbiAgICA8ZGl2IGNsYXNzTmFtZT1cImZpeGVkIGJvdHRvbS00IGxlZnQtNCByaWdodC00IGJnLXdoaXRlIGJvcmRlciBib3JkZXItZ3JheS0yMDAgcm91bmRlZC1sZyBzaGFkb3ctbGcgcC00IHotNTAgbWQ6bWF4LXctc20gbWQ6bGVmdC1hdXRvXCI+XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggaXRlbXMtc3RhcnQgZ2FwLTNcIj5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LTJ4bFwiPvCfk7E8L2Rpdj5cbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4LTFcIj5cbiAgICAgICAgICA8aDMgY2xhc3NOYW1lPVwiZm9udC1zZW1pYm9sZCB0ZXh0LWdyYXktOTAwIHRleHQtc21cIj5cbiAgICAgICAgICAgIEluc3RhbGwgRG91eFxuICAgICAgICAgIDwvaDM+XG4gICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1ncmF5LTYwMCB0ZXh0LXhzIG10LTFcIj5cbiAgICAgICAgICAgIEFkZCB0byB5b3VyIGhvbWUgc2NyZWVuIGZvciBxdWljayBhY2Nlc3NcbiAgICAgICAgICA8L3A+XG4gICAgICAgIDwvZGl2PlxuICAgICAgICA8YnV0dG9uXG4gICAgICAgICAgb25DbGljaz17aGFuZGxlRGlzbWlzc31cbiAgICAgICAgICBjbGFzc05hbWU9XCJ0ZXh0LWdyYXktNDAwIGhvdmVyOnRleHQtZ3JheS02MDAgdGV4dC1sZyBsZWFkaW5nLW5vbmVcIlxuICAgICAgICAgIGFyaWEtbGFiZWw9XCJEaXNtaXNzXCJcbiAgICAgICAgPlxuICAgICAgICAgIMOXXG4gICAgICAgIDwvYnV0dG9uPlxuICAgICAgPC9kaXY+XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggZ2FwLTIgbXQtM1wiPlxuICAgICAgICA8QnV0dG9uXG4gICAgICAgICAgb25DbGljaz17aGFuZGxlSW5zdGFsbENsaWNrfVxuICAgICAgICAgIHNpemU9XCJzbVwiXG4gICAgICAgICAgY2xhc3NOYW1lPVwiZmxleC0xIHRleHQteHNcIlxuICAgICAgICA+XG4gICAgICAgICAgSW5zdGFsbFxuICAgICAgICA8L0J1dHRvbj5cbiAgICAgICAgPEJ1dHRvblxuICAgICAgICAgIG9uQ2xpY2s9e2hhbmRsZURpc21pc3N9XG4gICAgICAgICAgdmFyaWFudD1cIm91dGxpbmVcIlxuICAgICAgICAgIHNpemU9XCJzbVwiXG4gICAgICAgICAgY2xhc3NOYW1lPVwidGV4dC14c1wiXG4gICAgICAgID5cbiAgICAgICAgICBOb3Qgbm93XG4gICAgICAgIDwvQnV0dG9uPlxuICAgICAgPC9kaXY+XG4gICAgPC9kaXY+XG4gIClcbn0iXSwibWFwcGluZ3MiOiJBQUFBOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OztJQWVTO0lBQUFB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

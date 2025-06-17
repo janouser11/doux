@@ -30,7 +30,7 @@ class MockAnthropic {
           text: 'I created a test task for you.'
         }
       ],
-      model: 'claude-3-sonnet-20240229',
+      model: 'claude-sonnet-4-20250514',
       stop_reason: 'tool_use',
       stop_sequence: null,
       usage: {

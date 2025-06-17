@@ -1,0 +1,890 @@
+c2d256ee4f7fb8e6d383f29900ece1a0
+'use client';
+"use strict";
+
+/* istanbul ignore next */
+function cov_1faf9yiv3n() {
+  var path = "/Users/ajanousek/github/doux/src/components/tasks/TaskCard.tsx";
+  var hash = "50e1e47df3ca71776b5ccc60656db6965c71d847";
+  var global = new Function("return this")();
+  var gcv = "__coverage__";
+  var coverageData = {
+    path: "/Users/ajanousek/github/doux/src/components/tasks/TaskCard.tsx",
+    statementMap: {
+      "0": {
+        start: {
+          line: 3,
+          column: 0
+        },
+        end: {
+          line: 5,
+          column: 3
+        }
+      },
+      "1": {
+        start: {
+          line: 6,
+          column: 0
+        },
+        end: {
+          line: 11,
+          column: 3
+        }
+      },
+      "2": {
+        start: {
+          line: 9,
+          column: 8
+        },
+        end: {
+          line: 9,
+          column: 24
+        }
+      },
+      "3": {
+        start: {
+          line: 12,
+          column: 20
+        },
+        end: {
+          line: 12,
+          column: 48
+        }
+      },
+      "4": {
+        start: {
+          line: 13,
+          column: 17
+        },
+        end: {
+          line: 13,
+          column: 36
+        }
+      },
+      "5": {
+        start: {
+          line: 14,
+          column: 16
+        },
+        end: {
+          line: 14,
+          column: 39
+        }
+      },
+      "6": {
+        start: {
+          line: 15,
+          column: 23
+        },
+        end: {
+          line: 20,
+          column: 1
+        }
+      },
+      "7": {
+        start: {
+          line: 21,
+          column: 21
+        },
+        end: {
+          line: 26,
+          column: 1
+        }
+      },
+      "8": {
+        start: {
+          line: 27,
+          column: 21
+        },
+        end: {
+          line: 32,
+          column: 1
+        }
+      },
+      "9": {
+        start: {
+          line: 34,
+          column: 31
+        },
+        end: {
+          line: 39,
+          column: 5
+        }
+      },
+      "10": {
+        start: {
+          line: 35,
+          column: 26
+        },
+        end: {
+          line: 35,
+          column: 78
+        }
+      },
+      "11": {
+        start: {
+          line: 36,
+          column: 8
+        },
+        end: {
+          line: 38,
+          column: 11
+        }
+      },
+      "12": {
+        start: {
+          line: 40,
+          column: 26
+        },
+        end: {
+          line: 45,
+          column: 5
+        }
+      },
+      "13": {
+        start: {
+          line: 41,
+          column: 21
+        },
+        end: {
+          line: 41,
+          column: 41
+        }
+      },
+      "14": {
+        start: {
+          line: 42,
+          column: 8
+        },
+        end: {
+          line: 42,
+          column: 56
+        }
+      },
+      "15": {
+        start: {
+          line: 42,
+          column: 41
+        },
+        end: {
+          line: 42,
+          column: 56
+        }
+      },
+      "16": {
+        start: {
+          line: 43,
+          column: 8
+        },
+        end: {
+          line: 43,
+          column: 98
+        }
+      },
+      "17": {
+        start: {
+          line: 43,
+          column: 40
+        },
+        end: {
+          line: 43,
+          column: 98
+        }
+      },
+      "18": {
+        start: {
+          line: 44,
+          column: 8
+        },
+        end: {
+          line: 44,
+          column: 57
+        }
+      },
+      "19": {
+        start: {
+          line: 46,
+          column: 22
+        },
+        end: {
+          line: 46,
+          column: 115
+        }
+      },
+      "20": {
+        start: {
+          line: 47,
+          column: 4
+        },
+        end: {
+          line: 120,
+          column: 7
+        }
+      },
+      "21": {
+        start: {
+          line: 104,
+          column: 45
+        },
+        end: {
+          line: 104,
+          column: 62
+        }
+      }
+    },
+    fnMap: {
+      "0": {
+        name: "(anonymous_0)",
+        decl: {
+          start: {
+            line: 8,
+            column: 9
+          },
+          end: {
+            line: 8,
+            column: 10
+          }
+        },
+        loc: {
+          start: {
+            line: 8,
+            column: 20
+          },
+          end: {
+            line: 10,
+            column: 5
+          }
+        },
+        line: 8
+      },
+      "1": {
+        name: "TaskCard",
+        decl: {
+          start: {
+            line: 33,
+            column: 9
+          },
+          end: {
+            line: 33,
+            column: 17
+          }
+        },
+        loc: {
+          start: {
+            line: 33,
+            column: 48
+          },
+          end: {
+            line: 121,
+            column: 1
+          }
+        },
+        line: 33
+      },
+      "2": {
+        name: "(anonymous_2)",
+        decl: {
+          start: {
+            line: 34,
+            column: 31
+          },
+          end: {
+            line: 34,
+            column: 32
+          }
+        },
+        loc: {
+          start: {
+            line: 34,
+            column: 35
+          },
+          end: {
+            line: 39,
+            column: 5
+          }
+        },
+        line: 34
+      },
+      "3": {
+        name: "(anonymous_3)",
+        decl: {
+          start: {
+            line: 40,
+            column: 26
+          },
+          end: {
+            line: 40,
+            column: 27
+          }
+        },
+        loc: {
+          start: {
+            line: 40,
+            column: 40
+          },
+          end: {
+            line: 45,
+            column: 5
+          }
+        },
+        line: 40
+      },
+      "4": {
+        name: "(anonymous_4)",
+        decl: {
+          start: {
+            line: 104,
+            column: 41
+          },
+          end: {
+            line: 104,
+            column: 42
+          }
+        },
+        loc: {
+          start: {
+            line: 104,
+            column: 45
+          },
+          end: {
+            line: 104,
+            column: 62
+          }
+        },
+        line: 104
+      }
+    },
+    branchMap: {
+      "0": {
+        loc: {
+          start: {
+            line: 35,
+            column: 26
+          },
+          end: {
+            line: 35,
+            column: 78
+          }
+        },
+        type: "cond-expr",
+        locations: [{
+          start: {
+            line: 35,
+            column: 56
+          },
+          end: {
+            line: 35,
+            column: 64
+          }
+        }, {
+          start: {
+            line: 35,
+            column: 67
+          },
+          end: {
+            line: 35,
+            column: 78
+          }
+        }],
+        line: 35
+      },
+      "1": {
+        loc: {
+          start: {
+            line: 42,
+            column: 8
+          },
+          end: {
+            line: 42,
+            column: 56
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 42,
+            column: 8
+          },
+          end: {
+            line: 42,
+            column: 56
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 42
+      },
+      "2": {
+        loc: {
+          start: {
+            line: 43,
+            column: 8
+          },
+          end: {
+            line: 43,
+            column: 98
+          }
+        },
+        type: "if",
+        locations: [{
+          start: {
+            line: 43,
+            column: 8
+          },
+          end: {
+            line: 43,
+            column: 98
+          }
+        }, {
+          start: {
+            line: undefined,
+            column: undefined
+          },
+          end: {
+            line: undefined,
+            column: undefined
+          }
+        }],
+        line: 43
+      },
+      "3": {
+        loc: {
+          start: {
+            line: 46,
+            column: 22
+          },
+          end: {
+            line: 46,
+            column: 115
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 46,
+            column: 22
+          },
+          end: {
+            line: 46,
+            column: 35
+          }
+        }, {
+          start: {
+            line: 46,
+            column: 39
+          },
+          end: {
+            line: 46,
+            column: 84
+          }
+        }, {
+          start: {
+            line: 46,
+            column: 88
+          },
+          end: {
+            line: 46,
+            column: 115
+          }
+        }],
+        line: 46
+      },
+      "4": {
+        loc: {
+          start: {
+            line: 48,
+            column: 127
+          },
+          end: {
+            line: 48,
+            column: 156
+          }
+        },
+        type: "cond-expr",
+        locations: [{
+          start: {
+            line: 48,
+            column: 139
+          },
+          end: {
+            line: 48,
+            column: 151
+          }
+        }, {
+          start: {
+            line: 48,
+            column: 154
+          },
+          end: {
+            line: 48,
+            column: 156
+          }
+        }],
+        line: 48
+      },
+      "5": {
+        loc: {
+          start: {
+            line: 68,
+            column: 32
+          },
+          end: {
+            line: 71,
+            column: 34
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 68,
+            column: 32
+          },
+          end: {
+            line: 68,
+            column: 48
+          }
+        }, {
+          start: {
+            line: 68,
+            column: 66
+          },
+          end: {
+            line: 71,
+            column: 34
+          }
+        }],
+        line: 68
+      },
+      "6": {
+        loc: {
+          start: {
+            line: 75,
+            column: 40
+          },
+          end: {
+            line: 78,
+            column: 42
+          }
+        },
+        type: "binary-expr",
+        locations: [{
+          start: {
+            line: 75,
+            column: 40
+          },
+          end: {
+            line: 75,
+            column: 53
+          }
+        }, {
+          start: {
+            line: 75,
+            column: 71
+          },
+          end: {
+            line: 78,
+            column: 42
+          }
+        }],
+        line: 75
+      },
+      "7": {
+        loc: {
+          start: {
+            line: 76,
+            column: 58
+          },
+          end: {
+            line: 76,
+            column: 101
+          }
+        },
+        type: "cond-expr",
+        locations: [{
+          start: {
+            line: 76,
+            column: 70
+          },
+          end: {
+            line: 76,
+            column: 96
+          }
+        }, {
+          start: {
+            line: 76,
+            column: 99
+          },
+          end: {
+            line: 76,
+            column: 101
+          }
+        }],
+        line: 76
+      }
+    },
+    s: {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0,
+      "8": 0,
+      "9": 0,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 0,
+      "17": 0,
+      "18": 0,
+      "19": 0,
+      "20": 0,
+      "21": 0
+    },
+    f: {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0
+    },
+    b: {
+      "0": [0, 0],
+      "1": [0, 0],
+      "2": [0, 0],
+      "3": [0, 0, 0],
+      "4": [0, 0],
+      "5": [0, 0],
+      "6": [0, 0],
+      "7": [0, 0]
+    },
+    inputSourceMap: {
+      version: 3,
+      sources: ["/Users/ajanousek/github/doux/src/components/tasks/TaskCard.tsx"],
+      sourcesContent: ["'use client'\n\nimport { Task, Priority, Status } from '@/types'\nimport { format, isToday, isPast } from 'date-fns'\nimport { Button } from '@/components/ui/Button'\n\ninterface TaskCardProps {\n  task: Task\n  onUpdate: (id: string, updates: Partial<Task>) => void\n  onDelete: (id: string) => void\n}\n\nconst priorityColors: Record<Priority, string> = {\n  urgent: 'border-l-red-500 bg-red-50',\n  high: 'border-l-orange-500 bg-orange-50',\n  medium: 'border-l-blue-500 bg-white',\n  low: 'border-l-gray-500 bg-gray-50',\n}\n\nconst statusColors: Record<Status, string> = {\n  inbox: 'text-gray-600',\n  active: 'text-blue-600',\n  completed: 'text-green-600 line-through',\n  archived: 'text-gray-400',\n}\n\nconst statusLabels: Record<Status, string> = {\n  inbox: 'todo',\n  active: 'active',\n  completed: 'completed',\n  archived: 'archived',\n}\n\nexport function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {\n  \n  const handleStatusToggle = () => {\n    const newStatus = task.status === 'completed' ? 'active' : 'completed'\n    onUpdate(task.id!, { status: newStatus })\n  }\n  \n  const formatDueDate = (dateString: string) => {\n    const date = new Date(dateString)\n    if (isToday(date)) return 'Today'\n    if (isPast(date)) return `Overdue (${format(date, 'MMM d')})`\n    return format(date, 'MMM d, yyyy')\n  }\n  \n  const isOverdue = task.due_date && isPast(new Date(task.due_date)) && task.status !== 'completed'\n  \n  return (\n    <div\n      className={`border-l-4 p-4 rounded-r-lg shadow-sm hover:shadow-md transition-shadow ${priorityColors[task.priority]} ${isOverdue ? 'bg-red-100' : ''}`}\n    >\n      <div className=\"flex items-start justify-between\">\n        <div className=\"flex items-start space-x-3 flex-1\">\n          <input\n            type=\"checkbox\"\n            checked={task.status === 'completed'}\n            onChange={handleStatusToggle}\n            className=\"mt-1 h-4 w-4 text-blue-600 rounded focus:ring-blue-500\"\n          />\n          \n          <div className=\"flex-1 min-w-0\">\n            <h3 className={`font-medium ${statusColors[task.status]}`}>\n              {task.title}\n            </h3>\n            \n            {task.description && (\n              <p className=\"text-sm text-gray-600 mt-1 line-clamp-2\">\n                {task.description}\n              </p>\n            )}\n            \n            <div className=\"flex items-center space-x-4 mt-2 text-xs text-gray-500\">\n              {task.due_date && (\n                <span className={`${isOverdue ? 'text-red-600 font-medium' : ''}`}>\n                  {formatDueDate(task.due_date)}\n                </span>\n              )}\n              \n              <span className=\"capitalize\">\n                {task.priority} priority\n              </span>\n              \n              <span className=\"capitalize\">\n                {statusLabels[task.status]}\n              </span>\n            </div>\n          </div>\n        </div>\n        \n        <div className=\"flex items-center ml-4\">\n          <div className=\"relative group\">\n            <Button\n              variant=\"danger\"\n              size=\"sm\"\n              onClick={() => onDelete(task.id!)}\n              aria-label=\"Delete task permanently\"\n            >\n              <span className=\"text-sm\">\xD7</span>\n            </Button>\n            <div className=\"absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10\">\n              Delete task\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  )\n}"],
+      names: ["TaskCard", "priorityColors", "urgent", "high", "medium", "low", "statusColors", "inbox", "active", "completed", "archived", "statusLabels", "task", "onUpdate", "onDelete", "handleStatusToggle", "newStatus", "status", "id", "formatDueDate", "dateString", "date", "Date", "isToday", "isPast", "format", "isOverdue", "due_date", "div", "className", "priority", "input", "type", "checked", "onChange", "h3", "title", "description", "p", "span", "Button", "variant", "size", "onClick", "aria-label"],
+      mappings: "AAAA;;;;;+BAiCgBA;;;eAAAA;;;;yBA9BwB;wBACjB;AAQvB,MAAMC,iBAA2C;IAC/CC,QAAQ;IACRC,MAAM;IACNC,QAAQ;IACRC,KAAK;AACP;AAEA,MAAMC,eAAuC;IAC3CC,OAAO;IACPC,QAAQ;IACRC,WAAW;IACXC,UAAU;AACZ;AAEA,MAAMC,eAAuC;IAC3CJ,OAAO;IACPC,QAAQ;IACRC,WAAW;IACXC,UAAU;AACZ;AAEO,SAASV,SAAS,EAAEY,IAAI,EAAEC,QAAQ,EAAEC,QAAQ,EAAiB;IAElE,MAAMC,qBAAqB;QACzB,MAAMC,YAAYJ,KAAKK,MAAM,KAAK,cAAc,WAAW;QAC3DJ,SAASD,KAAKM,EAAE,EAAG;YAAED,QAAQD;QAAU;IACzC;IAEA,MAAMG,gBAAgB,CAACC;QACrB,MAAMC,OAAO,IAAIC,KAAKF;QACtB,IAAIG,IAAAA,gBAAO,EAACF,OAAO,OAAO;QAC1B,IAAIG,IAAAA,eAAM,EAACH,OAAO,OAAO,CAAC,SAAS,EAAEI,IAAAA,eAAM,EAACJ,MAAM,SAAS,CAAC,CAAC;QAC7D,OAAOI,IAAAA,eAAM,EAACJ,MAAM;IACtB;IAEA,MAAMK,YAAYd,KAAKe,QAAQ,IAAIH,IAAAA,eAAM,EAAC,IAAIF,KAAKV,KAAKe,QAAQ,MAAMf,KAAKK,MAAM,KAAK;IAEtF,qBACE,qBAACW;QACCC,WAAW,CAAC,wEAAwE,EAAE5B,cAAc,CAACW,KAAKkB,QAAQ,CAAC,CAAC,CAAC,EAAEJ,YAAY,eAAe,IAAI;kBAEtJ,cAAA,sBAACE;YAAIC,WAAU;;8BACb,sBAACD;oBAAIC,WAAU;;sCACb,qBAACE;4BACCC,MAAK;4BACLC,SAASrB,KAAKK,MAAM,KAAK;4BACzBiB,UAAUnB;4BACVc,WAAU;;sCAGZ,sBAACD;4BAAIC,WAAU;;8CACb,qBAACM;oCAAGN,WAAW,CAAC,YAAY,EAAEvB,YAAY,CAACM,KAAKK,MAAM,CAAC,EAAE;8CACtDL,KAAKwB,KAAK;;gCAGZxB,KAAKyB,WAAW,kBACf,qBAACC;oCAAET,WAAU;8CACVjB,KAAKyB,WAAW;;8CAIrB,sBAACT;oCAAIC,WAAU;;wCACZjB,KAAKe,QAAQ,kBACZ,qBAACY;4CAAKV,WAAW,GAAGH,YAAY,6BAA6B,IAAI;sDAC9DP,cAAcP,KAAKe,QAAQ;;sDAIhC,sBAACY;4CAAKV,WAAU;;gDACbjB,KAAKkB,QAAQ;gDAAC;;;sDAGjB,qBAACS;4CAAKV,WAAU;sDACblB,YAAY,CAACC,KAAKK,MAAM,CAAC;;;;;;;;8BAMlC,qBAACW;oBAAIC,WAAU;8BACb,cAAA,sBAACD;wBAAIC,WAAU;;0CACb,qBAACW,cAAM;gCACLC,SAAQ;gCACRC,MAAK;gCACLC,SAAS,IAAM7B,SAASF,KAAKM,EAAE;gCAC/B0B,cAAW;0CAEX,cAAA,qBAACL;oCAAKV,WAAU;8CAAU;;;0CAE5B,qBAACD;gCAAIC,WAAU;0CAA8N;;;;;;;;AAQzP"
+    },
+    _coverageSchema: "1a1c01bbd47fc00a2c39e90264f33305004495a9",
+    hash: "50e1e47df3ca71776b5ccc60656db6965c71d847"
+  };
+  var coverage = global[gcv] || (global[gcv] = {});
+  if (!coverage[path] || coverage[path].hash !== hash) {
+    coverage[path] = coverageData;
+  }
+  var actualCoverage = coverage[path];
+  {
+    // @ts-ignore
+    cov_1faf9yiv3n = function () {
+      return actualCoverage;
+    };
+  }
+  return actualCoverage;
+}
+cov_1faf9yiv3n();
+cov_1faf9yiv3n().s[0]++;
+Object.defineProperty(exports, "__esModule", {
+  value: true
+});
+/* istanbul ignore next */
+cov_1faf9yiv3n().s[1]++;
+Object.defineProperty(exports, "TaskCard", {
+  enumerable: true,
+  get: function () {
+    /* istanbul ignore next */
+    cov_1faf9yiv3n().f[0]++;
+    cov_1faf9yiv3n().s[2]++;
+    return TaskCard;
+  }
+});
+const _jsxruntime =
+/* istanbul ignore next */
+(cov_1faf9yiv3n().s[3]++, require("react/jsx-runtime"));
+const _datefns =
+/* istanbul ignore next */
+(cov_1faf9yiv3n().s[4]++, require("date-fns"));
+const _Button =
+/* istanbul ignore next */
+(cov_1faf9yiv3n().s[5]++, require("../ui/Button"));
+const priorityColors =
+/* istanbul ignore next */
+(cov_1faf9yiv3n().s[6]++, {
+  urgent: 'border-l-red-500 bg-red-50',
+  high: 'border-l-orange-500 bg-orange-50',
+  medium: 'border-l-blue-500 bg-white',
+  low: 'border-l-gray-500 bg-gray-50'
+});
+const statusColors =
+/* istanbul ignore next */
+(cov_1faf9yiv3n().s[7]++, {
+  inbox: 'text-gray-600',
+  active: 'text-blue-600',
+  completed: 'text-green-600 line-through',
+  archived: 'text-gray-400'
+});
+const statusLabels =
+/* istanbul ignore next */
+(cov_1faf9yiv3n().s[8]++, {
+  inbox: 'todo',
+  active: 'active',
+  completed: 'completed',
+  archived: 'archived'
+});
+function TaskCard({
+  task,
+  onUpdate,
+  onDelete
+}) {
+  /* istanbul ignore next */
+  cov_1faf9yiv3n().f[1]++;
+  cov_1faf9yiv3n().s[9]++;
+  const handleStatusToggle = () => {
+    /* istanbul ignore next */
+    cov_1faf9yiv3n().f[2]++;
+    const newStatus =
+    /* istanbul ignore next */
+    (cov_1faf9yiv3n().s[10]++, task.status === 'completed' ?
+    /* istanbul ignore next */
+    (cov_1faf9yiv3n().b[0][0]++, 'active') :
+    /* istanbul ignore next */
+    (cov_1faf9yiv3n().b[0][1]++, 'completed'));
+    /* istanbul ignore next */
+    cov_1faf9yiv3n().s[11]++;
+    onUpdate(task.id, {
+      status: newStatus
+    });
+  };
+  /* istanbul ignore next */
+  cov_1faf9yiv3n().s[12]++;
+  const formatDueDate = dateString => {
+    /* istanbul ignore next */
+    cov_1faf9yiv3n().f[3]++;
+    const date =
+    /* istanbul ignore next */
+    (cov_1faf9yiv3n().s[13]++, new Date(dateString));
+    /* istanbul ignore next */
+    cov_1faf9yiv3n().s[14]++;
+    if ((0, _datefns.isToday)(date)) {
+      /* istanbul ignore next */
+      cov_1faf9yiv3n().b[1][0]++;
+      cov_1faf9yiv3n().s[15]++;
+      return 'Today';
+    } else
+    /* istanbul ignore next */
+    {
+      cov_1faf9yiv3n().b[1][1]++;
+    }
+    cov_1faf9yiv3n().s[16]++;
+    if ((0, _datefns.isPast)(date)) {
+      /* istanbul ignore next */
+      cov_1faf9yiv3n().b[2][0]++;
+      cov_1faf9yiv3n().s[17]++;
+      return `Overdue (${(0, _datefns.format)(date, 'MMM d')})`;
+    } else
+    /* istanbul ignore next */
+    {
+      cov_1faf9yiv3n().b[2][1]++;
+    }
+    cov_1faf9yiv3n().s[18]++;
+    return (0, _datefns.format)(date, 'MMM d, yyyy');
+  };
+  const isOverdue =
+  /* istanbul ignore next */
+  (cov_1faf9yiv3n().s[19]++,
+  /* istanbul ignore next */
+  (cov_1faf9yiv3n().b[3][0]++, task.due_date) &&
+  /* istanbul ignore next */
+  (cov_1faf9yiv3n().b[3][1]++, (0, _datefns.isPast)(new Date(task.due_date))) &&
+  /* istanbul ignore next */
+  (cov_1faf9yiv3n().b[3][2]++, task.status !== 'completed'));
+  /* istanbul ignore next */
+  cov_1faf9yiv3n().s[20]++;
+  return /*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+    className: `border-l-4 p-4 rounded-r-lg shadow-sm hover:shadow-md transition-shadow ${priorityColors[task.priority]} ${isOverdue ?
+    /* istanbul ignore next */
+    (cov_1faf9yiv3n().b[4][0]++, 'bg-red-100') :
+    /* istanbul ignore next */
+    (cov_1faf9yiv3n().b[4][1]++, '')}`,
+    children: /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+      className: "flex items-start justify-between",
+      children: [/*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+        className: "flex items-start space-x-3 flex-1",
+        children: [/*#__PURE__*/(0, _jsxruntime.jsx)("input", {
+          type: "checkbox",
+          checked: task.status === 'completed',
+          onChange: handleStatusToggle,
+          className: "mt-1 h-4 w-4 text-blue-600 rounded focus:ring-blue-500"
+        }), /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+          className: "flex-1 min-w-0",
+          children: [/*#__PURE__*/(0, _jsxruntime.jsx)("h3", {
+            className: `font-medium ${statusColors[task.status]}`,
+            children: task.title
+          }),
+          /* istanbul ignore next */
+          (cov_1faf9yiv3n().b[5][0]++, task.description) &&
+          /* istanbul ignore next */
+          (cov_1faf9yiv3n().b[5][1]++, /*#__PURE__*/(0, _jsxruntime.jsx)("p", {
+            className: "text-sm text-gray-600 mt-1 line-clamp-2",
+            children: task.description
+          })), /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+            className: "flex items-center space-x-4 mt-2 text-xs text-gray-500",
+            children: [
+            /* istanbul ignore next */
+            (cov_1faf9yiv3n().b[6][0]++, task.due_date) &&
+            /* istanbul ignore next */
+            (cov_1faf9yiv3n().b[6][1]++, /*#__PURE__*/(0, _jsxruntime.jsx)("span", {
+              className: `${isOverdue ?
+              /* istanbul ignore next */
+              (cov_1faf9yiv3n().b[7][0]++, 'text-red-600 font-medium') :
+              /* istanbul ignore next */
+              (cov_1faf9yiv3n().b[7][1]++, '')}`,
+              children: formatDueDate(task.due_date)
+            })), /*#__PURE__*/(0, _jsxruntime.jsxs)("span", {
+              className: "capitalize",
+              children: [task.priority, " priority"]
+            }), /*#__PURE__*/(0, _jsxruntime.jsx)("span", {
+              className: "capitalize",
+              children: statusLabels[task.status]
+            })]
+          })]
+        })]
+      }), /*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+        className: "flex items-center ml-4",
+        children: /*#__PURE__*/(0, _jsxruntime.jsxs)("div", {
+          className: "relative group",
+          children: [/*#__PURE__*/(0, _jsxruntime.jsx)(_Button.Button, {
+            variant: "danger",
+            size: "sm",
+            onClick: () => {
+              /* istanbul ignore next */
+              cov_1faf9yiv3n().f[4]++;
+              cov_1faf9yiv3n().s[21]++;
+              return onDelete(task.id);
+            },
+            "aria-label": "Delete task permanently",
+            children: /*#__PURE__*/(0, _jsxruntime.jsx)("span", {
+              className: "text-sm",
+              children: "\xd7"
+            })
+          }), /*#__PURE__*/(0, _jsxruntime.jsx)("div", {
+            className: "absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10",
+            children: "Delete task"
+          })]
+        })
+      })]
+    })
+  });
+}
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJ2ZXJzaW9uIjozLCJuYW1lcyI6WyJjb3ZfMWZhZjl5aXYzbiIsImFjdHVhbENvdmVyYWdlIiwicyIsIlRhc2tDYXJkIiwicHJpb3JpdHlDb2xvcnMiLCJ1cmdlbnQiLCJoaWdoIiwibWVkaXVtIiwibG93Iiwic3RhdHVzQ29sb3JzIiwiaW5ib3giLCJhY3RpdmUiLCJjb21wbGV0ZWQiLCJhcmNoaXZlZCIsInN0YXR1c0xhYmVscyIsInRhc2siLCJvblVwZGF0ZSIsIm9uRGVsZXRlIiwiZiIsImhhbmRsZVN0YXR1c1RvZ2dsZSIsIm5ld1N0YXR1cyIsInN0YXR1cyIsImIiLCJpZCIsImZvcm1hdER1ZURhdGUiLCJkYXRlU3RyaW5nIiwiZGF0ZSIsIkRhdGUiLCJfZGF0ZWZucyIsImlzVG9kYXkiLCJpc1Bhc3QiLCJmb3JtYXQiLCJpc092ZXJkdWUiLCJkdWVfZGF0ZSIsIl9qc3hydW50aW1lIiwianN4IiwiY2xhc3NOYW1lIiwicHJpb3JpdHkiLCJqc3hzIiwidHlwZSIsImNoZWNrZWQiLCJvbkNoYW5nZSIsInRpdGxlIiwiZGVzY3JpcHRpb24iLCJfQnV0dG9uIiwiQnV0dG9uIiwidmFyaWFudCIsInNpemUiLCJvbkNsaWNrIl0sInNvdXJjZXMiOlsiL1VzZXJzL2FqYW5vdXNlay9naXRodWIvZG91eC9zcmMvY29tcG9uZW50cy90YXNrcy9UYXNrQ2FyZC50c3giXSwic291cmNlc0NvbnRlbnQiOlsiJ3VzZSBjbGllbnQnXG5cbmltcG9ydCB7IFRhc2ssIFByaW9yaXR5LCBTdGF0dXMgfSBmcm9tICdAL3R5cGVzJ1xuaW1wb3J0IHsgZm9ybWF0LCBpc1RvZGF5LCBpc1Bhc3QgfSBmcm9tICdkYXRlLWZucydcbmltcG9ydCB7IEJ1dHRvbiB9IGZyb20gJ0AvY29tcG9uZW50cy91aS9CdXR0b24nXG5cbmludGVyZmFjZSBUYXNrQ2FyZFByb3BzIHtcbiAgdGFzazogVGFza1xuICBvblVwZGF0ZTogKGlkOiBzdHJpbmcsIHVwZGF0ZXM6IFBhcnRpYWw8VGFzaz4pID0+IHZvaWRcbiAgb25EZWxldGU6IChpZDogc3RyaW5nKSA9PiB2b2lkXG59XG5cbmNvbnN0IHByaW9yaXR5Q29sb3JzOiBSZWNvcmQ8UHJpb3JpdHksIHN0cmluZz4gPSB7XG4gIHVyZ2VudDogJ2JvcmRlci1sLXJlZC01MDAgYmctcmVkLTUwJyxcbiAgaGlnaDogJ2JvcmRlci1sLW9yYW5nZS01MDAgYmctb3JhbmdlLTUwJyxcbiAgbWVkaXVtOiAnYm9yZGVyLWwtYmx1ZS01MDAgYmctd2hpdGUnLFxuICBsb3c6ICdib3JkZXItbC1ncmF5LTUwMCBiZy1ncmF5LTUwJyxcbn1cblxuY29uc3Qgc3RhdHVzQ29sb3JzOiBSZWNvcmQ8U3RhdHVzLCBzdHJpbmc+ID0ge1xuICBpbmJveDogJ3RleHQtZ3JheS02MDAnLFxuICBhY3RpdmU6ICd0ZXh0LWJsdWUtNjAwJyxcbiAgY29tcGxldGVkOiAndGV4dC1ncmVlbi02MDAgbGluZS10aHJvdWdoJyxcbiAgYXJjaGl2ZWQ6ICd0ZXh0LWdyYXktNDAwJyxcbn1cblxuY29uc3Qgc3RhdHVzTGFiZWxzOiBSZWNvcmQ8U3RhdHVzLCBzdHJpbmc+ID0ge1xuICBpbmJveDogJ3RvZG8nLFxuICBhY3RpdmU6ICdhY3RpdmUnLFxuICBjb21wbGV0ZWQ6ICdjb21wbGV0ZWQnLFxuICBhcmNoaXZlZDogJ2FyY2hpdmVkJyxcbn1cblxuZXhwb3J0IGZ1bmN0aW9uIFRhc2tDYXJkKHsgdGFzaywgb25VcGRhdGUsIG9uRGVsZXRlIH06IFRhc2tDYXJkUHJvcHMpIHtcbiAgXG4gIGNvbnN0IGhhbmRsZVN0YXR1c1RvZ2dsZSA9ICgpID0+IHtcbiAgICBjb25zdCBuZXdTdGF0dXMgPSB0YXNrLnN0YXR1cyA9PT0gJ2NvbXBsZXRlZCcgPyAnYWN0aXZlJyA6ICdjb21wbGV0ZWQnXG4gICAgb25VcGRhdGUodGFzay5pZCEsIHsgc3RhdHVzOiBuZXdTdGF0dXMgfSlcbiAgfVxuICBcbiAgY29uc3QgZm9ybWF0RHVlRGF0ZSA9IChkYXRlU3RyaW5nOiBzdHJpbmcpID0+IHtcbiAgICBjb25zdCBkYXRlID0gbmV3IERhdGUoZGF0ZVN0cmluZylcbiAgICBpZiAoaXNUb2RheShkYXRlKSkgcmV0dXJuICdUb2RheSdcbiAgICBpZiAoaXNQYXN0KGRhdGUpKSByZXR1cm4gYE92ZXJkdWUgKCR7Zm9ybWF0KGRhdGUsICdNTU0gZCcpfSlgXG4gICAgcmV0dXJuIGZvcm1hdChkYXRlLCAnTU1NIGQsIHl5eXknKVxuICB9XG4gIFxuICBjb25zdCBpc092ZXJkdWUgPSB0YXNrLmR1ZV9kYXRlICYmIGlzUGFzdChuZXcgRGF0ZSh0YXNrLmR1ZV9kYXRlKSkgJiYgdGFzay5zdGF0dXMgIT09ICdjb21wbGV0ZWQnXG4gIFxuICByZXR1cm4gKFxuICAgIDxkaXZcbiAgICAgIGNsYXNzTmFtZT17YGJvcmRlci1sLTQgcC00IHJvdW5kZWQtci1sZyBzaGFkb3ctc20gaG92ZXI6c2hhZG93LW1kIHRyYW5zaXRpb24tc2hhZG93ICR7cHJpb3JpdHlDb2xvcnNbdGFzay5wcmlvcml0eV19ICR7aXNPdmVyZHVlID8gJ2JnLXJlZC0xMDAnIDogJyd9YH1cbiAgICA+XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggaXRlbXMtc3RhcnQganVzdGlmeS1iZXR3ZWVuXCI+XG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1zdGFydCBzcGFjZS14LTMgZmxleC0xXCI+XG4gICAgICAgICAgPGlucHV0XG4gICAgICAgICAgICB0eXBlPVwiY2hlY2tib3hcIlxuICAgICAgICAgICAgY2hlY2tlZD17dGFzay5zdGF0dXMgPT09ICdjb21wbGV0ZWQnfVxuICAgICAgICAgICAgb25DaGFuZ2U9e2hhbmRsZVN0YXR1c1RvZ2dsZX1cbiAgICAgICAgICAgIGNsYXNzTmFtZT1cIm10LTEgaC00IHctNCB0ZXh0LWJsdWUtNjAwIHJvdW5kZWQgZm9jdXM6cmluZy1ibHVlLTUwMFwiXG4gICAgICAgICAgLz5cbiAgICAgICAgICBcbiAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXgtMSBtaW4tdy0wXCI+XG4gICAgICAgICAgICA8aDMgY2xhc3NOYW1lPXtgZm9udC1tZWRpdW0gJHtzdGF0dXNDb2xvcnNbdGFzay5zdGF0dXNdfWB9PlxuICAgICAgICAgICAgICB7dGFzay50aXRsZX1cbiAgICAgICAgICAgIDwvaDM+XG4gICAgICAgICAgICBcbiAgICAgICAgICAgIHt0YXNrLmRlc2NyaXB0aW9uICYmIChcbiAgICAgICAgICAgICAgPHAgY2xhc3NOYW1lPVwidGV4dC1zbSB0ZXh0LWdyYXktNjAwIG10LTEgbGluZS1jbGFtcC0yXCI+XG4gICAgICAgICAgICAgICAge3Rhc2suZGVzY3JpcHRpb259XG4gICAgICAgICAgICAgIDwvcD5cbiAgICAgICAgICAgICl9XG4gICAgICAgICAgICBcbiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgc3BhY2UteC00IG10LTIgdGV4dC14cyB0ZXh0LWdyYXktNTAwXCI+XG4gICAgICAgICAgICAgIHt0YXNrLmR1ZV9kYXRlICYmIChcbiAgICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9e2Ake2lzT3ZlcmR1ZSA/ICd0ZXh0LXJlZC02MDAgZm9udC1tZWRpdW0nIDogJyd9YH0+XG4gICAgICAgICAgICAgICAgICB7Zm9ybWF0RHVlRGF0ZSh0YXNrLmR1ZV9kYXRlKX1cbiAgICAgICAgICAgICAgICA8L3NwYW4+XG4gICAgICAgICAgICAgICl9XG4gICAgICAgICAgICAgIFxuICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJjYXBpdGFsaXplXCI+XG4gICAgICAgICAgICAgICAge3Rhc2sucHJpb3JpdHl9IHByaW9yaXR5XG4gICAgICAgICAgICAgIDwvc3Bhbj5cbiAgICAgICAgICAgICAgXG4gICAgICAgICAgICAgIDxzcGFuIGNsYXNzTmFtZT1cImNhcGl0YWxpemVcIj5cbiAgICAgICAgICAgICAgICB7c3RhdHVzTGFiZWxzW3Rhc2suc3RhdHVzXX1cbiAgICAgICAgICAgICAgPC9zcGFuPlxuICAgICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgIDwvZGl2PlxuICAgICAgICBcbiAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBtbC00XCI+XG4gICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJyZWxhdGl2ZSBncm91cFwiPlxuICAgICAgICAgICAgPEJ1dHRvblxuICAgICAgICAgICAgICB2YXJpYW50PVwiZGFuZ2VyXCJcbiAgICAgICAgICAgICAgc2l6ZT1cInNtXCJcbiAgICAgICAgICAgICAgb25DbGljaz17KCkgPT4gb25EZWxldGUodGFzay5pZCEpfVxuICAgICAgICAgICAgICBhcmlhLWxhYmVsPVwiRGVsZXRlIHRhc2sgcGVybWFuZW50bHlcIlxuICAgICAgICAgICAgPlxuICAgICAgICAgICAgICA8c3BhbiBjbGFzc05hbWU9XCJ0ZXh0LXNtXCI+w5c8L3NwYW4+XG4gICAgICAgICAgICA8L0J1dHRvbj5cbiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiYWJzb2x1dGUgYm90dG9tLWZ1bGwgbGVmdC0xLzIgdHJhbnNmb3JtIC10cmFuc2xhdGUteC0xLzIgbWItMiBweC0yIHB5LTEgYmctZ3JheS05MDAgdGV4dC13aGl0ZSB0ZXh0LXhzIHJvdW5kZWQgb3BhY2l0eS0wIGdyb3VwLWhvdmVyOm9wYWNpdHktMTAwIHRyYW5zaXRpb24tb3BhY2l0eSBkdXJhdGlvbi0yMDAgcG9pbnRlci1ldmVudHMtbm9uZSB3aGl0ZXNwYWNlLW5vd3JhcCB6LTEwXCI+XG4gICAgICAgICAgICAgIERlbGV0ZSB0YXNrXG4gICAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgPC9kaXY+XG4gICAgICA8L2Rpdj5cbiAgICA8L2Rpdj5cbiAgKVxufSJdLCJtYXBwaW5ncyI6IkFBQUE7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7OztJQWFVO0lBQUFBLGNBQUEsWUFBQUEsQ0FBQTtNQUFBLE9BQUFDLGNBQUE7SUFBQTtFQUFBO0VBQUEsT0FBQUEsY0FBQTtBQUFBO0FBQUFELGNBQUE7QUFBQUEsY0FBQSxHQUFBRSxDQUFBOzs7Ozs7K0JBb0JNOzs7Ozs7V0FBQUMsUUFBQTs7Ozs7Ozs7a0NBOUJ3Qjs7O2tDQUNqQjtBQVF2QixNQUFNQyxjQUFBO0FBQUE7QUFBQSxDQUFBSixjQUFBLEdBQUFFLENBQUEsT0FBMkM7RUFDL0NHLE1BQUEsRUFBUTtFQUNSQyxJQUFBLEVBQU07RUFDTkMsTUFBQSxFQUFRO0VBQ1JDLEdBQUEsRUFBSztBQUNQO0FBRUEsTUFBTUMsWUFBQTtBQUFBO0FBQUEsQ0FBQVQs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
