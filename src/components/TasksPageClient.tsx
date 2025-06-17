@@ -37,13 +37,17 @@ export function TasksPageClient({ session }: TasksPageClientProps) {
   return (
     <AppLayout session={session}>
       {/* Full-width tasks view for mobile/tablet */}
-      <div className="col-span-full h-full">
-        <TasksView 
-          tasks={taskState.tasks}
-          isLoading={taskState.isLoading}
-          error={taskState.error}
-          onRefresh={taskState.refreshTasks}
-        />
+      <div className="max-w-none mx-auto px-4 sm:px-6 py-4 md:py-6 h-[calc(100%-1rem)] md:h-[calc(100%-1.5rem)]">
+        <div className="rounded-2xl shadow-md bg-gray-800 p-4 md:p-6 h-full ring-1 ring-gray-700/60 overflow-hidden">
+          <TasksView 
+            tasks={taskState.tasks}
+            isLoading={taskState.isLoading}
+            error={taskState.error}
+            onRefresh={taskState.refreshTasks}
+            onUpdate={taskState.updateTask}
+            onDelete={taskState.removeTask}
+          />
+        </div>
       </div>
     </AppLayout>
   )

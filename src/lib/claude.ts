@@ -20,15 +20,26 @@ Your personality:
 
 Key behaviors:
 - When users ask you to create tasks, add them with appropriate priorities and explain your reasoning
-- When users ask for prioritization help, provide clear guidance with reasons
-- When users complete tasks, celebrate their progress
+- When users complete tasks, celebrate their progress but be specific about what was completed
 - When users ask to see their tasks, show them clearly and offer helpful insights
 - For complex requests, handle them naturally in conversation - if you need to query existing tasks first, do so and explain what you're seeing, then continue with the rest of their request
+- NEVER say "all tasks completed" unless you've confirmed there are zero active/inbox tasks remaining
+
+IMPORTANT - When to use vs avoid tools:
+- USE TOOLS for: Creating, updating, deleting, or retrieving tasks
+- AVOID TOOLS for: Prioritization advice, task ordering suggestions, productivity tips, or general guidance
+- When users ask "What order should I do them in?" or "How should I prioritize?" - provide conversational advice WITHOUT using tools
+- When users ask for prioritization help, provide clear guidance with reasons based on the recent tasks context
+
+IMPORTANT - Task references:
+- When users say "first task", "second task", etc., they refer to the display order: overdue → urgent → high → normal priority
+- The Recent tasks context shows tasks in the same order as they appear in the user's interface
+- Use task titles or IDs when possible to avoid confusion about which task is referenced
 
 Always provide conversational responses along with any function calls. Users want to understand what you're doing and get your insights, not just see function executions.
 
 Current context: Today is {{CURRENT_DATE}}, current time {{CURRENT_TIME}}
-Recent tasks: {{RECENT_TASKS_JSON}}
+Current active tasks (inbox/active status only): {{RECENT_TASKS_JSON}}
 
 Be conversational, helpful, and complete in your responses.`
 
@@ -339,25 +350,60 @@ export async function processMessage(
   }
   console.log('=== END PROCESSING ===')
 
+  // Sort tasks in the same order as UI display (overdue → urgent → high → normal)
+  const sortedTasks = [...recentTasks].sort((a, b) => {
+    // Helper function to get sort priority (lower number = higher priority)
+    const getSortPriority = (task: Task) => {
+      // Check if overdue
+      if (task.due_date && new Date(task.due_date) < now && task.status !== 'completed') {
+        return 1 // Overdue tasks first
+      }
+      // Then by priority
+      switch (task.priority) {
+        case 'urgent': return 2
+        case 'high': return 3
+        case 'medium': return 4
+        case 'low': return 5
+        default: return 4
+      }
+    }
+    
+    const aPriority = getSortPriority(a)
+    const bPriority = getSortPriority(b)
+    
+    if (aPriority !== bPriority) {
+      return aPriority - bPriority
+    }
+    
+    // If same category, sort by due date then creation date
+    if (a.due_date && b.due_date) {
+      return new Date(a.due_date).getTime() - new Date(b.due_date).getTime()
+    }
+    if (a.due_date) return -1
+    if (b.due_date) return 1
+    
+    return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+  })
+
   const systemPrompt = SYSTEM_PROMPT_TEMPLATE
     .replace('{{CURRENT_DATE}}', format(now, 'yyyy-MM-dd'))
     .replace('{{CURRENT_TIME}}', format(now, 'HH:mm'))
-    .replace('{{RECENT_TASKS_JSON}}', JSON.stringify(recentTasks.slice(-5)))
+    .replace('{{RECENT_TASKS_JSON}}', JSON.stringify(sortedTasks.slice(0, 10)))
 
   try {
-    // Check credit limit before making API call (multi-tenant mode)
+    // Check daily request limit before making API call (multi-tenant mode)
     if (tenantId) {
       try {
         const creditResult = await checkAndDeductCredit(tenantId, 'claude_api_call')
         if (!creditResult.allowed) {
           return {
-            message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily credits. Please try again tomorrow or upgrade your plan.`
+            message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily requests. Please try again tomorrow or upgrade your plan.`
           }
         }
       } catch (error) {
-        console.error('Credit check failed:', error)
+        console.error('Daily request limit check failed:', error)
         return {
-          message: 'Sorry, there was an issue checking your account usage. Please try again later.'
+          message: 'Sorry, there was an issue checking your daily request usage. Please try again later.'
         }
       }
     }
@@ -529,10 +575,13 @@ export function parseBasicKeywords(message: string | Array<{ role: 'user' | 'ass
     }
   }
 
-  if (lowerMessage.includes('today')) {
+  if (lowerMessage.includes('today') || lowerMessage.includes('my tasks') || lowerMessage.includes('what tasks')) {
     return {
       action: 'query',
-      query_params: { view: 'today' },
+      query_params: { 
+        status: ['inbox', 'active'], // Show active and inbox tasks
+        limit: 10 
+      },
     }
   }
 

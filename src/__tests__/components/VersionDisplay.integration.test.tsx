@@ -20,9 +20,9 @@ jest.mock('next/navigation', () => ({
   usePathname: () => '/',
 }))
 
-// Mock CreditDisplay to avoid fetch issues
-jest.mock('@/components/ui/CreditDisplay', () => ({
-  CreditDisplay: () => <div data-testid="credit-display">Mock Credits</div>
+// Mock DailyRequestDisplay to avoid fetch issues
+jest.mock('@/components/ui/DailyRequestDisplay', () => ({
+  DailyRequestDisplay: () => <div data-testid="daily-request-display">Mock Daily Requests</div>
 }))
 
 // Mock FeedbackModal
@@ -139,10 +139,11 @@ describe('TDD Test Suite 1: Version Display', () => {
       const versionBadge = screen.getByText('v1.1 Beta')
       
       // Should have proper badge styling
-      expect(versionBadge).toHaveClass('px-2', 'py-1', 'text-xs', 'font-medium')
+      expect(versionBadge).toHaveClass('px-1.5', 'py-0.5', 'sm:px-2', 'text-xs', 'font-medium')
       expect(versionBadge).toHaveClass('bg-blue-100', 'dark:bg-blue-900/30')
-      expect(versionBadge).toHaveClass('text-blue-800', 'dark:text-blue-200')
+      expect(versionBadge).toHaveClass('text-blue-700', 'dark:text-blue-300')
       expect(versionBadge).toHaveClass('rounded-full')
+      expect(versionBadge).toHaveClass('inline-flex')
     })
 
     test('should position version badge correctly in header', () => {

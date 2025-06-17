@@ -12,9 +12,10 @@ interface TaskListProps {
   onUpdate: (id: string, updates: Partial<Task>) => void
   onDelete: (id: string) => void
   showCompleted?: boolean
+  showAllDoneMessage?: boolean
 }
 
-export const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, showCompleted = false }: TaskListProps) {
+export const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, showCompleted = false, showAllDoneMessage = true }: TaskListProps) {
   const [completedExpanded, setCompletedExpanded] = useState(false)
   
   const toggleCompletedExpanded = useCallback(() => {
@@ -131,7 +132,7 @@ export const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, show
       {/* Normal Tasks Section */}
       {groupedTasks.normal.length > 0 && (
         <section>
-          <h2 className="text-gray-700 font-semibold mb-3 flex items-center">
+          <h2 className="text-gray-400 font-semibold mb-3 flex items-center">
             Tasks ({groupedTasks.normal.length})
           </h2>
           <div className="space-y-3">
@@ -173,7 +174,7 @@ export const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, show
         </section>
       )}
       
-      {activeTasks.length === 0 && groupedTasks.completed.length > 0 && (
+      {showAllDoneMessage && activeTasks.length === 0 && groupedTasks.completed.length > 0 && (
         <div className="text-center py-8 text-green-600">
           <PartyPopper className="w-16 h-16 mb-4 mx-auto" />
           <p className="text-lg font-semibold">All done!</p>

@@ -24,9 +24,9 @@ export async function GET(request: NextRequest) {
     const creditStatus = await getCreditStatus(tenantId)
     return NextResponse.json(creditStatus)
   } catch (error) {
-    console.error('Credits API error:', error)
+    console.error('Daily requests API error:', error)
     return NextResponse.json(
-      { error: 'internal_error', message: 'Failed to fetch credit status' },
+      { error: 'internal_error', message: 'Failed to fetch daily request status' },
       { status: 500 }
     )
   }

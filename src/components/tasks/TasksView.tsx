@@ -179,17 +179,12 @@ export function TasksView({
           <div className="space-y-4">
             {/* Active Tasks */}
             {activeTasks.length > 0 && (
-              <div>
-                <h3 className="text-base font-medium text-white mb-3 flex items-center">
-                  <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
-                  Active Tasks ({activeTasks.length})
-                </h3>
-                <TaskList 
-                  tasks={activeTasks} 
-                  onUpdate={handleUpdate} 
-                  onDelete={handleDelete} 
-                />
-              </div>
+              <TaskList 
+                tasks={activeTasks} 
+                onUpdate={handleUpdate} 
+                onDelete={handleDelete}
+                showAllDoneMessage={false}
+              />
             )}
 
             {/* Completed Tasks */}
@@ -202,8 +197,20 @@ export function TasksView({
                 <TaskList 
                   tasks={completedToday} 
                   onUpdate={handleUpdate} 
-                  onDelete={handleDelete} 
+                  onDelete={handleDelete}
+                  showAllDoneMessage={false}
                 />
+              </div>
+            )}
+
+            {/* All Done Message - Show when no active tasks but have completed tasks */}
+            {activeTasks.length === 0 && completedToday.length > 0 && (
+              <div className="text-center py-8 text-green-600">
+                <ClipboardList className="w-16 h-16 mb-4 mx-auto" />
+                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-6">
+                  <p className="text-lg font-semibold text-green-800 dark:text-green-200">All done!</p>
+                  <p className="text-sm text-green-600 dark:text-green-400 mt-1">You&apos;ve completed all your active tasks.</p>
+                </div>
               </div>
             )}
           </div>

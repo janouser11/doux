@@ -29,7 +29,7 @@ export class APICallTracker {
     if (this.callCount > this.maxCalls) {
       throw new Error(
         `API call limit exceeded! Made ${this.callCount} calls, limit is ${this.maxCalls}. ` +
-        `This prevents credit exhaustion during testing.`
+        `This prevents daily request exhaustion during testing.`
       )
     }
   }

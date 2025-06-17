@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth-nextauth'
-import { requireAuthentication } from '@/lib/auth-server-utils'
-import { createClient } from '@supabase/supabase-js'
-
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_KEY!
-)
+import { requireAuthentication } from '@/lib/auth-nextauth'
+import { supabaseAdmin } from '@/lib/supabase'
 
 export async function GET(request: NextRequest) {
   // Get session from NextAuth
@@ -180,7 +175,7 @@ function analyzeTimePatterns(operations: any[]): Record<string, any> {
   }, {} as Record<number, number>)
   
   const mostActiveHour = Object.entries(byHour)
-    .sort(([,a], [,b]) => b - a)[0]?.[0] || '0'
+    .sort(([,a], [,b]) => (b as number) - (a as number))[0]?.[0] || '0'
   
   return {
     by_hour: byHour,

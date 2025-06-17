@@ -164,7 +164,14 @@ export async function DELETE(
   
   try {
     // Get task details before deletion for archiving
-    const taskToDelete = await TaskService.getTask(id, tenantId)
+    const taskToDelete = await TaskService.getTaskById(id, tenantId)
+    
+    if (!taskToDelete) {
+      return NextResponse.json(
+        { error: 'not_found', message: 'Task not found' },
+        { status: 404 }
+      )
+    }
     
     // Delete the task
     await TaskService.deleteTask(id, tenantId)
