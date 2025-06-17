@@ -37,6 +37,7 @@
     "@anthropic-ai/sdk": "^0.54.0",
     "@next-auth/supabase-adapter": "^0.2.1",
     "@supabase/supabase-js": "^2.38.0",
+    "@tailwindcss/typography": "^0.5.16",
     "@types/uuid": "^10.0.0",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
@@ -47,6 +48,7 @@
     "next-pwa": "^5.6.0",
     "react": "^19",
     "react-dom": "^19",
+    "react-markdown": "^10.1.0",
     "tailwind-merge": "^3.3.1",
     "uuid": "^11.1.0",
     "workbox-webpack-plugin": "^7.3.0"

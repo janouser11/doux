@@ -81,25 +81,8 @@ export function CreditDisplay({ tenantId }: CreditDisplayProps) {
   }
 
   return (
-    <div className="flex items-center space-x-2">
-      <div className={getStatusColor()}>{getStatusIcon()}</div>
-      <div className="flex flex-col">
-        <span className={`text-sm font-medium ${getStatusColor()}`}>
-          {credits.remaining}/{credits.limit} credits
-        </span>
-        <div className="w-16 h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-          <div
-            className={`h-full transition-all duration-300 ${
-              credits.limit_reached
-                ? 'bg-red-500'
-                : credits.warning_threshold
-                ? 'bg-yellow-500'
-                : 'bg-green-500'
-            }`}
-            style={{ width: `${Math.min(credits.percentage_used, 100)}%` }}
-          />
-        </div>
-      </div>
-    </div>
+    <span className="bg-gray-700 px-3 py-1 rounded-full text-xs font-medium text-green-400">
+      {credits.remaining}/{credits.limit} credits
+    </span>
   )
 }

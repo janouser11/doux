@@ -6,53 +6,54 @@
  */
 
 import { useState, useEffect } from 'react'
+import { Target, Sparkles, Rocket, Star, CheckCircle, BookOpen, Zap } from 'lucide-react'
 
 // Motivational quotes database with Yoda wisdom and inspirational content
 const inspirationalQuotes = [
   {
     text: "Today's focus shapes tomorrow's success.",
     type: "daily" as const,
-    icon: "🎯"
+    icon: Target
   },
   {
     text: "Every completed task is progress.",
     type: "daily" as const,
-    icon: "✨"
+    icon: Sparkles
   },
   {
     text: "Small steps lead to big achievements.",
     type: "daily" as const,
-    icon: "🚀"
+    icon: Rocket
   },
   {
     text: "Strong with the Force you are, when organized you become.",
     type: "yoda" as const,
-    icon: "🌟"
+    icon: Star
   },
   {
     text: "Accomplished much, you have. Proud, you should be.",
     type: "yoda" as const,
-    icon: "✅"
+    icon: CheckCircle
   },
   {
     text: "Much to learn, you still have. Continue, you must.",
     type: "yoda" as const,
-    icon: "📚"
+    icon: BookOpen
   },
   {
     text: "Stay focused on what matters most.",
     type: "motivation" as const,
-    icon: "🎯"
+    icon: Target
   },
   {
     text: "Keep going - you've got this!",
     type: "motivation" as const,
-    icon: "💪"
+    icon: Zap
   },
   {
     text: "Keep pushing forward.",
     type: "motivation" as const,
-    icon: "⚡"
+    icon: Rocket
   }
 ]
 
@@ -91,18 +92,18 @@ export function DailyInspiration({ type = 'header', className = '' }: DailyInspi
 
   if (!inspiration) return null
 
-  const baseClasses = "flex items-center text-sm"
+  const baseClasses = "flex items-center text-sm lg:text-base"
   const typeClasses = {
     header: "text-gray-600 dark:text-gray-300 opacity-75",
     completion: "text-green-600 dark:text-green-400 font-medium",
     daily: "text-blue-600 dark:text-blue-400"
   }
 
+  const IconComponent = inspiration.icon
+
   return (
     <div className={`${baseClasses} ${typeClasses[type]} ${className}`}>
-      <span className="mr-2 text-base" aria-hidden="true">
-        {inspiration.icon}
-      </span>
+      <IconComponent className="mr-3 w-5 h-5 lg:w-6 lg:h-6" aria-hidden="true" />
       <span className="italic">
         {inspiration.text}
       </span>

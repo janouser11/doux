@@ -88,10 +88,10 @@ export function ChatInput({
   return (
     <form 
       onSubmit={handleSubmit} 
-      className={`bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 rounded-b-lg ${className}`}
+      className={`bg-transparent ${className}`}
     >
-      <div className="p-4">
-        <div className="flex gap-3 items-end">
+      <div>
+        <div className="flex gap-3 items-center">
           <div className="flex-1">
             <label htmlFor="chat-message-input" className="sr-only">
               Type your message
@@ -105,15 +105,10 @@ export function ChatInput({
               placeholder={placeholder}
               disabled={isLoading}
               rows={1}
-              className="w-full min-h-[80px] md:min-h-[100px] max-h-[200px] px-4 py-3 md:px-5 md:py-4 
-                       text-gray-900 dark:text-gray-100 
-                       placeholder:text-gray-600 dark:placeholder:text-gray-400
-                       bg-white dark:bg-gray-800 
-                       border border-gray-300 dark:border-gray-600 
-                       rounded-lg resize-none overflow-y-auto
-                       focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:border-blue-500 focus:outline-none
-                       disabled:opacity-50 disabled:cursor-not-allowed
-                       transition-colors"
+              className="w-full resize-none px-4 py-3 md:px-5 md:py-4 rounded-full border bg-gray-800 text-gray-100 text-sm
+                       min-h-[60px] md:min-h-[80px] max-h-[120px] md:max-h-[150px] placeholder:text-gray-500 border-gray-700 overflow-y-auto
+                       focus:ring-2 focus:ring-blue-500 hover:ring-2 hover:ring-indigo-500 focus:ring-offset-2 focus:border-blue-500
+                       focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               aria-describedby="chat-input-help"
               aria-label="Type your message"
             />
@@ -122,15 +117,11 @@ export function ChatInput({
           <button
             type="submit"
             disabled={!canSubmit}
-            className="min-w-[44px] min-h-[44px] px-4 py-2 
-                     bg-blue-600 hover:bg-blue-700 active:bg-blue-800
-                     disabled:bg-gray-300 dark:disabled:bg-gray-600
-                     text-white disabled:text-gray-500 dark:disabled:text-gray-400
-                     rounded-lg font-medium
-                     focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:outline-none
-                     disabled:cursor-not-allowed
-                     transition-colors duration-150
-                     flex items-center justify-center"
+            className="min-w-[44px] min-h-[44px] px-4 py-2 ml-2 bg-indigo-600 hover:bg-indigo-500
+                     active:bg-indigo-700 disabled:bg-gray-600 text-white disabled:text-gray-400
+                     rounded-full font-medium focus:ring-2 focus:ring-indigo-500
+                     focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed
+                     transition-all duration-150 flex items-center justify-center"
             aria-label={isLoading ? "Sending message..." : "Send message"}
           >
             {isLoading ? (
@@ -151,10 +142,10 @@ export function ChatInput({
         
         <p 
           id="chat-input-help" 
-          className="mt-2 text-sm text-gray-600 dark:text-gray-400"
+          className="mt-3 text-sm text-gray-400"
         >
-          Press <kbd className="px-1 py-0.5 text-xs bg-gray-100 dark:bg-gray-700 rounded">Enter</kbd> to send, 
-          <kbd className="px-1 py-0.5 text-xs bg-gray-100 dark:bg-gray-700 rounded ml-1">Shift+Enter</kbd> for new line
+          Press <kbd className="px-1 py-0.5 text-xs bg-gray-700 rounded">Enter</kbd> to send, 
+          <kbd className="px-1 py-0.5 text-xs bg-gray-700 rounded ml-1">Shift+Enter</kbd> for new line
         </p>
       </div>
     </form>
