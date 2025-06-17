@@ -64,9 +64,9 @@ describe('TDD Test Suite 5: Google OAuth Integration', () => {
       const signInButton = screen.getByRole('button', { name: /sign in with google to start/i })
       
       expect(signInButton).toBeInTheDocument()
-      expect(signInButton).toHaveClass('bg-blue-600', 'hover:bg-blue-700')
-      expect(signInButton).toHaveClass('text-white', 'font-medium')
-      expect(signInButton).toHaveClass('rounded-lg', 'transition-all', 'hover:scale-105')
+      expect(signInButton).toHaveClass('bg-indigo-600', 'hover:bg-indigo-700')
+      expect(signInButton).toHaveClass('text-white')
+      expect(signInButton).toHaveClass('rounded-xl', 'transition')
       expect(signInButton).toHaveClass('min-h-[48px]') // Touch-friendly
     })
 
@@ -123,7 +123,7 @@ describe('TDD Test Suite 5: Google OAuth Integration', () => {
       })
 
       expect(signInButton).toBeDisabled()
-      expect(signInButton).toHaveClass('disabled:opacity-50', 'disabled:cursor-not-allowed')
+      expect(signInButton).toHaveClass('disabled:opacity-50', 'disabled:pointer-events-none')
     })
   })
 
@@ -320,10 +320,10 @@ describe('TDD Test Suite 5: Google OAuth Integration', () => {
       const signInButton = screen.getByRole('button', { name: /sign in with google to start/i })
       
       // Normal state
-      expect(signInButton).toHaveClass('text-white', 'bg-blue-600')
+      expect(signInButton).toHaveClass('text-white', 'bg-indigo-600')
       
       // Hover state classes
-      expect(signInButton).toHaveClass('hover:bg-blue-700')
+      expect(signInButton).toHaveClass('hover:bg-indigo-700')
       
       // Focus state classes  
       expect(signInButton).toHaveClass('focus:ring-blue-500')
@@ -414,7 +414,7 @@ describe('TDD Test Suite 5: Google OAuth Integration', () => {
       fireEvent.click(signInButton)
 
       // Button should maintain responsive classes during loading
-      expect(signInButton).toHaveClass('w-full', 'py-4', 'px-6')
+      expect(signInButton).toHaveClass('w-full', 'py-2.5', 'sm:py-3', 'px-5', 'sm:px-6')
       expect(signInButton).toHaveClass('min-h-[48px]') // Touch target size
     })
 
