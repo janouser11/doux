@@ -5,6 +5,7 @@ import { TaskCard } from './TaskCard'
 import { useState, useMemo, memo, useCallback } from 'react'
 import { isToday, isPast } from 'date-fns'
 import { Target, AlertTriangle, Flame, TrendingUp, Folder, FolderOpen, PartyPopper } from 'lucide-react'
+import { parseLocalDate } from '@/lib/date-utils'
 
 interface TaskListProps {
   tasks: Task[]
@@ -32,7 +33,7 @@ export const TaskList = memo(function TaskList({ tasks, onUpdate, onDelete, show
     tasks.forEach(task => {
       if (task.status === 'completed') {
         groups.completed.push(task)
-      } else if (task.due_date && isPast(new Date(task.due_date))) {
+      } else if (task.due_date && isPast(parseLocalDate(task.due_date)) && !isToday(parseLocalDate(task.due_date))) {
         groups.overdue.push(task)
       } else if (task.priority === 'urgent') {
         groups.urgent.push(task)

@@ -3,6 +3,7 @@
 import { Task, Priority, Status } from '@/types'
 import { format, isToday, isPast } from 'date-fns'
 import { Button } from '@/components/ui/Button'
+import { parseLocalDate } from '@/lib/date-utils'
 
 interface TaskCardProps {
   task: Task
@@ -39,13 +40,17 @@ export function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {
   }
   
   const formatDueDate = (dateString: string) => {
-    const date = new Date(dateString)
+    const date = parseLocalDate(dateString)
+    
     if (isToday(date)) return 'Today'
-    if (isPast(date)) return `Overdue (${format(date, 'MMM d')})`
+    if (isPast(date) && !isToday(date)) return `Overdue (${format(date, 'MMM d')})`
     return format(date, 'MMM d, yyyy')
   }
   
-  const isOverdue = task.due_date && isPast(new Date(task.due_date)) && task.status !== 'completed'
+  const isOverdue = task.due_date && (() => {
+    const date = parseLocalDate(task.due_date)
+    return isPast(date) && !isToday(date) && task.status !== 'completed'
+  })()
   
   return (
     <div

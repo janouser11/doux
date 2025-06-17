@@ -93,11 +93,7 @@ export function AppLayout({ children, session }: AppLayoutProps) {
                     return formatVersionForDisplay(version || '1.0.0', process.env.NODE_ENV || 'production')
                   })()}
                 </span>
-                {process.env.NODE_ENV === 'development' && (
-                  <span className="px-2 py-1 text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 rounded-full">
-                    DEV
-                  </span>
-                )}
+                {/* Removed separate DEV badge since version already shows Beta/Dev designation */}
               </div>
               
               {/* Gandhi Quote */}

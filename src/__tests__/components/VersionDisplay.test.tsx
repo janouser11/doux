@@ -137,7 +137,7 @@ describe('Version Display Formatting', () => {
     )
 
     expect(screen.getByText('v1.0 Dev')).toBeInTheDocument()
-    expect(screen.getByText('DEV')).toBeInTheDocument()
+    // DEV badge was removed - only version text shows designation
   })
 
   test('should not show development indicator in production', () => {
@@ -151,7 +151,7 @@ describe('Version Display Formatting', () => {
     )
 
     expect(screen.getByText('v1.0')).toBeInTheDocument()
-    expect(screen.queryByText('DEV')).not.toBeInTheDocument()
+    // DEV badge was removed - no separate badge to check
   })
 
   test('should handle edge case versions', () => {

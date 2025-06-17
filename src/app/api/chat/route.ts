@@ -259,13 +259,19 @@ export async function POST(request: NextRequest) {
       // Add operation results to all affected tasks
       allAffectedTasks.push(...affectedTasks)
       
-      // Send operation results back to Claude as next user message
+      // Log operation results but DON'T send them back to Claude
+      // (This was causing a conversation loop where Claude kept recreating tasks)
       if (operationResult) {
-        conversationHistory.push({ role: 'user', content: operationResult })
-        console.log(`📝 Sending operation result to Claude: ${operationResult.substring(0, 100)}...`)
+        console.log(`📝 Operation completed: ${operationResult.substring(0, 100)}...`)
+        // Do NOT add this to conversationHistory - it causes Claude to repeat operations
+        
+        // End conversation immediately after successful operation
+        finalResponse = claudeResponse.message
+        console.log('✅ Operation completed successfully - ending conversation')
+        break // Exit loop after successful operation
       }
       
-      // Track the last successful response
+      // Track the last successful response (if no operation was performed)
       finalResponse = claudeResponse.message
     }
     
