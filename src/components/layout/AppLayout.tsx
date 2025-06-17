@@ -130,24 +130,36 @@ export function AppLayout({ children, session }: AppLayoutProps) {
                 <MessageCircle className="w-5 h-5" />
               </button>
               <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
+                <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden relative">
                   {session.user.image ? (
-                    <img
-                      src={session.user.image}
-                      alt={session.user.name || 'User'}
-                      className="w-8 h-8 rounded-full object-cover"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.style.display = 'none';
-                        const fallback = target.nextElementSibling as HTMLElement;
-                        if (fallback) fallback.style.display = 'flex';
-                      }}
-                    />
-                  ) : null}
-                  <User 
-                    className="w-4 h-4 text-gray-500 dark:text-gray-400" 
-                    style={{ display: session.user.image ? 'none' : 'flex' }}
-                  />
+                    <>
+                      <img
+                        src={session.user.image}
+                        alt={session.user.name || 'User'}
+                        className="w-8 h-8 rounded-full object-cover"
+                        onError={(e) => {
+                          console.log('Avatar image failed to load:', session.user.image);
+                          const target = e.target as HTMLImageElement;
+                          target.style.display = 'none';
+                          const fallbackDiv = target.parentElement?.querySelector('.avatar-fallback') as HTMLElement;
+                          if (fallbackDiv) {
+                            fallbackDiv.style.display = 'flex';
+                          }
+                        }}
+                        onLoad={() => {
+                          console.log('Avatar image loaded successfully:', session.user.image);
+                        }}
+                      />
+                      <div 
+                        className="avatar-fallback absolute inset-0 w-full h-full flex items-center justify-center"
+                        style={{ display: 'none' }}
+                      >
+                        <User className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                      </div>
+                    </>
+                  ) : (
+                    <User className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                  )}
                 </div>
                 <div className="hidden sm:flex flex-col">
                   <span className="text-sm font-medium text-gray-900 dark:text-gray-100">

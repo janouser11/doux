@@ -116,6 +116,37 @@ export async function POST(request: NextRequest) {
       metadata: task.metadata || {},
     }, tenantId)
     
+    // Archive the creation operation for analytics
+    try {
+      const { createClient } = await import('@supabase/supabase-js')
+      const supabaseAdmin = createClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_KEY!
+      )
+      
+      await supabaseAdmin.rpc('archive_task_operation', {
+        p_tenant_id: tenantId,
+        p_original_input: `Direct creation of task: ${task.title.trim()}`,
+        p_parsed_output: { 
+          action: 'create',
+          task_data: {
+            title: task.title.trim(),
+            description: task.description?.trim(),
+            priority: task.priority || 'medium',
+            status: task.status || 'inbox'
+          },
+          created_via: 'direct_api'
+        },
+        p_task_id: createdTask.id,
+        p_operation_type: 'create',
+        p_success: true,
+        p_error_message: null
+      })
+    } catch (analyticsError) {
+      // Don't fail the main operation if analytics fails
+      console.warn('Analytics tracking failed for task creation:', analyticsError)
+    }
+    
     return NextResponse.json(createdTask, { status: 201 })
     
   } catch (error) {
