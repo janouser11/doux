@@ -71,6 +71,18 @@ class GitWorkflowSetup {
       console.log('⚠️  Pre-commit hook source not found');
     }
 
+    // Copy commit-msg hook
+    const commitMsgSource = path.join(this.sourceHooksDir, 'commit-msg');
+    const commitMsgTarget = path.join(this.hooksDir, 'commit-msg');
+    
+    if (fs.existsSync(commitMsgSource)) {
+      fs.copyFileSync(commitMsgSource, commitMsgTarget);
+      fs.chmodSync(commitMsgTarget, '755');
+      console.log('✅ Commit-msg hook installed');
+    } else {
+      console.log('⚠️  Commit-msg hook source not found');
+    }
+
     // Set git hooks path (optional, for custom hooks location)
     try {
       execSync('git config core.hooksPath .githooks', { stdio: 'pipe' });
@@ -127,6 +139,7 @@ class GitWorkflowSetup {
     console.log('📋 What was configured:');
     console.log('  ✅ Pre-push hook to block direct main pushes');
     console.log('  ✅ Pre-commit hook for quality checks (linting, types)');
+    console.log('  ✅ Commit-msg hook to prevent Claude co-authorship');
     console.log('  ✅ Git settings for proper branch behavior');
     console.log('  ✅ Dev branch created/verified');
     console.log('  ✅ Currently on dev branch\n');

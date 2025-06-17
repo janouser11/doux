@@ -32,6 +32,29 @@ run_check() {
 # Initialize failure flag
 failed=0
 
+# Check commit message for Claude co-authorship
+echo -e "\n${BLUE}Checking commit message for Claude attribution...${NC}"
+
+# Get the commit message from the .git/COMMIT_EDITMSG file (if it exists)
+if [ -f ".git/COMMIT_EDITMSG" ]; then
+    commit_msg=$(cat .git/COMMIT_EDITMSG)
+    
+    # Check for Claude co-authorship patterns
+    if echo "$commit_msg" | grep -q "Co-Authored-By: Claude"; then
+        echo -e "${RED}❌ Commit message contains Claude co-authorship!${NC}"
+        echo -e "${YELLOW}Found: Co-Authored-By: Claude${NC}"
+        echo -e "${YELLOW}Please remove Claude co-authorship from commit messages.${NC}"
+        failed=1
+    elif echo "$commit_msg" | grep -q "Generated with.*Claude"; then
+        echo -e "${RED}❌ Commit message contains Claude generation marker!${NC}"
+        echo -e "${YELLOW}Found: Generated with Claude reference${NC}"
+        echo -e "${YELLOW}Please remove Claude generation markers from commit messages.${NC}"
+        failed=1
+    else
+        echo -e "${GREEN}✅ No Claude attribution found in commit message${NC}"
+    fi
+fi
+
 # Run TypeScript type checking
 if ! run_check "TypeScript" "npm run typecheck"; then
     failed=1

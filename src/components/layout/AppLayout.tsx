@@ -10,7 +10,7 @@ import { useState, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { Session } from 'next-auth'
 import { signOut } from 'next-auth/react'
-import { MessageCircle, Quote } from 'lucide-react'
+import { MessageCircle, Quote, User } from 'lucide-react'
 import { CreditDisplay } from '@/components/ui/CreditDisplay'
 import { FeedbackModal } from '@/components/ui/FeedbackModal'
 import { DailyInspiration } from '@/components/ui/DailyInspiration'
@@ -93,11 +93,7 @@ export function AppLayout({ children, session }: AppLayoutProps) {
                     return formatVersionForDisplay(version || '1.0.0', process.env.NODE_ENV || 'production')
                   })()}
                 </span>
-                {process.env.NODE_ENV === 'development' && (
-                  <span className="px-2 py-1 text-xs font-medium bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-200 rounded-full">
-                    DEV
-                  </span>
-                )}
+                {/* Removed separate DEV badge since version already shows Beta/Dev designation */}
               </div>
               
               {/* Gandhi Quote */}
@@ -134,13 +130,25 @@ export function AppLayout({ children, session }: AppLayoutProps) {
                 <MessageCircle className="w-5 h-5" />
               </button>
               <div className="flex items-center space-x-3">
-                {session.user.image && (
-                  <img
-                    src={session.user.image}
-                    alt={session.user.name || 'User'}
-                    className="w-8 h-8 rounded-full"
+                <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
+                  {session.user.image ? (
+                    <img
+                      src={session.user.image}
+                      alt={session.user.name || 'User'}
+                      className="w-8 h-8 rounded-full object-cover"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.style.display = 'none';
+                        const fallback = target.nextElementSibling as HTMLElement;
+                        if (fallback) fallback.style.display = 'flex';
+                      }}
+                    />
+                  ) : null}
+                  <User 
+                    className="w-4 h-4 text-gray-500 dark:text-gray-400" 
+                    style={{ display: session.user.image ? 'none' : 'flex' }}
                   />
-                )}
+                </div>
                 <div className="hidden sm:flex flex-col">
                   <span className="text-sm font-medium text-gray-900 dark:text-gray-100">
                     {session.user.name}

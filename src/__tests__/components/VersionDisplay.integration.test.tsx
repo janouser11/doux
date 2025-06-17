@@ -103,8 +103,8 @@ describe('TDD Test Suite 1: Version Display', () => {
       // Should show dev format
       expect(screen.getByText('v1.2 Dev')).toBeInTheDocument()
       
-      // Should also show DEV badge
-      expect(screen.getByText('DEV')).toBeInTheDocument()
+      // DEV badge was removed - only version text shows designation
+      // expect(screen.getByText('DEV')).toBeInTheDocument()
     })
 
     test('should display RC version format correctly', () => {

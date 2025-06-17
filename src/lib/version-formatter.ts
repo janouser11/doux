@@ -16,6 +16,7 @@ export function formatVersionForDisplay(version: string, environment: string = '
   }
   
   // Convert technical version to user-friendly format
+  // Check for special designations first (beta, rc) - these take precedence over environment
   if (version.includes('-beta')) {
     // Extract major.minor from "1.0.0-beta.1" or "1-beta.1" -> "v1.0 Beta"
     const [versionPart] = version.split('-beta')
@@ -29,7 +30,7 @@ export function formatVersionForDisplay(version: string, environment: string = '
     const [major, minor] = version.split('.')
     return `v${major}.${minor || '0'} RC`
   } else if (environment === 'development') {
-    // Development: "1.0.0" -> "v1.0 Dev"
+    // Development: "1.0.0" -> "v1.0 Dev" (only if no special designation)
     const [major, minor] = version.split('.')
     return `v${major}.${minor || '0'} Dev`
   } else {

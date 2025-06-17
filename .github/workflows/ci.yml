@@ -401,10 +401,19 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
+      - name: Set Staging Alias
+        run: |
+          echo "🎯 Setting staging alias to doux-staging.vercel.app"
+          vercel alias set ${{ steps.deploy-preview.outputs.deployment_url }} doux-staging.vercel.app --token=${{ secrets.VERCEL_TOKEN }}
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
       - name: Output preview deployment info
         run: |
-          echo "🚀 Preview deployment successful!"
-          echo "URL: ${{ steps.deploy-preview.outputs.deployment_url }}"
+          echo "🚀 Staging deployment successful!"
+          echo "Temporary URL: ${{ steps.deploy-preview.outputs.deployment_url }}"
+          echo "🌟 Staging URL: https://doux-staging.vercel.app"
 
   # Production deployment for main branch (strict requirements)
   deploy:
