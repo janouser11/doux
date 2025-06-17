@@ -44,6 +44,9 @@ const customJestConfig = {
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
     '^next/server$': '<rootDir>/src/test/mocks/next-server-mock.js'
   },
+  transformIgnorePatterns: [
+    'node_modules/(?!(react-markdown|remark-parse|remark-rehype|unified|bail|is-plain-obj|trough|vfile|unist-util-stringify-position|mdast-util-from-markdown|mdast-util-to-string|micromark|mdast-util-to-hast|hast-util-to-jsx-runtime|property-information|hast-util-whitespace|space-separated-tokens|comma-separated-tokens|estree-util-is-identifier-name|hast-util-to-jsx-runtime)/)',
+  ],
   // Optimize for speed
   maxWorkers: '50%',
   testTimeout: 10000,  // 10 seconds max per test
