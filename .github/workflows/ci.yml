@@ -1,8 +1,8 @@
-name: Optimized CI/CD Pipeline
+name: Progressive Deployment Pipeline
 
 on:
   push:
-    branches: [ main, dev ]
+    branches: [ main ]
   pull_request:
     branches: [ main ]
 
@@ -254,8 +254,8 @@ jobs:
   deploy-staging:
     name: Deploy to Staging
     runs-on: ubuntu-latest
-    needs: build
-    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    needs: [build, quality-gate]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     
     outputs:
       deployment-url: ${{ steps.deploy.outputs.url }}
@@ -315,6 +315,12 @@ jobs:
           
           echo "✅ Deployed to https://doux-staging.vercel.app"
           
+      - name: Store deployment info
+        id: deployment-info
+        run: |
+          echo "deployment-id=${{ github.sha }}" >> $GITHUB_OUTPUT
+          echo "deployment-time=$(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> $GITHUB_OUTPUT
+          
       - name: Wait for deployment readiness
         run: |
           echo "⏳ Waiting for deployment to be ready..."
@@ -364,11 +370,61 @@ jobs:
   # PHASE 3: Verification (5-7 mins)
   # ============================================
   
+  # ============================================
+  # PHASE 3: Staging Validation
+  # ============================================
+  
+  staging-health-check:
+    name: Staging Health Check
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Verify staging deployment health
+        run: |
+          echo "🏥 Running health checks on staging..."
+          STAGING_URL="https://doux-staging.vercel.app"
+          
+          # Check /api/health endpoint
+          echo "Checking health endpoint..."
+          HEALTH_RESPONSE=$(curl -s "$STAGING_URL/api/health" || echo '{"status":"error"}')
+          echo "Health response: $HEALTH_RESPONSE"
+          
+          # Check basic app functionality
+          echo "\nChecking app responsiveness..."
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$STAGING_URL" || echo "000")
+          
+          if [[ "$HTTP_CODE" == "200" || "$HTTP_CODE" == "308" || "$HTTP_CODE" == "401" || "$HTTP_CODE" == "302" ]]; then
+            echo "✅ Staging deployment is healthy (HTTP $HTTP_CODE)"
+          else
+            echo "❌ Staging deployment health check failed (HTTP $HTTP_CODE)"
+            exit 1
+          fi
+          
+      - name: Run deployment smoke tests
+        run: |
+          echo "🔥 Running smoke tests..."
+          # Quick validation of critical endpoints
+          ENDPOINTS=(
+            "/api/health"
+            "/api/auth"
+          )
+          
+          for endpoint in "${ENDPOINTS[@]}"; do
+            echo "Testing $endpoint..."
+            RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" "https://doux-staging.vercel.app$endpoint" || echo "000")
+            echo "  Response: HTTP $RESPONSE"
+          done
+  
   integration-tests:
     name: Integration Tests
     runs-on: ubuntu-latest
-    needs: deploy-staging
-    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    needs: [deploy-staging, staging-health-check]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     
     steps:
       - name: Checkout code
@@ -406,8 +462,8 @@ jobs:
   e2e-tests-critical:
     name: E2E Tests (Critical Path)
     runs-on: ubuntu-latest
-    needs: deploy-staging
-    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    needs: [deploy-staging, staging-health-check]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     
     steps:
       - name: Checkout code
@@ -550,8 +606,11 @@ jobs:
   deploy-production:
     name: Deploy to Production
     runs-on: ubuntu-latest
-    needs: [build, version]
+    needs: [build, version, staging-gate]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment:
+      name: production
+      url: https://doux.today
     
     steps:
       - name: Checkout code
@@ -566,9 +625,84 @@ jobs:
         run: npm install -g vercel@latest
         
       - name: Deploy to Vercel Production
+        id: deploy-prod
         run: |
           echo "🚀 Deploying to Vercel Production..."
-          vercel --token=${{ secrets.VERCEL_TOKEN }} --prod --yes
+          
+          # Store current production deployment for potential rollback
+          CURRENT_PROD=$(vercel ls --token=${{ secrets.VERCEL_TOKEN }} --prod | grep "Production" | head -1 | awk '{print $1}' || echo "none")
+          echo "current-prod-deployment=$CURRENT_PROD" >> $GITHUB_OUTPUT
+          
+          # Deploy to production
+          OUTPUT=$(vercel --token=${{ secrets.VERCEL_TOKEN }} --prod --yes 2>&1)
+          DEPLOYMENT_EXIT_CODE=$?
+          
+          echo "$OUTPUT"
+          
+          if [ $DEPLOYMENT_EXIT_CODE -ne 0 ]; then
+            echo "❌ Production deployment failed"
+            exit 1
+          fi
+          
+          # Extract production URL
+          PROD_URL=$(echo "$OUTPUT" | grep -o 'https://[^[:space:]]*' | grep -E '(vercel\.app|doux\.today)' | tail -1)
+          echo "production-url=$PROD_URL" >> $GITHUB_OUTPUT
+          
+          echo "✅ Deployed to production: https://doux.today"
+          
+      - name: Verify production deployment
+        run: |
+          echo "🏥 Verifying production deployment..."
+          sleep 30  # Wait for deployment to stabilize
+          
+          # Check production health
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://doux.today" || echo "000")
+          
+          if [[ "$HTTP_CODE" == "200" || "$HTTP_CODE" == "308" || "$HTTP_CODE" == "401" || "$HTTP_CODE" == "302" ]]; then
+            echo "✅ Production deployment verified (HTTP $HTTP_CODE)"
+          else
+            echo "❌ Production deployment verification failed (HTTP $HTTP_CODE)"
+            echo "🔄 Initiating automatic rollback..."
+            
+            # Rollback to previous production deployment
+            if [[ "${{ steps.deploy-prod.outputs.current-prod-deployment }}" != "none" ]]; then
+              vercel rollback ${{ steps.deploy-prod.outputs.current-prod-deployment }} --token=${{ secrets.VERCEL_TOKEN }} --yes
+              echo "✅ Rolled back to previous deployment"
+            fi
+            
+            exit 1
+          fi
+          
+      - name: Run production smoke tests
+        run: |
+          echo "🔥 Running production smoke tests..."
+          
+          # Test critical user flows
+          CRITICAL_ENDPOINTS=(
+            "/"
+            "/api/health"
+          )
+          
+          FAILED=0
+          for endpoint in "${CRITICAL_ENDPOINTS[@]}"; do
+            echo "Testing $endpoint..."
+            RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" "https://doux.today$endpoint" || echo "000")
+            
+            # Accept various valid response codes
+            if [[ "$RESPONSE" =~ ^(200|302|308|401)$ ]]; then
+              echo "  ✅ HTTP $RESPONSE"
+            else
+              echo "  ❌ HTTP $RESPONSE"
+              FAILED=$((FAILED + 1))
+            fi
+          done
+          
+          if [ $FAILED -gt 0 ]; then
+            echo "❌ Production smoke tests failed"
+            exit 1
+          fi
+          
+          echo "✅ All production smoke tests passed"
 
   # ============================================
   # NOTIFICATION & QUALITY GATES
@@ -580,8 +714,12 @@ jobs:
     needs: [typecheck, unit-tests, lint-and-format, build, security-scan, performance-tests]
     if: always()
     
+    outputs:
+      passed: ${{ steps.gate-check.outputs.passed }}
+    
     steps:
       - name: Check critical jobs
+        id: gate-check
         run: |
           echo "📊 Quality Gate Summary:"
           echo "========================"
@@ -605,6 +743,7 @@ jobs:
           
           echo ""
           echo "✅ QUALITY GATE PASSED - All critical checks successful"
+          echo "passed=true" >> $GITHUB_OUTPUT
           
           # Report non-critical warnings
           if [[ "${{ needs.security-scan.result }}" == "failure" || 
@@ -619,7 +758,7 @@ jobs:
     name: Staging Verification Gate
     runs-on: ubuntu-latest
     needs: [integration-tests, e2e-tests-critical]
-    if: always() && github.ref == 'refs/heads/dev'
+    if: always() && github.ref == 'refs/heads/main' && github.event_name == 'push'
     
     steps:
       - name: Check staging tests

@@ -1,70 +1,144 @@
-import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { NextRequest, NextResponse } from 'next/server';
+import { headers } from 'next/headers';
+import supabase from '@/lib/supabase';
 
-export const runtime = 'edge';
+interface HealthCheck {
+  name: string;
+  status: 'ok' | 'error';
+  message?: string;
+  responseTime?: number;
+}
 
-export async function GET() {
+async function checkDatabase(): Promise<HealthCheck> {
+  const start = Date.now();
   try {
-    // Basic health check
-    const checks = {
-      status: 'healthy',
+    const { error } = await supabase.from('tasks').select('id').limit(1).single();
+
+    if (error && error.code !== 'PGRST116') {
+      throw error;
+    }
+
+    return {
+      name: 'database',
+      status: 'ok',
+      responseTime: Date.now() - start,
+    };
+  } catch (error) {
+    return {
+      name: 'database',
+      status: 'error',
+      message: error instanceof Error ? error.message : 'Unknown error',
+      responseTime: Date.now() - start,
+    };
+  }
+}
+
+async function checkClaudeAPI(): Promise<HealthCheck> {
+  const start = Date.now();
+  try {
+    if (!process.env.CLAUDE_API_KEY) {
+      throw new Error('Claude API key not configured');
+    }
+
+    return {
+      name: 'claude_api',
+      status: 'ok',
+      message: 'API key configured',
+      responseTime: Date.now() - start,
+    };
+  } catch (error) {
+    return {
+      name: 'claude_api',
+      status: 'error',
+      message: error instanceof Error ? error.message : 'Unknown error',
+      responseTime: Date.now() - start,
+    };
+  }
+}
+
+async function checkEnvironment(): Promise<HealthCheck> {
+  const start = Date.now();
+  const requiredEnvVars = [
+    'NEXT_PUBLIC_SUPABASE_URL',
+    'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+    'NEXTAUTH_SECRET',
+  ];
+
+  const missingVars = requiredEnvVars.filter((varName) => !process.env[varName]);
+
+  if (missingVars.length > 0) {
+    return {
+      name: 'environment',
+      status: 'error',
+      message: `Missing environment variables: ${missingVars.join(', ')}`,
+      responseTime: Date.now() - start,
+    };
+  }
+
+  return {
+    name: 'environment',
+    status: 'ok',
+    responseTime: Date.now() - start,
+  };
+}
+
+export async function GET(request: NextRequest) {
+  const headersList = headers();
+  const requestId = headersList.get('x-request-id') || crypto.randomUUID();
+
+  try {
+    const [databaseCheck, claudeCheck, envCheck] = await Promise.all([
+      checkDatabase(),
+      checkClaudeAPI(),
+      checkEnvironment(),
+    ]);
+
+    const checks = [databaseCheck, claudeCheck, envCheck];
+    const allHealthy = checks.every((check) => check.status === 'ok');
+
+    const response = {
+      status: allHealthy ? 'healthy' : 'degraded',
       timestamp: new Date().toISOString(),
-      environment: process.env.NODE_ENV,
-      checks: {
-        api: true,
-        env: true,
-        database: false,
+      environment: process.env.NODE_ENV || 'development',
+      version: process.env.NEXT_PUBLIC_APP_VERSION || process.env.npm_package_version || 'unknown',
+      commit: process.env.NEXT_PUBLIC_COMMIT_SHA || process.env.VERCEL_GIT_COMMIT_SHA || 'unknown',
+      branch: process.env.NEXT_PUBLIC_BRANCH || process.env.VERCEL_GIT_COMMIT_REF || 'unknown',
+      buildTime: process.env.NEXT_PUBLIC_BUILD_TIME || new Date().toISOString(),
+      requestId,
+      checks,
+      metadata: {
+        region: process.env.VERCEL_REGION || 'unknown',
+        runtime: 'nodejs',
+        nodeVersion: process.version,
+        totalResponseTime: checks.reduce((sum, check) => sum + (check.responseTime || 0), 0),
       },
     };
 
-    // Check critical environment variables
-    const requiredEnvVars = [
-      'NEXT_PUBLIC_SUPABASE_URL',
-      'NEXT_PUBLIC_SUPABASE_ANON_KEY',
-      'CLAUDE_API_KEY',
-      'NEXTAUTH_SECRET',
-    ];
-
-    const missingEnvVars = requiredEnvVars.filter((varName) => !process.env[varName]);
-
-    if (missingEnvVars.length > 0) {
-      checks.status = 'unhealthy';
-      checks.checks.env = false;
-      return NextResponse.json(checks, { status: 503 });
-    }
-
-    // Quick database connectivity check
-    try {
-      const { error } = await supabase.from('tasks').select('id').limit(1).single();
-
-      // No error or 'no rows' error means database is accessible
-      if (!error || error.code === 'PGRST116') {
-        checks.checks.database = true;
-      } else {
-        checks.status = 'unhealthy';
-        checks.checks.database = false;
-      }
-    } catch (dbError) {
-      checks.status = 'unhealthy';
-      checks.checks.database = false;
-    }
-
-    const statusCode = checks.status === 'healthy' ? 200 : 503;
-
-    return NextResponse.json(checks, {
-      status: statusCode,
+    return NextResponse.json(response, {
+      status: allHealthy ? 200 : 503,
       headers: {
-        'Cache-Control': 'no-store, max-age=0',
+        'X-Request-ID': requestId,
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'X-Health-Status': allHealthy ? 'healthy' : 'degraded',
       },
     });
   } catch (error) {
     return NextResponse.json(
       {
-        status: 'unhealthy',
-        error: 'Internal health check error',
+        status: 'error',
         timestamp: new Date().toISOString(),
+        requestId,
+        error: error instanceof Error ? error.message : 'Unknown error',
+        checks: [],
       },
-      { status: 503 }
+      {
+        status: 500,
+        headers: {
+          'X-Request-ID': requestId,
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          'X-Health-Status': 'error',
+        },
+      }
     );
   }
 }
