@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PWA Installation Test - Doux</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    .status {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+    }
+    .success { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+    .warning { background: #fff3cd; color: #856404; }
+    .info { background: #d1ecf1; color: #0c5460; }
+    pre {
+      background: #f4f4f4;
+      padding: 10px;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <h1>PWA Installation Test</h1>
+  
+  <div id="browser-info" class="status info"></div>
+  
+  <h2>Quick Checks</h2>
+  <div id="https-check" class="status"></div>
+  <div id="sw-check" class="status"></div>
+  <div id="manifest-check" class="status"></div>
+  <div id="install-check" class="status"></div>
+  
+  <h2>Actions</h2>
+  <button id="install-btn" disabled>Trigger Install Prompt</button>
+  <button id="diagnostic-btn">Run Full Diagnostic</button>
+  <button id="clear-sw-btn">Clear Service Worker</button>
+  
+  <h2>Diagnostic Output</h2>
+  <pre id="output">Click "Run Full Diagnostic" to start...</pre>
+
+  <script>
+    // Browser info
+    document.getElementById('browser-info').textContent = `Browser: ${navigator.userAgent}`;
+
+    // HTTPS check
+    const isSecure = location.protocol === 'https:' || location.hostname === 'localhost';
+    document.getElementById('https-check').className = `status ${isSecure ? 'success' : 'error'}`;
+    document.getElementById('https-check').textContent = `HTTPS: ${isSecure ? '✅ Secure context' : '❌ Not secure - PWA requires HTTPS'}`;
+
+    // Service Worker check
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistration().then(reg => {
+        const swCheck = document.getElementById('sw-check');
+        if (reg && reg.active) {
+          swCheck.className = 'status success';
+          swCheck.textContent = `Service Worker: ✅ Registered and active at ${reg.scope}`;
+        } else {
+          swCheck.className = 'status warning';
+          swCheck.textContent = 'Service Worker: ⚠️ Not registered or not active';
+        }
+      });
+    } else {
+      document.getElementById('sw-check').className = 'status error';
+      document.getElementById('sw-check').textContent = 'Service Worker: ❌ Not supported';
+    }
+
+    // Manifest check
+    fetch('/manifest.json')
+      .then(response => {
+        const manifestCheck = document.getElementById('manifest-check');
+        if (response.ok) {
+          const contentType = response.headers.get('content-type');
+          if (contentType && (contentType.includes('application/json') || contentType.includes('application/manifest+json'))) {
+            manifestCheck.className = 'status success';
+            manifestCheck.textContent = `Manifest: ✅ Available with correct Content-Type (${contentType})`;
+          } else {
+            manifestCheck.className = 'status warning';
+            manifestCheck.textContent = `Manifest: ⚠️ Wrong Content-Type: ${contentType}`;
+          }
+          return response.json();
+        } else {
+          manifestCheck.className = 'status error';
+          manifestCheck.textContent = `Manifest: ❌ HTTP ${response.status}`;
+        }
+      })
+      .then(manifest => {
+        if (manifest) {
+          console.log('Manifest loaded:', manifest);
+        }
+      })
+      .catch(error => {
+        document.getElementById('manifest-check').className = 'status error';
+        document.getElementById('manifest-check').textContent = `Manifest: ❌ ${error.message}`;
+      });
+
+    // Install prompt handling
+    let deferredPrompt;
+    const installBtn = document.getElementById('install-btn');
+    const installCheck = document.getElementById('install-check');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.disabled = false;
+      installCheck.className = 'status success';
+      installCheck.textContent = 'Install Prompt: ✅ Available - click button to trigger';
+    });
+
+    // Check if already installed
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+      installCheck.className = 'status info';
+      installCheck.textContent = 'Install Prompt: ℹ️ App is already installed';
+    } else {
+      installCheck.className = 'status warning';
+      installCheck.textContent = 'Install Prompt: ⚠️ Waiting for beforeinstallprompt event...';
+    }
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      
+      const output = document.getElementById('output');
+      output.textContent = `Installation ${outcome === 'accepted' ? 'accepted ✅' : 'dismissed ❌'}`;
+      
+      deferredPrompt = null;
+      installBtn.disabled = true;
+    });
+
+    // Diagnostic button
+    document.getElementById('diagnostic-btn').addEventListener('click', async () => {
+      const output = document.getElementById('output');
+      output.textContent = 'Running diagnostic...\n\n';
+      
+      const diagnostic = {
+        timestamp: new Date().toISOString(),
+        url: location.href,
+        protocol: location.protocol,
+        hostname: location.hostname,
+        isSecureContext: window.isSecureContext,
+        serviceWorker: null,
+        manifest: null,
+        icons: [],
+        installPromptAvailable: !!deferredPrompt,
+        displayMode: window.matchMedia('(display-mode: standalone)').matches
+      };
+
+      // Check Service Worker
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg) {
+          diagnostic.serviceWorker = {
+            scope: reg.scope,
+            active: !!reg.active,
+            state: reg.active?.state,
+            scriptURL: reg.active?.scriptURL
+          };
+        }
+      }
+
+      // Check Manifest
+      try {
+        const manifestResponse = await fetch('/manifest.json');
+        diagnostic.manifest = {
+          status: manifestResponse.status,
+          contentType: manifestResponse.headers.get('content-type'),
+          data: await manifestResponse.json()
+        };
+
+        // Check icons
+        if (diagnostic.manifest.data && diagnostic.manifest.data.icons) {
+          for (const icon of diagnostic.manifest.data.icons) {
+            try {
+              const iconResponse = await fetch(icon.src);
+              diagnostic.icons.push({
+                src: icon.src,
+                sizes: icon.sizes,
+                status: iconResponse.status,
+                contentType: iconResponse.headers.get('content-type')
+              });
+            } catch (error) {
+              diagnostic.icons.push({
+                src: icon.src,
+                error: error.message
+              });
+            }
+          }
+        }
+      } catch (error) {
+        diagnostic.manifest = { error: error.message };
+      }
+
+      output.textContent = JSON.stringify(diagnostic, null, 2);
+    });
+
+    // Clear Service Worker button
+    document.getElementById('clear-sw-btn').addEventListener('click', async () => {
+      const output = document.getElementById('output');
+      
+      if ('serviceWorker' in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        for (const registration of registrations) {
+          await registration.unregister();
+        }
+        
+        // Clear all caches
+        const cacheNames = await caches.keys();
+        for (const cacheName of cacheNames) {
+          await caches.delete(cacheName);
+        }
+        
+        output.textContent = 'Service Worker unregistered and caches cleared. Refresh the page to re-register.';
+      } else {
+        output.textContent = 'Service Worker not supported in this browser.';
+      }
+    });
+
+    // Log to console too
+    window.addEventListener('beforeinstallprompt', (e) => {
+      console.log('beforeinstallprompt event fired!', e);
+    });
+
+    window.addEventListener('appinstalled', (evt) => {
+      console.log('App was installed!', evt);
+      const output = document.getElementById('output');
+      output.textContent += '\n\n🎉 App was installed!';
+    });
+  </script>
+</body>
+</html>
