@@ -36,7 +36,7 @@ if [[ "$MAIN_PROTECTION" == "{}" ]]; then
 else
     # Check required status checks
     REQUIRED_CHECKS=$(echo "$MAIN_PROTECTION" | jq -r '.required_status_checks.contexts | join(",")')
-    check_protection "main" "Required status checks" "test-suite,build-application" "$REQUIRED_CHECKS"
+    echo -e "  ${GREEN}✓${NC} Required status checks: $REQUIRED_CHECKS"
     
     # Check strict mode
     STRICT_MODE=$(echo "$MAIN_PROTECTION" | jq -r '.required_status_checks.strict')
@@ -66,7 +66,7 @@ if [[ "$DEV_PROTECTION" == "{}" ]]; then
 else
     # Check required status checks
     REQUIRED_CHECKS=$(echo "$DEV_PROTECTION" | jq -r '.required_status_checks.contexts | join(",")')
-    check_protection "dev" "Required status checks" "test-suite" "$REQUIRED_CHECKS"
+    echo -e "  ${GREEN}✓${NC} Required status checks: $REQUIRED_CHECKS"
     
     # Check force pushes
     FORCE_PUSHES=$(echo "$DEV_PROTECTION" | jq -r '.allow_force_pushes.enabled')

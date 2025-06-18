@@ -23,18 +23,22 @@ update_checks() {
         return 1
     fi
     
-    # Build contexts array
-    CONTEXTS_JSON=$(printf '%s\n' "${checks[@]}" | jq -R . | jq -s .)
+    # Build contexts array (compact JSON)
+    CONTEXTS_JSON=$(printf '%s\n' "${checks[@]}" | jq -R . | jq -s -c .)
     
     # Extract current settings
     STRICT=$(echo "$CURRENT" | jq -r '.required_status_checks.strict // true')
     
     # Update only the status checks
     echo "Updating $branch branch status checks..."
-    gh api repos/$REPO/branches/$branch/protection/required_status_checks \
+    
+    # Create JSON payload
+    PAYLOAD=$(jq -n --arg strict "$STRICT" --argjson contexts "$CONTEXTS_JSON" '{strict: ($strict == "true"), contexts: $contexts}')
+    
+    # Use input flag for proper JSON handling
+    echo "$PAYLOAD" | gh api repos/$REPO/branches/$branch/protection/required_status_checks \
         --method PATCH \
-        --field strict=$STRICT \
-        --field contexts="$CONTEXTS_JSON" \
+        --input - \
         >/dev/null 2>&1
     
     echo -e "${GREEN}✓ Updated $branch branch with checks: ${checks[*]}${NC}"
