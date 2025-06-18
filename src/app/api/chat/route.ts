@@ -39,33 +39,48 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Handle conversation management
+    // Handle conversation management with fallback
     let conversationId = conversation_id;
     let conversationHistory: ChatMessage[] = [];
 
-    if (conversationId) {
-      // Verify conversation exists and belongs to tenant
-      const exists = await ConversationService.conversationExists(conversationId, tenantId);
-      if (!exists) {
-        // Invalid conversation ID, create a new one
-        conversationId = await ConversationService.createConversation(tenantId);
+    try {
+      if (conversationId) {
+        // Verify conversation exists and belongs to tenant
+        const exists = await ConversationService.conversationExists(conversationId, tenantId);
+        if (!exists) {
+          // Invalid conversation ID, create a new one
+          conversationId = await ConversationService.createConversation(tenantId);
+        } else {
+          // Load existing conversation history
+          conversationHistory = await ConversationService.getConversation(conversationId, tenantId);
+        }
       } else {
-        // Load existing conversation history
-        conversationHistory = await ConversationService.getConversation(conversationId, tenantId);
+        // Create new conversation
+        conversationId = await ConversationService.createConversation(tenantId);
       }
-    } else {
-      // Create new conversation
-      conversationId = await ConversationService.createConversation(tenantId);
+    } catch (convError) {
+      console.error('Conversation management error:', convError);
+      // Fallback: Continue without conversation persistence
+      conversationId = null;
+      conversationHistory = [];
     }
 
-    // Save user message to conversation
+    // Save user message to conversation (with fallback)
     const userMessage: ChatMessage = {
       id: `msg_${uuidv4()}`,
       role: 'user',
       content: message,
       timestamp: new Date().toISOString(),
     };
-    await ConversationService.saveMessage(conversationId, userMessage, tenantId);
+
+    if (conversationId) {
+      try {
+        await ConversationService.saveMessage(conversationId, userMessage, tenantId);
+      } catch (saveError) {
+        console.error('Failed to save user message:', saveError);
+        // Continue without saving
+      }
+    }
 
     // Get current active tasks for context (scoped to tenant)
     const activeTasksResponse = await TaskService.getTasks(
@@ -356,7 +371,7 @@ export async function POST(request: NextRequest) {
     console.log(`\n🎉 CONVERSATION COMPLETE after ${iteration} iteration(s)`);
     console.log(`Total affected tasks: ${allAffectedTasks.length}`);
 
-    // Save Claude's final response to the conversation
+    // Save Claude's final response to the conversation (with fallback)
     const assistantMessage: ChatMessage = {
       id: `msg_${uuidv4()}`,
       role: 'assistant',
@@ -374,11 +389,21 @@ export async function POST(request: NextRequest) {
             }
           : undefined,
     };
-    await ConversationService.saveMessage(conversationId, assistantMessage, tenantId);
 
-    // Get conversation metadata for response
-    const conversations = await ConversationService.getRecentConversations(tenantId, 1);
-    const currentConversation = conversations.find((c) => c.id === conversationId);
+    let currentConversation: any = null;
+
+    if (conversationId) {
+      try {
+        await ConversationService.saveMessage(conversationId, assistantMessage, tenantId);
+
+        // Get conversation metadata for response
+        const conversations = await ConversationService.getRecentConversations(tenantId, 1);
+        currentConversation = conversations.find((c) => c.id === conversationId);
+      } catch (convSaveError) {
+        console.error('Failed to save assistant message or get conversation:', convSaveError);
+        // Continue without conversation metadata
+      }
+    }
 
     const response: ChatResponse = {
       response: finalResponse,

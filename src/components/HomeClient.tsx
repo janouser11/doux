@@ -8,6 +8,7 @@ import { PWAInstallPrompt } from '@/components/PWAInstallPrompt';
 import { OfflineIndicator } from '@/components/OfflineIndicator';
 import { useTasks } from '@/hooks/useTasks';
 import { Session } from 'next-auth';
+import ResizablePanels from '@/components/ResizablePanels';
 
 interface HomeClientProps {
   session: Session;
@@ -42,26 +43,32 @@ export function HomeClient({ session }: HomeClientProps) {
       <AppLayout session={session} currentTab={currentTab} onTabChange={handleTabChange}>
         {/* Main Layout Container */}
         <div className="max-w-none mx-auto px-4 sm:px-6 lg:px-16 xl:px-32 py-4 lg:py-6 h-[calc(100%-1rem)] lg:h-[calc(100%-1.5rem)]">
-          {/* Desktop: Split view */}
+          {/* Desktop: Split view with resizable panels */}
           {!isMobile && (
-            <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-6 lg:gap-8 h-full">
-              {/* Task Assistant Panel */}
-              <div className="rounded-2xl shadow-md bg-gray-800 p-6 flex flex-col h-full ring-1 ring-gray-700/60 overflow-hidden">
-                <ChatInterface onTaskOperation={taskState.refreshTasks} />
-              </div>
-
-              {/* Your Tasks Panel */}
-              <div className="rounded-2xl shadow-md bg-gray-800 p-6 h-full ring-1 ring-gray-700/60 overflow-hidden">
-                <TasksView
-                  tasks={taskState.tasks}
-                  isLoading={taskState.isLoading}
-                  error={taskState.error}
-                  onRefresh={taskState.refreshTasks}
-                  onUpdate={taskState.updateTask}
-                  onDelete={taskState.removeTask}
-                />
-              </div>
-            </div>
+            <ResizablePanels
+              leftPanel={
+                <div className="rounded-2xl shadow-md bg-gray-800 p-6 flex flex-col h-full ring-1 ring-gray-700/60 overflow-hidden">
+                  <ChatInterface onTaskOperation={taskState.refreshTasks} />
+                </div>
+              }
+              rightPanel={
+                <div className="rounded-2xl shadow-md bg-gray-800 p-6 h-full ring-1 ring-gray-700/60 overflow-hidden">
+                  <TasksView
+                    tasks={taskState.tasks}
+                    isLoading={taskState.isLoading}
+                    error={taskState.error}
+                    onRefresh={taskState.refreshTasks}
+                    onUpdate={taskState.updateTask}
+                    onDelete={taskState.removeTask}
+                  />
+                </div>
+              }
+              defaultLeftWidth={65}
+              minLeftWidth={30}
+              maxLeftWidth={70}
+              storageKey="doux-panel-sizes"
+              className="h-full gap-6 lg:gap-8"
+            />
           )}
 
           {/* Mobile: Tab-based single view */}
