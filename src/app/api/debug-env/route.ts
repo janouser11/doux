@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server';
 
 export async function GET() {
   return NextResponse.json({
@@ -8,8 +8,12 @@ export async function GET() {
     hasNextAuthSecret: !!process.env.NEXTAUTH_SECRET,
     hasVercelProtectionBypass: !!process.env.VERCEL_PROTECTION_BYPASS,
     nextAuthUrl: process.env.NEXTAUTH_URL,
-    clientIdPrefix: process.env.GOOGLE_CLIENT_ID ? process.env.GOOGLE_CLIENT_ID.substring(0, 20) : 'undefined',
-    vercelBypassPrefix: process.env.VERCEL_PROTECTION_BYPASS ? process.env.VERCEL_PROTECTION_BYPASS.substring(0, 10) : 'undefined',
+    clientIdPrefix: process.env.GOOGLE_CLIENT_ID
+      ? process.env.GOOGLE_CLIENT_ID.substring(0, 20)
+      : 'undefined',
+    vercelBypassPrefix: process.env.VERCEL_PROTECTION_BYPASS
+      ? process.env.VERCEL_PROTECTION_BYPASS.substring(0, 10)
+      : 'undefined',
     nodeEnv: process.env.NODE_ENV,
-  })
+  });
 }

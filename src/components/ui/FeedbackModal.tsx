@@ -24,7 +24,7 @@ export function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!message.trim()) return;
 
     setIsSubmitting(true);
@@ -99,9 +99,7 @@ export function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
         ) : (
           <form onSubmit={handleSubmit} className="p-4">
             <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Feedback Type
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Feedback Type</label>
               <div className="grid grid-cols-2 gap-2">
                 {feedbackTypes.map(({ value, label, icon: Icon }) => (
                   <button
@@ -122,9 +120,7 @@ export function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
             </div>
 
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Message
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Message</label>
               <textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
@@ -145,11 +141,7 @@ export function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                disabled={!message.trim() || isSubmitting}
-                className="flex-1"
-              >
+              <Button type="submit" disabled={!message.trim() || isSubmitting} className="flex-1">
                 {isSubmitting ? 'Sending...' : 'Send Feedback'}
               </Button>
             </div>

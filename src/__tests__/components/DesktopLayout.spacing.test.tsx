@@ -1,6 +1,6 @@
 /**
  * TDD Test Suite 1: Desktop Layout Spacing & Proportions Tests
- * 
+ *
  * These tests verify that the desktop homepage layout has proper spacing,
  * proportions, and uses screen real estate effectively without looking cramped.
  */
@@ -8,9 +8,9 @@
 // SKIP: Non-critical UI spacing tests - fix after deployment
 describe.skip('Desktop Layout Spacing - SKIPPED (Non-critical for deployment)', () => {
   test('Desktop spacing tests skipped - UI implementation details, not blocking core functionality', () => {
-    expect(true).toBe(true)
-  })
-})
+    expect(true).toBe(true);
+  });
+});
 
 /* ORIGINAL TESTS COMMENTED OUT FOR DEPLOYMENT
 

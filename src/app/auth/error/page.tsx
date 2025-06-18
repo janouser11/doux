@@ -1,13 +1,13 @@
-'use client'
+'use client';
 
-import { useSearchParams } from 'next/navigation'
-import Link from 'next/link'
-import { Suspense } from 'react'
-import { AlertTriangle } from 'lucide-react'
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { Suspense } from 'react';
+import { AlertTriangle } from 'lucide-react';
 
 function AuthErrorContent() {
-  const searchParams = useSearchParams()
-  const error = searchParams?.get('error')
+  const searchParams = useSearchParams();
+  const error = searchParams?.get('error');
 
   const getErrorMessage = (error: string | null) => {
     switch (error) {
@@ -15,27 +15,29 @@ function AuthErrorContent() {
         return {
           title: 'Server Configuration Error',
           message: 'There is a problem with the server configuration. Please contact support.',
-        }
+        };
       case 'AccessDenied':
         return {
           title: 'Access Denied',
-          message: 'You do not have permission to sign in. Please contact support if you believe this is an error.',
-        }
+          message:
+            'You do not have permission to sign in. Please contact support if you believe this is an error.',
+        };
       case 'Verification':
         return {
           title: 'Verification Error',
-          message: 'The verification token has expired or has already been used. Please try signing in again.',
-        }
+          message:
+            'The verification token has expired or has already been used. Please try signing in again.',
+        };
       case 'Default':
       default:
         return {
           title: 'Authentication Error',
           message: 'An error occurred during authentication. Please try signing in again.',
-        }
+        };
     }
-  }
+  };
 
-  const { title, message } = getErrorMessage(error)
+  const { title, message } = getErrorMessage(error);
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
@@ -71,7 +73,7 @@ function AuthErrorContent() {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 function LoadingFallback() {
@@ -84,7 +86,7 @@ function LoadingFallback() {
         <p className="mt-4 text-center text-sm text-gray-600">Loading...</p>
       </div>
     </div>
-  )
+  );
 }
 
 export default function AuthErrorPage() {
@@ -92,5 +94,5 @@ export default function AuthErrorPage() {
     <Suspense fallback={<LoadingFallback />}>
       <AuthErrorContent />
     </Suspense>
-  )
+  );
 }

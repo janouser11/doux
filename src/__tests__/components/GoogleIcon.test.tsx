@@ -1,9 +1,9 @@
 // SKIP: Non-critical icon tests - fix after deployment
 describe.skip('Google Icon Tests - SKIPPED (Non-critical for deployment)', () => {
   test('Google icon tests skipped - Visual elements, not blocking core functionality', () => {
-    expect(true).toBe(true)
-  })
-})
+    expect(true).toBe(true);
+  });
+});
 
 /* ORIGINAL TESTS COMMENTED OUT FOR DEPLOYMENT
 

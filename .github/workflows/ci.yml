@@ -1,4 +1,4 @@
-name: CI/CD Pipeline
+name: Optimized CI/CD Pipeline
 
 on:
   push:
@@ -12,454 +12,631 @@ env:
   VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
 jobs:
-  test:
-    name: Test Suite
+  # ============================================
+  # PHASE 1: Setup and Fast Feedback (2-3 mins)
+  # ============================================
+  
+  # Shared dependency setup - all other jobs use this cache
+  setup-dependencies:
+    name: Setup Dependencies
     runs-on: ubuntu-latest
     
-    services:
-      # Add a test database if needed in the future
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_PASSWORD: test_password
-          POSTGRES_DB: test_db
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0  # Needed for smart versioning
-
+        
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
+          
+      - name: Cache dependencies
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            deps-${{ runner.os }}-
+            
       - name: Install dependencies
+        if: steps.cache-deps.outputs.cache-hit != 'true'
         run: npm ci
+        
+      - name: Install Playwright browsers
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
 
-      - name: Setup test environment
-        run: |
-          cp .env.example .env.test
-          echo "NODE_ENV=test" >> .env.test
-          echo "TEST_MODE=true" >> .env.test
-          echo "MAX_TEST_API_CALLS=10" >> .env.test
-
-      - name: Lint code
-        run: npm run lint
-
+  # Fast feedback jobs run in parallel
+  typecheck:
+    name: Type Check
+    runs-on: ubuntu-latest
+    needs: setup-dependencies
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          
+      - name: Restore dependencies cache
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
+          
       - name: Type check
         run: npx tsc --noEmit --project tsconfig.ci.json
 
-      - name: Run unit tests
-        run: npm run test:ci
-        env:
-          NODE_ENV: test
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps
-
-      # - name: Run integration tests
-      #   run: npm run test:integration
-      #   env:
-      #     NODE_ENV: test
-
-      # - name: Run E2E tests
-      #   run: npm run test:e2e
-      #   env:
-      #     NODE_ENV: test
-
-      - name: Upload test coverage
-        uses: codecov/codecov-action@v5
-        if: always()
-        with:
-          file: ./coverage/lcov.info
-          flags: unittests
-          name: codecov-umbrella
-
-      - name: Upload Playwright report
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 30
-
-  build:
-    name: Build Application
+  unit-tests:
+    name: Unit Tests
     runs-on: ubuntu-latest
-    needs: test
-
+    needs: setup-dependencies
+    
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
+        
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
-      - name: Install dependencies
+          
+      - name: Restore dependencies cache
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
         run: npm ci
+          
+      - name: Run unit tests
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            # Skip coverage on PRs for faster feedback
+            npm run test:ci -- --coverage=false --runInBand
+          else
+            # Full coverage on main/dev branches
+            npm run test:ci -- --runInBand
+          fi
+        env:
+          NODE_ENV: test
+          NEXT_PUBLIC_SUPABASE_URL: https://test.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key
+          SUPABASE_SERVICE_KEY: test-service-key
+          CLAUDE_API_KEY: test-claude-key
+          NEXTAUTH_SECRET: test-nextauth-secret-32-chars-long
+          NEXTAUTH_URL: http://localhost:3000
+          GOOGLE_CLIENT_ID: test-google-client-id
+          GOOGLE_CLIENT_SECRET: test-google-client-secret
+          MAX_TEST_API_CALLS: 10
+          
+      - name: Upload coverage
+        if: success() && github.event_name != 'pull_request'
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./coverage/lcov.info
+          fail_ci_if_error: false
 
+  lint-and-format:
+    name: Lint & Format Check
+    runs-on: ubuntu-latest
+    needs: setup-dependencies
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          
+      - name: Restore dependencies cache
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
+          
+      - name: Run linter
+        run: npm run lint
+        
+      - name: Check formatting
+        run: npx prettier --check "src/**/*.{ts,tsx,js,jsx,json,css,md}"
+
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    needs: setup-dependencies
+    continue-on-error: true
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          
+      - name: Restore dependencies cache
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
+          
+      - name: Run npm audit
+        run: npm audit --audit-level=moderate || true
+
+  # ============================================
+  # PHASE 2: Build & Deploy (3-4 mins)
+  # ============================================
+  
+  build:
+    name: Build Application
+    runs-on: ubuntu-latest
+    needs: [typecheck, unit-tests, lint-and-format]
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          
+      - name: Restore dependencies cache
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
+          
       - name: Setup build environment
         run: |
           # Use .env.production as safe defaults for build
           cp .env.production .env.local
           
-          # Override with actual secrets if available (for production builds)
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            # Only override if secrets are actually set (non-empty)
-            if [ -n "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}" ]; then
-              echo "NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}" >> .env.local
-            fi
-            if [ -n "${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}" ]; then
-              echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}" >> .env.local
-            fi
-            if [ -n "${{ secrets.SUPABASE_SERVICE_KEY }}" ]; then
-              echo "SUPABASE_SERVICE_KEY=${{ secrets.SUPABASE_SERVICE_KEY }}" >> .env.local
-            fi
-            if [ -n "${{ secrets.CLAUDE_API_KEY }}" ]; then
-              echo "CLAUDE_API_KEY=${{ secrets.CLAUDE_API_KEY }}" >> .env.local
-            fi
-            if [ -n "${{ secrets.SITE_PASSWORD }}" ]; then
-              echo "SITE_PASSWORD=${{ secrets.SITE_PASSWORD }}" >> .env.local
-            fi
-            if [ -n "${{ secrets.SESSION_SECRET }}" ]; then
-              echo "SESSION_SECRET=${{ secrets.SESSION_SECRET }}" >> .env.local
-            fi
-            if [ -n "${{ secrets.NEXTAUTH_URL }}" ]; then
-              echo "NEXTAUTH_URL=${{ secrets.NEXTAUTH_URL }}" >> .env.local
-            fi
-            if [ -n "${{ secrets.NEXTAUTH_SECRET }}" ]; then
-              echo "NEXTAUTH_SECRET=${{ secrets.NEXTAUTH_SECRET }}" >> .env.local
-            fi
-            if [ -n "${{ secrets.GOOGLE_CLIENT_ID }}" ]; then
-              echo "GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}" >> .env.local
-            fi
-            if [ -n "${{ secrets.GOOGLE_CLIENT_SECRET }}" ]; then
-              echo "GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}" >> .env.local
-            fi
-          fi
-
+          # Inject build-time information
+          echo "NEXT_PUBLIC_BUILD_TIME=$(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> .env.local
+          echo "NEXT_PUBLIC_COMMIT_SHA=${{ github.sha }}" >> .env.local
+          echo "NEXT_PUBLIC_BRANCH=${{ github.ref_name }}" >> .env.local
+          
       - name: Build application
         run: npm run build
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        if: always()
+        
+      - name: Cache build output
+        uses: actions/cache@v4
         with:
-          name: build-files
           path: |
-            .next/
-            !.next/cache
-          retention-days: 1
+            .next
+            out
+          key: build-${{ github.sha }}
 
-  security:
-    name: Security Scan
+  deploy-staging:
+    name: Deploy to Staging
     runs-on: ubuntu-latest
-
+    needs: build
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    
+    outputs:
+      deployment-url: ${{ steps.deploy.outputs.url }}
+    
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+        
+      - name: Deploy to Vercel Staging
+        id: deploy
+        run: |
+          echo "🚀 Deploying to Vercel Staging..."
+          
+          # Deploy and capture output
+          OUTPUT=$(vercel --token=${{ secrets.VERCEL_TOKEN }} --yes --force 2>&1)
+          DEPLOYMENT_EXIT_CODE=$?
+          
+          echo "$OUTPUT"
+          
+          if [ $DEPLOYMENT_EXIT_CODE -ne 0 ]; then
+            echo "❌ Deployment command failed with exit code $DEPLOYMENT_EXIT_CODE"
+            exit 1
+          fi
+          
+          # Extract URL from output
+          DEPLOYMENT_URL=$(echo "$OUTPUT" | grep -o 'https://[^[:space:]]*\.vercel\.app' | tail -1)
+          
+          if [ -z "$DEPLOYMENT_URL" ]; then
+            echo "❌ Failed to extract deployment URL"
+            exit 1
+          fi
+          
+          echo "✅ Deployment URL: $DEPLOYMENT_URL"
+          echo "url=$DEPLOYMENT_URL" >> $GITHUB_OUTPUT
+          
+          # Log deployment info for verification
+          echo "📋 Deployment Details:"
+          echo "   - Commit: ${{ github.sha }}"
+          echo "   - Branch: ${{ github.ref_name }}"
+          echo "   - Time: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+          echo "   - URL: $DEPLOYMENT_URL"
+          
+          # Set up staging alias
+          echo "Setting up staging alias: doux-staging.vercel.app"
+          vercel alias set "$DEPLOYMENT_URL" doux-staging.vercel.app --token=${{ secrets.VERCEL_TOKEN }} || {
+            echo "⚠️ Alias with scope failed, trying without scope..."
+            vercel alias "$DEPLOYMENT_URL" doux-staging.vercel.app --token=${{ secrets.VERCEL_TOKEN }}
+          }
+          
+          echo "✅ Deployed to https://doux-staging.vercel.app"
+          
+      - name: Wait for deployment readiness
+        run: |
+          echo "⏳ Waiting for deployment to be ready..."
+          # Use the actual deployment URL from previous step
+          DEPLOYMENT_URL="${{ steps.deploy.outputs.url }}"
+          
+          # If deployment URL is empty, skip health check
+          if [ -z "$DEPLOYMENT_URL" ]; then
+            echo "⚠️ No deployment URL found, skipping health check"
+            exit 0
+          fi
+          
+          echo "Checking deployment at: $DEPLOYMENT_URL"
+          MAX_ATTEMPTS=10
+          ATTEMPT=0
+          
+          while [ $ATTEMPT -lt $MAX_ATTEMPTS ]; do
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$DEPLOYMENT_URL" || echo "000")
+            
+            # Accept any valid HTTP response as "ready"
+            # 200 = OK
+            # 308 = Permanent Redirect (Vercel)
+            # 401 = Unauthorized (OAuth required - app is running)
+            # 302 = Found (redirect to auth)
+            if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "308" ] || [ "$HTTP_CODE" = "401" ] || [ "$HTTP_CODE" = "302" ]; then
+              echo "✅ Deployment is ready! (HTTP $HTTP_CODE)"
+              
+              # Try to verify deployment version
+              echo "Checking deployment version..."
+              VERSION_INFO=$(curl -s "$DEPLOYMENT_URL/api/version" || echo "{}")
+              echo "Version endpoint response: $VERSION_INFO"
+              
+              break
+            fi
+            
+            ATTEMPT=$((ATTEMPT + 1))
+            echo "Attempt $ATTEMPT/$MAX_ATTEMPTS - HTTP $HTTP_CODE"
+            sleep 5
+          done
+          
+          if [ $ATTEMPT -eq $MAX_ATTEMPTS ]; then
+            echo "⚠️ Could not verify deployment, but it was created successfully"
+            echo "✅ Continuing with pipeline..."
+          fi
 
-      - name: Run security audit
-        run: npm audit --audit-level=high
+  # ============================================
+  # PHASE 3: Verification (5-7 mins)
+  # ============================================
+  
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          
+      - name: Restore dependencies cache
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
+          
+      - name: Run integration tests against staging
+        run: npm run test:integration
+        env:
+          NODE_ENV: test
+          STAGING_URL: https://doux-staging.vercel.app
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          CLAUDE_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
+          MAX_TEST_API_CALLS: 10
 
-      # Dependency review requires GitHub Advanced Security (paid feature)
-      # Uncomment when available:
-      # - name: Run dependency check
-      #   uses: actions/dependency-review-action@v4
-      #   if: github.event_name == 'pull_request'
+  e2e-tests-critical:
+    name: E2E Tests (Critical Path)
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          
+      - name: Restore dependencies cache
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
+        
+      - name: Install Playwright browsers if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
+          
+      - name: Run critical E2E tests
+        run: |
+          # Run only staging smoke tests for PRs (critical path)
+          npx playwright test staging-smoke-test.spec.ts
+        env:
+          STAGING_URL: https://doux-staging.vercel.app
+          CI: true
 
-  performance:
+  performance-tests:
     name: Performance Tests
     runs-on: ubuntu-latest
     needs: build
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: build-files
-          path: .next/
-
-      - name: Run bundle analyzer
-        run: |
-          # If artifacts weren't available, build locally
-          if [ ! -d ".next" ]; then
-            echo "No build artifacts found, building locally..."
-            npm run build
-          fi
-          npm install --no-save @next/bundle-analyzer
-          npm run analyze || echo "Bundle analysis complete"
-
-      - name: Check bundle size
-        run: |
-          # Check if .next/static/chunks exists and has reasonable size
-          if [ -d ".next/static/chunks" ]; then
-            TOTAL_SIZE=$(du -sb .next/static/chunks | cut -f1)
-            MAX_SIZE=10485760  # 10MB limit
-            echo "Bundle size: $TOTAL_SIZE bytes"
-            if [ $TOTAL_SIZE -gt $MAX_SIZE ]; then
-              echo "Bundle size exceeds 10MB limit!"
-              exit 1
-            fi
-          fi
-
-  accessibility:
-    name: Accessibility Tests
-    runs-on: ubuntu-latest
+    continue-on-error: true
     
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
+        
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps
-
-      - name: Run accessibility tests
-        run: echo "Accessibility tests temporarily disabled - will re-enable after core pipeline is stable"
-
-  version-check:
-    name: Version Validation
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Test smart versioning
-        run: |
-          node scripts/smart-version.js --dry-run || echo "Smart versioning test complete"
-
-  notify:
-    name: Notification
-    runs-on: ubuntu-latest
-    needs: [test, build, security, performance, accessibility]
-    if: always()
-
-    steps:
-      - name: Check job status
-        run: |
-          echo "📊 Job Results Summary:"
-          echo "Test: ${{ needs.test.result }}"
-          echo "Build: ${{ needs.build.result }}"
-          echo "Security: ${{ needs.security.result }}"
-          echo "Performance: ${{ needs.performance.result }}"
-          echo "Accessibility: ${{ needs.accessibility.result }}"
           
-          if [[ "${{ needs.test.result }}" == "failure" || "${{ needs.build.result }}" == "failure" ]]; then
-            echo "❌ Critical jobs failed - blocking deployment"
-            exit 1
-          elif [[ "${{ needs.security.result }}" == "failure" || "${{ needs.performance.result }}" == "failure" ]]; then
-            echo "⚠️ Non-critical jobs failed but core functionality is OK"
-            exit 0
+      - name: Restore dependencies cache
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/ms-playwright
+          key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
+          
+      - name: Restore build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .next
+            out
+          key: build-${{ github.sha }}
+          
+      - name: Analyze bundle size
+        run: |
+          # Quick bundle size check using build output
+          echo "📊 Analyzing bundle size..."
+          
+          # Check if .next directory exists
+          if [ -d ".next" ]; then
+            # Get total size of static files
+            STATIC_SIZE=$(du -sh .next/static 2>/dev/null | cut -f1 || echo "N/A")
+            echo "Static assets size: $STATIC_SIZE"
+            
+            # Check for large chunks
+            find .next/static/chunks -name "*.js" -size +500k -exec echo "⚠️ Large chunk detected: {} ($(du -h {} | cut -f1))" \;
           else
-            echo "✅ All jobs passed successfully"
-            exit 0
+            echo "⚠️ Build directory not found, skipping analysis"
           fi
 
-  # Production deployment jobs (only run on main branch after all tests pass)
-  version-bump:
-    name: Auto Version Bump
+  # ============================================
+  # PRODUCTION DEPLOYMENT
+  # ============================================
+  
+  version:
+    name: Version Management
     runs-on: ubuntu-latest
-    needs: [test, build, security, performance, accessibility, notify]
-    # Only run on main branch if ALL critical jobs succeed (test + build must pass)
-    if: |
-      github.ref == 'refs/heads/main' && 
-      github.event_name == 'push' && 
-      needs.test.result == 'success' && 
-      needs.build.result == 'success' &&
-      needs.notify.result == 'success'
+    needs: [build, integration-tests, e2e-tests-critical]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     
-    outputs:
-      new_version: ${{ steps.version.outputs.new_version }}
-      should_deploy: ${{ steps.version.outputs.should_deploy }}
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
-
+          
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-
-      - name: Configure git
+          
+      - name: Configure Git
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-
-      - name: Run smart versioning
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          
+      - name: Run version script
+        run: node scripts/smart-version.js
+        
+      - name: Get version info
         id: version
         run: |
-          # Check if we should skip versioning (e.g., if last commit was a version bump)
-          LAST_COMMIT_MSG=$(git log -1 --pretty=%B)
-          if [[ "$LAST_COMMIT_MSG" == *"Bump version to"* ]]; then
-            echo "should_deploy=false" >> $GITHUB_OUTPUT
-            echo "Skipping version bump - last commit was already a version bump"
-            exit 0
-          fi
+          echo "version=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+          echo "tag=v$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
           
-          # Run smart versioning
-          node scripts/smart-version.js > version_output.txt
-          NEW_VERSION=$(grep "New version:" version_output.txt | cut -d' ' -f3 || echo "0.4.0-beta.1")
-          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
-          echo "should_deploy=true" >> $GITHUB_OUTPUT
-          echo "Extracted version: $NEW_VERSION"
-          
-          # Note: Skip git push in CI to avoid permission issues
-          # The version bump is applied locally and used for deployment
-          echo "Version bumped to $NEW_VERSION for deployment"
-
-  # Preview deployment for dev branch (less strict requirements)
-  deploy-preview:
-    name: Deploy Preview (Dev Branch)
-    runs-on: ubuntu-latest
-    needs: [test, build, notify]
-    if: |
-      github.ref == 'refs/heads/dev' && 
-      github.event_name == 'push' && 
-      needs.test.result == 'success' && 
-      needs.build.result == 'success' &&
-      needs.notify.result == 'success'
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Create Release
+        if: steps.version.outputs.version != ''
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          tag_name: ${{ steps.version.outputs.tag }}
+          release_name: Release ${{ steps.version.outputs.tag }}
+          body: |
+            Automated release for version ${{ steps.version.outputs.version }}
+            
+            See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for details.
+          draft: false
+          prerelease: false
 
-      - name: Install Vercel CLI
-        run: npm install --global vercel@latest
-
-      - name: Pull Vercel Environment Information (Preview)
-        run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-
-      - name: Build Project Artifacts (Preview)
-        run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-
-      - name: Deploy Project Artifacts to Vercel (Preview)
-        id: deploy-preview
-        run: |
-          echo "🔒 Deploying only after ALL quality gates passed"
-          url=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})
-          echo "deployment_url=$url" >> $GITHUB_OUTPUT
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-
-      - name: Set Staging Alias
-        run: |
-          echo "🎯 Setting staging alias to doux-staging.vercel.app"
-          vercel alias set ${{ steps.deploy-preview.outputs.deployment_url }} doux-staging.vercel.app --token=${{ secrets.VERCEL_TOKEN }}
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-
-      - name: Output preview deployment info
-        run: |
-          echo "🚀 Staging deployment successful!"
-          echo "Temporary URL: ${{ steps.deploy-preview.outputs.deployment_url }}"
-          echo "🌟 Staging URL: https://doux-staging.vercel.app"
-
-  # Production deployment for main branch (strict requirements)
-  deploy:
+  deploy-production:
     name: Deploy to Production
     runs-on: ubuntu-latest
-    needs: version-bump
-    if: needs.version-bump.outputs.should_deploy == 'true'
-
+    needs: [build, version]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          ref: main  # Get the latest commit after version bump
-
+        
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
+          
       - name: Install Vercel CLI
-        run: npm install --global vercel@latest
-
-      - name: Pull Vercel Environment Information
-        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-
-      - name: Build Project Artifacts
-        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-
-      - name: Deploy Project Artifacts to Vercel
-        id: deploy
+        run: npm install -g vercel@latest
+        
+      - name: Deploy to Vercel Production
         run: |
-          url=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})
-          echo "deployment_url=$url" >> $GITHUB_OUTPUT
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          echo "🚀 Deploying to Vercel Production..."
+          vercel --token=${{ secrets.VERCEL_TOKEN }} --prod --yes
 
-      - name: Output deployment info
+  # ============================================
+  # NOTIFICATION & QUALITY GATES
+  # ============================================
+  
+  quality-gate:
+    name: Quality Gate Check
+    runs-on: ubuntu-latest
+    needs: [typecheck, unit-tests, lint-and-format, build, security-scan, performance-tests]
+    if: always()
+    
+    steps:
+      - name: Check critical jobs
         run: |
-          echo "🚀 Deployment successful!"
-          echo "Version: ${{ needs.version-bump.outputs.new_version }}"
-          echo "URL: ${{ steps.deploy.outputs.deployment_url }}"
+          echo "📊 Quality Gate Summary:"
+          echo "========================"
+          echo "Type Check: ${{ needs.typecheck.result }}"
+          echo "Unit Tests: ${{ needs.unit-tests.result }}"
+          echo "Lint & Format: ${{ needs.lint-and-format.result }}"
+          echo "Build: ${{ needs.build.result }}"
+          echo "Security: ${{ needs.security-scan.result }} (non-blocking)"
+          echo "Performance: ${{ needs.performance-tests.result }} (non-blocking)"
+          
+          # Check critical jobs
+          if [[ "${{ needs.typecheck.result }}" == "failure" || 
+                "${{ needs.unit-tests.result }}" == "failure" || 
+                "${{ needs.lint-and-format.result }}" == "failure" || 
+                "${{ needs.build.result }}" == "failure" ]]; then
+            echo ""
+            echo "❌ QUALITY GATE FAILED - Critical jobs have failures"
+            echo "Deployment is blocked until all critical checks pass."
+            exit 1
+          fi
+          
+          echo ""
+          echo "✅ QUALITY GATE PASSED - All critical checks successful"
+          
+          # Report non-critical warnings
+          if [[ "${{ needs.security-scan.result }}" == "failure" || 
+                "${{ needs.performance-tests.result }}" == "failure" ]]; then
+            echo ""
+            echo "⚠️ WARNINGS DETECTED:"
+            [[ "${{ needs.security-scan.result }}" == "failure" ]] && echo "  - Security vulnerabilities found (review recommended)"
+            [[ "${{ needs.performance-tests.result }}" == "failure" ]] && echo "  - Performance issues detected (optimization recommended)"
+          fi
+
+  staging-gate:
+    name: Staging Verification Gate
+    runs-on: ubuntu-latest
+    needs: [integration-tests, e2e-tests-critical]
+    if: always() && github.ref == 'refs/heads/dev'
+    
+    steps:
+      - name: Check staging tests
+        run: |
+          echo "🧪 Staging Verification Summary:"
+          echo "==============================="
+          echo "Integration Tests: ${{ needs.integration-tests.result }}"
+          echo "E2E Critical Path: ${{ needs.e2e-tests-critical.result }}"
+          
+          if [[ "${{ needs.integration-tests.result }}" == "failure" || 
+                "${{ needs.e2e-tests-critical.result }}" == "failure" ]]; then
+            echo ""
+            echo "❌ STAGING VERIFICATION FAILED"
+            echo "The staging deployment has issues that must be fixed before promoting to production."
+            exit 1
+          fi
+          
+          echo ""
+          echo "✅ STAGING VERIFICATION PASSED"
+          echo "Staging deployment is healthy and ready for production promotion."

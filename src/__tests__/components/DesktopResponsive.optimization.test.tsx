@@ -1,6 +1,6 @@
 /**
  * TDD Test Suite 3: Responsive Desktop Design Optimization Tests
- * 
+ *
  * These tests verify that the desktop layout takes full advantage of screen real estate,
  * has proper content width constraints, and provides an optimal viewing experience.
  */
@@ -8,9 +8,9 @@
 // SKIP: Non-critical UI optimization tests - fix after deployment
 describe.skip('Desktop Responsive Optimization - SKIPPED (Non-critical for deployment)', () => {
   test('Desktop optimization tests skipped - UI implementation details, not blocking core functionality', () => {
-    expect(true).toBe(true)
-  })
-})
+    expect(true).toBe(true);
+  });
+});
 
 /* ORIGINAL TESTS COMMENTED OUT FOR DEPLOYMENT
 

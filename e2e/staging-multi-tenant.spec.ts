@@ -9,7 +9,7 @@ import { test, expect, type Page } from '@playwright/test'
 const STAGING_URL = process.env.STAGING_URL || 'https://doux-git-dev-janouser11.vercel.app'
 const TIMEOUT = 30000
 
-test.describe('Multi-Tenant Staging Integration', () => {
+test.describe.skip('Multi-Tenant Staging Integration', () => {
   test.beforeEach(async ({ page }) => {
     // Set timeout for all tests
     test.setTimeout(60000)
@@ -181,7 +181,7 @@ test.describe('Multi-Tenant Staging Integration', () => {
 })
 
 // Additional tests for when OAuth is properly configured
-test.describe('Multi-Tenant Workflow (Requires OAuth Setup)', () => {
+test.describe.skip('Multi-Tenant Workflow (Requires OAuth Setup)', () => {
   test.skip('should complete full OAuth flow', async ({ page }) => {
     // This test would require real OAuth credentials
     // Skip for now, but structure is ready

@@ -1,0 +1,14 @@
+{
+  "name": "pwa-diagnostic",
+  "version": "1.0.0",
+  "description": "PWA diagnostic tool for identifying installation issues",
+  "main": "pwa-debugger.js",
+  "scripts": {
+    "test": "node tests/pwa-tests.js",
+    "test:env": "node tests/test-environments.js",
+    "debug": "node pwa-debugger.js"
+  },
+  "keywords": ["pwa", "diagnostic", "debugging", "service-worker", "manifest"],
+  "author": "PWA Diagnostic Tool",
+  "license": "MIT"
+}

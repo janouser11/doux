@@ -1,14 +1,15 @@
-import Anthropic from '@anthropic-ai/sdk'
-import { format } from 'date-fns'
-import { Task, TaskOperation } from '@/types'
-import { recordTestAPICall } from '@/test/utils/api-safety'
-import { checkAndDeductCredit } from './credits'
+import Anthropic from '@anthropic-ai/sdk';
+import { format } from 'date-fns';
+import { Task, TaskOperation } from '@/types';
+import { recordTestAPICall } from '@/test/utils/api-safety';
+import { checkAndDeductCredit } from './credits';
+import { getCurrentTasksParams, QUERY_LIMITS } from './constants';
 
 const anthropic = new Anthropic({
   apiKey: process.env.CLAUDE_API_KEY!,
   // Allow browser-like environments for testing
   dangerouslyAllowBrowser: process.env.NODE_ENV === 'test',
-})
+});
 
 const SYSTEM_PROMPT_TEMPLATE = `You are a helpful task management assistant. You help users manage their tasks through natural conversation.
 
@@ -39,373 +40,308 @@ IMPORTANT - Task references:
 CRITICAL - Response format:
 - When using tools, provide text BEFORE the tool call explaining what you're doing
 - After a tool is executed and you receive the result, ALWAYS provide a natural response
-- For empty query results, provide varied, encouraging responses like:
-  • "You're all caught up! No tasks on your plate right now. 🎉"
-  • "Great news - your task list is completely clear!"
-  • "No active tasks at the moment. Enjoy the free time!"
-  • "You've got a clean slate! No tasks currently pending."
+- For empty query results, be encouraging and vary your language naturally - never use the same phrase twice
 - NEVER just acknowledge the tool result - always give a helpful, conversational response
 - Complete operations in minimal iterations (typically 2: use tool → respond to result)
 
 Current context: Today is {{CURRENT_DATE}}, current time {{CURRENT_TIME}}
 Current active tasks (inbox/active status only): {{RECENT_TASKS_JSON}}
 
-Be conversational, helpful, and complete in your responses.`
+Be conversational, helpful, and complete in your responses.`;
 
 interface ClaudeResponse {
-  message: string
-  operation?: TaskOperation
-  fullResponse?: any // Include the full response for proper tool handling
-  toolUseId?: string // Track the tool use ID for responses
+  message: string;
+  operation?: TaskOperation;
+  fullResponse?: any; // Include the full response for proper tool handling
+  toolUseId?: string; // Track the tool use ID for responses
 }
 
 // Note: All complexity detection removed - Claude handles requests naturally
 
 // Generate complex analysis for advanced reorganization requests
-export function generateComplexAnalysis(createdTasks: any[], existingTasks: Task[], originalMessage: string): string {
-  const lowerMessage = originalMessage.toLowerCase()
-  const allTasks = [...existingTasks, ...createdTasks]
-  
+export function generateComplexAnalysis(
+  createdTasks: any[],
+  existingTasks: Task[],
+  originalMessage: string
+): string {
+  const lowerMessage = originalMessage.toLowerCase();
+  const allTasks = [...existingTasks, ...createdTasks];
+
   // Check if this is a project management analysis request
-  const isProjectAnalysis = lowerMessage.includes('critical path') || 
-                           lowerMessage.includes('parallel') || 
-                           lowerMessage.includes('bottleneck') ||
-                           lowerMessage.includes('project') ||
-                           lowerMessage.includes('which tasks can') ||
-                           lowerMessage.includes('analyze this') ||
-                           lowerMessage.includes('tell me:') ||
-                           lowerMessage.includes('and tell me') ||
-                           (lowerMessage.includes('analyze') && lowerMessage.includes('tell me')) ||
-                           (createdTasks.length >= 4) // Large task sets likely need analysis
-  
-  let analysis = ''
-  
-  console.log('🔍 PROJECT ANALYSIS DETECTION:')
-  console.log('  - Is project analysis request:', isProjectAnalysis)
-  console.log('  - Created tasks count:', createdTasks.length)
-  console.log('  - Message contains "critical path":', lowerMessage.includes('critical path'))
-  console.log('  - Message contains "parallel":', lowerMessage.includes('parallel'))
-  console.log('  - Message contains "analyze this":', lowerMessage.includes('analyze this'))
-  console.log('  - Message contains "tell me:":', lowerMessage.includes('tell me:'))
-  
+  const isProjectAnalysis =
+    lowerMessage.includes('critical path') ||
+    lowerMessage.includes('parallel') ||
+    lowerMessage.includes('bottleneck') ||
+    lowerMessage.includes('project') ||
+    lowerMessage.includes('which tasks can') ||
+    lowerMessage.includes('analyze this') ||
+    lowerMessage.includes('tell me:') ||
+    lowerMessage.includes('and tell me') ||
+    (lowerMessage.includes('analyze') && lowerMessage.includes('tell me')) ||
+    createdTasks.length >= 4; // Large task sets likely need analysis
+
+  let analysis = '';
+
+  console.log('🔍 PROJECT ANALYSIS DETECTION:');
+  console.log('  - Is project analysis request:', isProjectAnalysis);
+  console.log('  - Created tasks count:', createdTasks.length);
+  console.log('  - Message contains "critical path":', lowerMessage.includes('critical path'));
+  console.log('  - Message contains "parallel":', lowerMessage.includes('parallel'));
+  console.log('  - Message contains "analyze this":', lowerMessage.includes('analyze this'));
+  console.log('  - Message contains "tell me:":', lowerMessage.includes('tell me:'));
+
   // Handle project management analysis
   if (isProjectAnalysis && createdTasks.length > 0) {
-    analysis += `🚀 **PROJECT ANALYSIS COMPLETE!** I've added your ${createdTasks.length} tasks.\n\n`
-    
+    analysis += `🚀 **PROJECT ANALYSIS COMPLETE!** I've added your ${createdTasks.length} tasks.\n\n`;
+
     // Critical Path Analysis - Always provide for project requests
-    analysis += `🎯 **CRITICAL PATH:**\n`
-    
+    analysis += `🎯 **CRITICAL PATH:**\n`;
+
     // Identify blocking/dependency tasks first
-    const kickoffTasks = createdTasks.filter(t => 
-      t.title.toLowerCase().includes('schedule') || 
-      t.title.toLowerCase().includes('meeting') || 
-      t.title.toLowerCase().includes('kickoff') ||
-      t.priority === 'urgent'
-    )
-    const requirementsTasks = createdTasks.filter(t => 
-      t.title.toLowerCase().includes('requirements') || 
-      t.title.toLowerCase().includes('technical') ||
-      t.title.toLowerCase().includes('document')
-    )
-    const designTasks = createdTasks.filter(t => 
-      t.title.toLowerCase().includes('wireframe') || 
-      t.title.toLowerCase().includes('design') ||
-      t.title.toLowerCase().includes('ui')
-    )
-    const setupTasks = createdTasks.filter(t => 
-      t.title.toLowerCase().includes('setup') || 
-      t.title.toLowerCase().includes('environment') ||
-      t.title.toLowerCase().includes('development')
-    )
-    
+    const kickoffTasks = createdTasks.filter(
+      (t) =>
+        t.title.toLowerCase().includes('schedule') ||
+        t.title.toLowerCase().includes('meeting') ||
+        t.title.toLowerCase().includes('kickoff') ||
+        t.priority === 'urgent'
+    );
+    const requirementsTasks = createdTasks.filter(
+      (t) =>
+        t.title.toLowerCase().includes('requirements') ||
+        t.title.toLowerCase().includes('technical') ||
+        t.title.toLowerCase().includes('document')
+    );
+    const designTasks = createdTasks.filter(
+      (t) =>
+        t.title.toLowerCase().includes('wireframe') ||
+        t.title.toLowerCase().includes('design') ||
+        t.title.toLowerCase().includes('ui')
+    );
+    const setupTasks = createdTasks.filter(
+      (t) =>
+        t.title.toLowerCase().includes('setup') ||
+        t.title.toLowerCase().includes('environment') ||
+        t.title.toLowerCase().includes('development')
+    );
+
     // Build critical path sequence
-    const criticalPath = []
-    if (kickoffTasks.length > 0) criticalPath.push(kickoffTasks[0].title)
-    if (requirementsTasks.length > 0) criticalPath.push(requirementsTasks[0].title)
-    if (designTasks.length > 0) criticalPath.push(designTasks[0].title)
-    if (setupTasks.length > 0) criticalPath.push(setupTasks[0].title)
-    
+    const criticalPath = [];
+    if (kickoffTasks.length > 0) criticalPath.push(kickoffTasks[0].title);
+    if (requirementsTasks.length > 0) criticalPath.push(requirementsTasks[0].title);
+    if (designTasks.length > 0) criticalPath.push(designTasks[0].title);
+    if (setupTasks.length > 0) criticalPath.push(setupTasks[0].title);
+
     if (criticalPath.length > 0) {
-      analysis += criticalPath.join(' → ') + '\n\n'
+      analysis += criticalPath.join(' → ') + '\n\n';
     } else {
-      analysis += `${createdTasks[0]?.title} → ${createdTasks[1]?.title} → ${createdTasks[2]?.title || 'Continue with remaining tasks'}\n\n`
+      analysis += `${createdTasks[0]?.title} → ${createdTasks[1]?.title} → ${createdTasks[2]?.title || 'Continue with remaining tasks'}\n\n`;
     }
-    
+
     // Parallel Tasks Analysis - Always provide for project requests
-    analysis += `⚡ **PARALLEL WORK:**\n`
-    
+    analysis += `⚡ **PARALLEL WORK:**\n`;
+
     // Identify tasks that can be done simultaneously
-    const researchTasks = createdTasks.filter(t => 
-      t.title.toLowerCase().includes('research') || 
-      t.title.toLowerCase().includes('competitor')
-    )
-    const hiringTasks = createdTasks.filter(t => 
-      t.title.toLowerCase().includes('hire') || 
-      t.title.toLowerCase().includes('designer')
-    )
-    const independentTasks = createdTasks.filter(t => 
-      !kickoffTasks.includes(t) && 
-      !requirementsTasks.includes(t) &&
-      !t.title.toLowerCase().includes('wireframe') // wireframes depend on requirements
-    )
-    
+    const researchTasks = createdTasks.filter(
+      (t) =>
+        t.title.toLowerCase().includes('research') || t.title.toLowerCase().includes('competitor')
+    );
+    const hiringTasks = createdTasks.filter(
+      (t) => t.title.toLowerCase().includes('hire') || t.title.toLowerCase().includes('designer')
+    );
+
     if (researchTasks.length > 0 && requirementsTasks.length > 0) {
-      analysis += `${researchTasks[0].title} can happen alongside ${requirementsTasks[0].title}\n`
+      analysis += `${researchTasks[0].title} can happen alongside ${requirementsTasks[0].title}\n`;
     }
     if (hiringTasks.length > 0) {
-      analysis += `${hiringTasks[0].title} can start immediately (independent task)\n`
+      analysis += `${hiringTasks[0].title} can start immediately (independent task)\n`;
     }
     if (setupTasks.length > 0 && researchTasks.length > 0) {
-      analysis += `${setupTasks[0].title} can be done while ${researchTasks[0].title} is in progress\n`
+      analysis += `${setupTasks[0].title} can be done while ${researchTasks[0].title} is in progress\n`;
     }
-    analysis += '\n'
-    
-    
+    analysis += '\n';
+
     // Weekly Strategy - Always provide for project requests
-    analysis += `📅 **THIS WEEK PRIORITY:**\n`
-    
+    analysis += `📅 **THIS WEEK PRIORITY:**\n`;
+
     // Priority 1: Urgent/blocking tasks
-    const urgentTask = kickoffTasks[0] || createdTasks.find(t => t.priority === 'urgent')
+    const urgentTask = kickoffTasks[0] || createdTasks.find((t) => t.priority === 'urgent');
     if (urgentTask) {
-      analysis += `1) ${urgentTask.title} (${urgentTask.due_date ? 'Tuesday deadline' : 'immediate priority'})\n`
+      analysis += `1) ${urgentTask.title} (${urgentTask.due_date ? 'Tuesday deadline' : 'immediate priority'})\n`;
     }
-    
+
     // Priority 2: Foundation tasks
-    const foundationTask = requirementsTasks[0] || createdTasks.find(t => 
-      t.title.toLowerCase().includes('document') || 
-      t.title.toLowerCase().includes('plan')
-    )
+    const foundationTask =
+      requirementsTasks[0] ||
+      createdTasks.find(
+        (t) => t.title.toLowerCase().includes('document') || t.title.toLowerCase().includes('plan')
+      );
     if (foundationTask) {
-      analysis += `2) Start ${foundationTask.title}\n`
+      analysis += `2) Start ${foundationTask.title}\n`;
     }
-    
+
     // Priority 3: Parallel work
-    const parallelTask = researchTasks[0] || hiringTasks[0] || setupTasks[0]
+    const parallelTask = researchTasks[0] || hiringTasks[0] || setupTasks[0];
     if (parallelTask) {
-      analysis += `3) Begin ${parallelTask.title}\n`
+      analysis += `3) Begin ${parallelTask.title}\n`;
     }
-    analysis += '\n'
-    
+    analysis += '\n';
+
     // Bottleneck Prevention - Always provide for project requests
-    analysis += `🚨 **BOTTLENECK PREVENTION:**\n`
+    analysis += `🚨 **BOTTLENECK PREVENTION:**\n`;
     if (kickoffTasks.length > 0) {
-      analysis += `Get ${kickoffTasks[0].title} scheduled first - delays here affect everything downstream\n`
+      analysis += `Get ${kickoffTasks[0].title} scheduled first - delays here affect everything downstream\n`;
     }
     if (hiringTasks.length > 0) {
-      analysis += `Start ${hiringTasks[0].title} immediately - hiring process takes the longest\n`
+      analysis += `Start ${hiringTasks[0].title} immediately - hiring process takes the longest\n`;
     }
     if (requirementsTasks.length > 0 && designTasks.length > 0) {
-      analysis += `Complete ${requirementsTasks[0].title} before ${designTasks[0].title} - design depends on clear requirements\n`
+      analysis += `Complete ${requirementsTasks[0].title} before ${designTasks[0].title} - design depends on clear requirements\n`;
     }
   }
-  
+
   // Categorize tasks for general analysis
-  const overdueTasks = allTasks.filter(task => 
-    task.due_date && new Date(task.due_date) < new Date() && task.status !== 'completed'
-  )
-  const todayTasks = allTasks.filter(task => 
-    task.due_date && new Date(task.due_date).toDateString() === new Date().toDateString()
-  )
-  const tomorrowTasks = allTasks.filter(task => {
-    const tomorrow = new Date()
-    tomorrow.setDate(tomorrow.getDate() + 1)
-    return task.due_date && new Date(task.due_date).toDateString() === tomorrow.toDateString()
-  })
-  const urgentTasks = allTasks.filter(task => task.priority === 'urgent' && task.status !== 'completed')
-  
+  const overdueTasks = allTasks.filter(
+    (task) => task.due_date && new Date(task.due_date) < new Date() && task.status !== 'completed'
+  );
+  const todayTasks = allTasks.filter(
+    (task) => task.due_date && new Date(task.due_date).toDateString() === new Date().toDateString()
+  );
+  const tomorrowTasks = allTasks.filter((task) => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return task.due_date && new Date(task.due_date).toDateString() === tomorrow.toDateString();
+  });
+  const urgentTasks = allTasks.filter(
+    (task) => task.priority === 'urgent' && task.status !== 'completed'
+  );
+
   // Analysis based on what user asked for
   if (lowerMessage.includes('overdue')) {
-    analysis += `📅 **OVERDUE ANALYSIS:**\n`
+    analysis += `📅 **OVERDUE ANALYSIS:**\n`;
     if (overdueTasks.length > 0) {
-      analysis += `You have ${overdueTasks.length} overdue task(s):\n`
+      analysis += `You have ${overdueTasks.length} overdue task(s):\n`;
       overdueTasks.forEach((task, i) => {
-        const daysOverdue = Math.floor((new Date().getTime() - new Date(task.due_date!).getTime()) / (1000 * 60 * 60 * 24))
-        analysis += `${i + 1}. ${task.title} (${daysOverdue} days overdue)\n`
-      })
-      analysis += `\n⚠️ RECOMMENDATION: Address these first to get back on track.\n\n`
+        const daysOverdue = Math.floor(
+          (new Date().getTime() - new Date(task.due_date!).getTime()) / (1000 * 60 * 60 * 24)
+        );
+        analysis += `${i + 1}. ${task.title} (${daysOverdue} days overdue)\n`;
+      });
+      analysis += `\n⚠️ RECOMMENDATION: Address these first to get back on track.\n\n`;
     } else {
-      analysis += `✅ No overdue tasks! You're staying on top of things.\n\n`
+      analysis += `✅ No overdue tasks! You're staying on top of things.\n\n`;
     }
   }
-  
+
   if (lowerMessage.includes('tomorrow')) {
-    analysis += `🔮 **TOMORROW'S PRIORITIES:**\n`
+    analysis += `🔮 **TOMORROW'S PRIORITIES:**\n`;
     if (tomorrowTasks.length > 0) {
-      analysis += `Tomorrow you should focus on:\n`
+      analysis += `Tomorrow you should focus on:\n`;
       tomorrowTasks.forEach((task, i) => {
-        analysis += `${i + 1}. ${task.title} (${task.priority} priority)\n`
-      })
+        analysis += `${i + 1}. ${task.title} (${task.priority} priority)\n`;
+      });
     } else {
-      analysis += `📝 Tomorrow is wide open! Good time to work ahead or tackle lower-priority items.\n`
+      analysis += `📝 Tomorrow is wide open! Good time to work ahead or tackle lower-priority items.\n`;
     }
-    analysis += '\n'
+    analysis += '\n';
   }
-  
+
   if (lowerMessage.includes('postpone') || lowerMessage.includes('reschedule')) {
-    const mediumTasks = allTasks.filter(task => 
-      task.priority === 'medium' && !task.due_date && task.status !== 'completed'
-    )
+    const mediumTasks = allTasks.filter(
+      (task) => task.priority === 'medium' && !task.due_date && task.status !== 'completed'
+    );
     if (mediumTasks.length > 0) {
-      analysis += `📋 **POSTPONEMENT CANDIDATES:**\n`
-      analysis += `These tasks could be rescheduled if needed:\n`
+      analysis += `📋 **POSTPONEMENT CANDIDATES:**\n`;
+      analysis += `These tasks could be rescheduled if needed:\n`;
       mediumTasks.slice(0, 3).forEach((task, i) => {
-        analysis += `${i + 1}. ${task.title} (no deadline, medium priority)\n`
-      })
-      analysis += '\n'
+        analysis += `${i + 1}. ${task.title} (no deadline, medium priority)\n`;
+      });
+      analysis += '\n';
     }
   }
-  
+
   // Overall strategy
-  analysis += `🎯 **RECOMMENDED STRATEGY:**\n`
+  analysis += `🎯 **RECOMMENDED STRATEGY:**\n`;
   if (urgentTasks.length > 0) {
-    analysis += `1. **START WITH URGENT:** ${urgentTasks[0].title}\n`
+    analysis += `1. **START WITH URGENT:** ${urgentTasks[0].title}\n`;
   }
   if (overdueTasks.length > 0) {
-    analysis += `2. **CLEAR OVERDUE:** Focus on overdue items to catch up\n`
+    analysis += `2. **CLEAR OVERDUE:** Focus on overdue items to catch up\n`;
   }
   if (todayTasks.length > 0) {
-    analysis += `3. **TODAY'S GOALS:** Complete ${todayTasks.length} task(s) due today\n`
+    analysis += `3. **TODAY'S GOALS:** Complete ${todayTasks.length} task(s) due today\n`;
   }
-  analysis += `4. **STAY AHEAD:** Prep for tomorrow's priorities\n`
-  
-  return analysis.trim()
-}
+  analysis += `4. **STAY AHEAD:** Prep for tomorrow's priorities\n`;
 
-// Generate prioritization advice when Claude fails to provide it
-function generatePrioritizationAdvice(createdTasks: any[], _existingTasks: Task[]): string {
-  const sortedTasks = [...createdTasks].sort((a, b) => {
-    // Priority weights
-    const priorityWeight = {
-      'urgent': 4,
-      'high': 3, 
-      'medium': 2,
-      'low': 1
-    }
-    
-    const aPriority = priorityWeight[a.priority as keyof typeof priorityWeight] || 2
-    const bPriority = priorityWeight[b.priority as keyof typeof priorityWeight] || 2
-    
-    // Sort by priority (highest first)
-    if (aPriority !== bPriority) {
-      return bPriority - aPriority
-    }
-    
-    // If same priority, consider due dates
-    if (a.due_date && b.due_date) {
-      return new Date(a.due_date).getTime() - new Date(b.due_date).getTime()
-    }
-    if (a.due_date) return -1
-    if (b.due_date) return 1
-    
-    return 0
-  })
-  
-  let advice = "I've added those tasks for you! Here's the order I recommend tackling them:\n\n"
-  
-  sortedTasks.forEach((task, index) => {
-    const reasonParts = []
-    
-    if (task.priority === 'urgent') {
-      reasonParts.push('urgent priority')
-    } else if (task.priority === 'high') {
-      reasonParts.push('high priority')
-    }
-    
-    if (task.due_date) {
-      const dueDate = new Date(task.due_date)
-      const isToday = dueDate.toDateString() === new Date().toDateString()
-      const isTomorrow = dueDate.toDateString() === new Date(Date.now() + 86400000).toDateString()
-      
-      if (isToday) {
-        reasonParts.push('due today')
-      } else if (isTomorrow) {
-        reasonParts.push('due tomorrow')
-      } else {
-        reasonParts.push(`due ${dueDate.toLocaleDateString()}`)
-      }
-    }
-    
-    const reason = reasonParts.length > 0 ? ` (${reasonParts.join(', ')})` : ''
-    advice += `${index + 1}. ${task.title}${reason}\n`
-  })
-  
-  return advice.trim()
-}
-
-// Simple message enhancement - just ensure Claude knows to be conversational
-function enhanceUserMessage(originalMessage: string): string {
-  return originalMessage
+  return analysis.trim();
 }
 
 export async function processMessage(
-  message: string | Array<{ role: 'user' | 'assistant', content: string }>,
+  message: string | Array<{ role: 'user' | 'assistant'; content: string }>,
   recentTasks: Task[] = [],
   _timezone: string = 'UTC',
   tenantId?: string
 ): Promise<ClaudeResponse> {
-  const now = new Date()
-  const tomorrow = new Date(now)
-  tomorrow.setDate(tomorrow.getDate() + 1)
+  const now = new Date();
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
 
   // Handle both single messages and conversation history
-  const isConversationHistory = Array.isArray(message)
-  const messages = isConversationHistory 
-    ? message 
-    : [{ role: 'user' as const, content: message }]
-  
-  console.log('=== PROCESSING MESSAGE ===')
-  console.log('Is conversation history:', isConversationHistory)
-  console.log('Message count:', messages.length)
+  const isConversationHistory = Array.isArray(message);
+  const messages = isConversationHistory ? message : [{ role: 'user' as const, content: message }];
+
+  console.log('=== PROCESSING MESSAGE ===');
+  console.log('Is conversation history:', isConversationHistory);
+  console.log('Message count:', messages.length);
   if (!isConversationHistory) {
-    console.log('Message:', message)
+    console.log('Message:', message);
   }
-  console.log('=== END PROCESSING ===')
+  console.log('=== END PROCESSING ===');
 
   // CRITICAL FIX: Use consistent ordering - same as database (created_at ASC)
   // This ensures "first task" always means the oldest task across all components
   const sortedTasks = [...recentTasks].sort((a, b) => {
-    return new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime()
-  })
+    return new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime();
+  });
 
-  const systemPrompt = SYSTEM_PROMPT_TEMPLATE
-    .replace('{{CURRENT_DATE}}', format(now, 'yyyy-MM-dd'))
+  const systemPrompt = SYSTEM_PROMPT_TEMPLATE.replace('{{CURRENT_DATE}}', format(now, 'yyyy-MM-dd'))
     .replace('{{CURRENT_TIME}}', format(now, 'HH:mm'))
-    .replace('{{RECENT_TASKS_JSON}}', JSON.stringify(sortedTasks.slice(0, 10)))
+    .replace('{{RECENT_TASKS_JSON}}', JSON.stringify(sortedTasks.slice(0, 10)));
 
   try {
     // Check daily request limit before making API call (multi-tenant mode)
     if (tenantId) {
       try {
-        const creditResult = await checkAndDeductCredit(tenantId, 'claude_api_call')
+        const creditResult = await checkAndDeductCredit(tenantId, 'claude_api_call');
         if (!creditResult.allowed) {
           return {
-            message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily requests. Please try again tomorrow or upgrade your plan.`
-          }
+            message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily requests. Please try again tomorrow or upgrade your plan.`,
+          };
         }
       } catch (error) {
-        console.error('Daily request limit check failed:', error)
+        console.error('Daily request limit check failed:', error);
         return {
-          message: 'Sorry, there was an issue checking your daily request usage. Please try again later.'
-        }
+          message:
+            'Sorry, there was an issue checking your daily request usage. Please try again later.',
+        };
       }
     }
 
     // Track API calls in test environment
-    recordTestAPICall('Claude Messages API')
-    
-    console.log('=== CLAUDE API CALL ===')
-    console.log('Message:', message)
-    console.log('API Key present:', !!process.env.CLAUDE_API_KEY)
-    console.log('Recent tasks count:', recentTasks.length)
-    console.log('=== MAKING API CALL ===')
-    
+    recordTestAPICall('Claude Messages API');
+
+    console.log('=== CLAUDE API CALL ===');
+    console.log('Message:', message);
+    console.log('API Key present:', !!process.env.CLAUDE_API_KEY);
+    console.log('Recent tasks count:', recentTasks.length);
+    console.log('=== MAKING API CALL ===');
+
     const response = await anthropic.messages.create({
       model: 'claude-sonnet-4-20250514',
       max_tokens: 2000, // Generous but not excessive
       temperature: 0.3, // Balanced for helpful but consistent responses
       system: systemPrompt,
       messages: messages as any, // Use the conversation history or single message
-      tool_choice: { type: "auto" }, // Keep auto but with better context
+      tool_choice: { type: 'auto' }, // Keep auto but with better context
       tools: [
         {
           name: 'task_operations',
@@ -445,49 +381,49 @@ export async function processMessage(
           },
         },
       ],
-    })
+    });
 
     // Debug: Log the response to see what Claude is returning
     if (process.env.NODE_ENV === 'development') {
-      console.log('Claude response content:', JSON.stringify(response.content, null, 2))
-      console.log('Response stop reason:', response.stop_reason)
-      console.log('Response usage:', response.usage)
+      console.log('Claude response content:', JSON.stringify(response.content, null, 2));
+      console.log('Response stop reason:', response.stop_reason);
+      console.log('Response usage:', response.usage);
     }
-    
-    let operation: TaskOperation | undefined
-    let toolUseId: string | undefined
+
+    let operation: TaskOperation | undefined;
+    let toolUseId: string | undefined;
 
     // Check all content blocks for tool use
     for (const block of response.content) {
       if (block.type === 'tool_use' && block.name === 'task_operations') {
-        operation = block.input as TaskOperation
-        toolUseId = block.id
-        console.log('Found task operation:', operation)
-        console.log('Tool use ID:', toolUseId)
-        break
+        operation = block.input as TaskOperation;
+        toolUseId = block.id;
+        console.log('Found task operation:', operation);
+        console.log('Tool use ID:', toolUseId);
+        break;
       }
     }
 
     const messageText = response.content
       .filter((c) => c.type === 'text')
       .map((c) => c.text)
-      .join(' ')
+      .join(' ');
 
     // Simple response logging
-    console.log('=== CLAUDE RESPONSE ===')
-    console.log('Message text length:', messageText.length)
-    console.log('Operation found:', !!operation)
-    console.log('Stop reason:', response.stop_reason)
-    console.log('=== END RESPONSE ===')
+    console.log('=== CLAUDE RESPONSE ===');
+    console.log('Message text length:', messageText.length);
+    console.log('Operation found:', !!operation);
+    console.log('Stop reason:', response.stop_reason);
+    console.log('=== END RESPONSE ===');
 
     // CRITICAL FIX: Remove tool-only response detection entirely
     // Claude should always provide both tool use AND natural response in the same turn
     // If Claude doesn't provide text, trust that and let the conversation continue naturally
-    let finalMessage = messageText
-    
+    let finalMessage = messageText;
+
     // Log for debugging but don't interfere with Claude's responses
     if (!messageText.trim() && operation) {
-      console.log('ℹ️ Claude provided tool use without text - this is normal for some operations')
+      console.log('ℹ️ Claude provided tool use without text - this is normal for some operations');
     }
 
     return {
@@ -495,27 +431,30 @@ export async function processMessage(
       operation,
       fullResponse: response.content,
       toolUseId,
-    }
+    };
   } catch (error) {
-    console.error('Claude API error:', error)
-    console.error('Error details:', error instanceof Error ? error.message : String(error))
-    console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace')
+    console.error('Claude API error:', error);
+    console.error('Error details:', error instanceof Error ? error.message : String(error));
+    console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
     return {
       message: 'Sorry, I encountered an error processing your request. Please try again.',
-    }
+    };
   }
 }
 
-export function parseBasicKeywords(message: string | Array<{ role: 'user' | 'assistant', content: string }>): TaskOperation | null {
+export function parseBasicKeywords(
+  message: string | Array<{ role: 'user' | 'assistant'; content: string }>
+): TaskOperation | null {
   // Handle conversation history by taking the last user message
-  const textMessage = typeof message === 'string' 
-    ? message 
-    : message.filter(m => m.role === 'user').pop()?.content || ''
-  
-  const lowerMessage = textMessage.toLowerCase()
+  const textMessage =
+    typeof message === 'string'
+      ? message
+      : message.filter((m) => m.role === 'user').pop()?.content || '';
+
+  const lowerMessage = textMessage.toLowerCase();
 
   if (lowerMessage.includes('create') || lowerMessage.includes('add')) {
-    const title = textMessage.replace(/^(create|add)\s+/i, '').trim()
+    const title = textMessage.replace(/^(create|add)\s+/i, '').trim();
     if (title) {
       return {
         action: 'create',
@@ -526,7 +465,7 @@ export function parseBasicKeywords(message: string | Array<{ role: 'user' | 'ass
             status: 'inbox',
           },
         ],
-      }
+      };
     }
   }
 
@@ -534,23 +473,22 @@ export function parseBasicKeywords(message: string | Array<{ role: 'user' | 'ass
     return {
       action: 'query',
       query_params: { status: 'active', limit: 1 },
-    }
+    };
   }
 
-  if (lowerMessage.includes('today') || 
-      lowerMessage.includes('my tasks') || 
-      lowerMessage.includes('what tasks') ||
-      lowerMessage.includes('show my tasks') ||
-      lowerMessage.includes('show me') ||
-      lowerMessage.includes('tasks')) {
+  if (
+    lowerMessage.includes('today') ||
+    lowerMessage.includes('my tasks') ||
+    lowerMessage.includes('what tasks') ||
+    lowerMessage.includes('show my tasks') ||
+    lowerMessage.includes('show me') ||
+    lowerMessage.includes('tasks')
+  ) {
     return {
       action: 'query',
-      query_params: { 
-        status: ['inbox', 'active'], // Show only current tasks
-        limit: 10 
-      },
-    }
+      query_params: getCurrentTasksParams(QUERY_LIMITS.CONTEXT),
+    };
   }
 
-  return null
+  return null;
 }

@@ -1,70 +1,91 @@
-'use client'
+'use client';
 
-import { useState, useEffect } from 'react'
-import { Button } from '@/components/ui/Button'
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/Button';
 
 interface BeforeInstallPromptEvent extends Event {
-  readonly platforms: string[]
+  readonly platforms: string[];
   readonly userChoice: Promise<{
-    outcome: 'accepted' | 'dismissed'
-    platform: string
-  }>
-  prompt(): Promise<void>
+    outcome: 'accepted' | 'dismissed';
+    platform: string;
+  }>;
+  prompt(): Promise<void>;
 }
 
 export function PWAInstallPrompt() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
-  const [showInstallPrompt, setShowInstallPrompt] = useState(false)
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [showInstallPrompt, setShowInstallPrompt] = useState(false);
 
   useEffect(() => {
-    const handler = (e: Event) => {
-      // Prevent the mini-infobar from appearing on mobile
-      e.preventDefault()
-      // Save the event so it can be triggered later
-      setDeferredPrompt(e as BeforeInstallPromptEvent)
-      setShowInstallPrompt(true)
-    }
+    // Listen for service worker ready event
+    const handleSwReady = () => {
+      console.log('SW ready event received, install prompt can be shown');
+      // If we already have a deferred prompt, show it now
+      if (deferredPrompt) {
+        setShowInstallPrompt(true);
+      }
+    };
 
-    window.addEventListener('beforeinstallprompt', handler)
+    // Listen for install prompt event
+    const handleBeforeInstallPrompt = (e: Event) => {
+      console.log('beforeinstallprompt event fired');
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+
+      // Show immediately if SW is already ready, otherwise wait for SW ready event
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistration().then((reg) => {
+          if (reg?.active) {
+            console.log('SW already active, showing install prompt');
+            setShowInstallPrompt(true);
+          } else {
+            console.log('SW not ready, waiting for sw-ready event');
+          }
+        });
+      }
+    };
+
+    window.addEventListener('sw-ready', handleSwReady);
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
     return () => {
-      window.removeEventListener('beforeinstallprompt', handler)
-    }
-  }, [])
+      window.removeEventListener('sw-ready', handleSwReady);
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
+  }, [deferredPrompt]);
 
   const handleInstallClick = async () => {
-    if (!deferredPrompt) return
+    if (!deferredPrompt) return;
 
-    // Show the install prompt
-    deferredPrompt.prompt()
+    try {
+      await deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
 
-    // Wait for the user to respond to the prompt
-    const { outcome } = await deferredPrompt.userChoice
+      console.log(`Install prompt ${outcome}`);
 
-    if (outcome === 'accepted') {
-      console.log('User accepted the install prompt')
-    } else {
-      console.log('User dismissed the install prompt')
+      if (outcome === 'accepted') {
+        localStorage.setItem('pwa-installed', 'true');
+      }
+    } catch (error) {
+      console.error('Install prompt failed:', error);
     }
 
-    // Clear the deferredPrompt so it can only be used once
-    setDeferredPrompt(null)
-    setShowInstallPrompt(false)
-  }
+    setDeferredPrompt(null);
+    setShowInstallPrompt(false);
+  };
 
   const handleDismiss = () => {
-    setShowInstallPrompt(false)
-    // Remember dismissal for this session
-    sessionStorage.setItem('pwa-install-dismissed', 'true')
-  }
+    setShowInstallPrompt(false);
+    sessionStorage.setItem('pwa-install-dismissed', 'true');
+  };
 
-  // Don't show if already dismissed this session
-  if (sessionStorage.getItem('pwa-install-dismissed')) {
-    return null
+  // Don't show if dismissed or already installed
+  if (sessionStorage.getItem('pwa-install-dismissed') || localStorage.getItem('pwa-installed')) {
+    return null;
   }
 
   if (!showInstallPrompt || !deferredPrompt) {
-    return null
+    return null;
   }
 
   return (
@@ -72,12 +93,8 @@ export function PWAInstallPrompt() {
       <div className="flex items-start gap-3">
         <div className="text-2xl">📱</div>
         <div className="flex-1">
-          <h3 className="font-semibold text-gray-900 text-sm">
-            Install Doux
-          </h3>
-          <p className="text-gray-600 text-xs mt-1">
-            Add to your home screen for quick access
-          </p>
+          <h3 className="font-semibold text-gray-900 text-sm">Install Doux</h3>
+          <p className="text-gray-600 text-xs mt-1">Add to your home screen for quick access</p>
         </div>
         <button
           onClick={handleDismiss}
@@ -88,22 +105,13 @@ export function PWAInstallPrompt() {
         </button>
       </div>
       <div className="flex gap-2 mt-3">
-        <Button
-          onClick={handleInstallClick}
-          size="sm"
-          className="flex-1 text-xs"
-        >
+        <Button onClick={handleInstallClick} size="sm" className="flex-1 text-xs">
           Install
         </Button>
-        <Button
-          onClick={handleDismiss}
-          variant="outline"
-          size="sm"
-          className="text-xs"
-        >
+        <Button onClick={handleDismiss} variant="outline" size="sm" className="text-xs">
           Not now
         </Button>
       </div>
     </div>
-  )
+  );
 }

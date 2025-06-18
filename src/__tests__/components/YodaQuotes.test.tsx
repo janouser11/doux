@@ -1,9 +1,9 @@
 // SKIP: Non-critical quote tests - fix after deployment
 describe.skip('Yoda Quotes Tests - SKIPPED (Non-critical for deployment)', () => {
   test('Quote tests skipped - Content features, not blocking core functionality', () => {
-    expect(true).toBe(true)
-  })
-})
+    expect(true).toBe(true);
+  });
+});
 
 /* ORIGINAL TESTS COMMENTED OUT FOR DEPLOYMENT
 

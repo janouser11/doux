@@ -1,23 +1,28 @@
 {
   "name": "doux",
-  "version": "4.0.0-beta.1",
+  "version": "6.0.0-beta.1",
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
-    "dev:test": "NODE_ENV=test next dev -H 0.0.0.0 -p 3001",
+    "dev:test": "NODE_ENV=test TEST_MODE=true next dev -H 0.0.0.0 -p 3001",
     "build": "node scripts/smart-version.js && next build",
     "build:smart": "node scripts/smart-version.js && next build",
     "build:simple": "node scripts/set-version.js && next build",
     "build:time": "node scripts/time-based-version.js && next build",
+    "clean:pwa": "rm -f public/sw.js public/workbox-*.js",
+    "build:clean": "npm run clean:pwa && npm run build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "NODE_ENV=test jest --watch --config=jest.config.unit.js",
     "test:ci": "NODE_ENV=test jest --coverage --watchAll=false --config=jest.config.unit.js",
     "test:ci:all": "NODE_ENV=test jest --coverage --watchAll=false --maxWorkers=2",
-    "test:integration": "NODE_ENV=test jest --testPathPattern=integration --runInBand",
-    "test:e2e": "NODE_ENV=test playwright test",
-    "test:e2e:ui": "NODE_ENV=test playwright test --ui",
+    "test:integration": "NODE_ENV=test jest --config=jest.config.integration.js --runInBand",
+    "test:integration:watch": "NODE_ENV=test jest --config=jest.config.integration.js --watch --runInBand",
+    "test:performance": "NODE_ENV=test jest --config=jest.config.integration.js --testNamePattern='API Efficiency' --runInBand",
+    "test:e2e": "NODE_ENV=test TEST_MODE=true playwright test",
+    "test:e2e:ui": "NODE_ENV=test TEST_MODE=true playwright test --ui",
+    "test:e2e:staging": "NODE_ENV=test playwright test e2e/staging-smoke-test.spec.ts",
     "version:patch": "node scripts/bump-version.js patch",
     "version:minor": "node scripts/bump-version.js minor",
     "version:major": "node scripts/bump-version.js major",
@@ -31,7 +36,18 @@
     "oauth:doctor": "node scripts/oauth-doctor.js",
     "oauth:verify": "node scripts/verify-oauth-deployment.js",
     "oauth:config": "node scripts/oauth-config-generator.js",
-    "oauth:health": "curl -s https://doux.today/api/oauth-health | jq"
+    "oauth:health": "curl -s https://doux.today/api/oauth-health | jq",
+    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css}\" --config .prettierrc.json",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,css,md}\" --config .prettierrc.json",
+    "prepare": "husky install"
+  },
+  "lint-staged": {
+    "src/**/*.{ts,tsx,js,jsx,json,css}": [
+      "prettier --write"
+    ],
+    "src/**/*.{ts,tsx}": [
+      "eslint --fix"
+    ]
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.54.0",
@@ -68,12 +84,15 @@
     "chalk": "^4.1.2",
     "eslint": "^8",
     "eslint-config-next": "14.0.0",
+    "husky": "^8.0.0",
     "jest": "^30.0.0",
     "jest-environment-jsdom": "^30.0.0",
     "jest-environment-node": "^30.0.0",
+    "lint-staged": "^15.5.2",
     "msw": "^2.10.2",
     "node-fetch": "^2.7.0",
     "postcss": "^8",
+    "prettier": "^3.5.3",
     "tailwindcss": "^3.4.0",
     "ts-jest": "^29.4.0",
     "tsx": "^4.20.3",

@@ -1,6 +1,6 @@
 /**
  * TDD Test Suite 2: Layout & Responsive Design Tests
- * 
+ *
  * These tests verify that there are no black spaces on sides of main content
  * and that the layout is fully responsive across different screen sizes.
  */
@@ -8,9 +8,9 @@
 // SKIP: Non-critical UI implementation tests - fix after deployment
 describe.skip('Layout & Responsive Design - SKIPPED (Non-critical for deployment)', () => {
   test('Layout tests skipped - UI implementation details, not blocking core functionality', () => {
-    expect(true).toBe(true)
-  })
-})
+    expect(true).toBe(true);
+  });
+});
 
 /* ORIGINAL TESTS COMMENTED OUT FOR DEPLOYMENT
 

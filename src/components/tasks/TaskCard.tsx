@@ -1,14 +1,14 @@
-'use client'
+'use client';
 
-import { Task, Priority, Status } from '@/types'
-import { format, isToday, isPast } from 'date-fns'
-import { Button } from '@/components/ui/Button'
-import { parseLocalDate } from '@/lib/date-utils'
+import { Task, Priority, Status } from '@/types';
+import { format, isToday, isPast } from 'date-fns';
+import { Button } from '@/components/ui/Button';
+import { parseLocalDate } from '@/lib/date-utils';
 
 interface TaskCardProps {
-  task: Task
-  onUpdate: (id: string, updates: Partial<Task>) => void
-  onDelete: (id: string) => void
+  task: Task;
+  onUpdate: (id: string, updates: Partial<Task>) => void;
+  onDelete: (id: string) => void;
 }
 
 const priorityColors: Record<Priority, string> = {
@@ -16,42 +16,43 @@ const priorityColors: Record<Priority, string> = {
   high: 'border-l-orange-500 bg-orange-50',
   medium: 'border-l-blue-500 bg-white',
   low: 'border-l-gray-500 bg-gray-50',
-}
+};
 
 const statusColors: Record<Status, string> = {
   inbox: 'text-gray-600',
   active: 'text-blue-600',
   completed: 'text-green-600 line-through',
   archived: 'text-gray-400',
-}
+};
 
 const statusLabels: Record<Status, string> = {
   inbox: 'todo',
   active: 'active',
   completed: 'completed',
   archived: 'archived',
-}
+};
 
 export function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {
-  
   const handleStatusToggle = () => {
-    const newStatus = task.status === 'completed' ? 'active' : 'completed'
-    onUpdate(task.id!, { status: newStatus })
-  }
-  
+    const newStatus = task.status === 'completed' ? 'active' : 'completed';
+    onUpdate(task.id!, { status: newStatus });
+  };
+
   const formatDueDate = (dateString: string) => {
-    const date = parseLocalDate(dateString)
-    
-    if (isToday(date)) return 'Today'
-    if (isPast(date) && !isToday(date)) return `Overdue (${format(date, 'MMM d')})`
-    return format(date, 'MMM d, yyyy')
-  }
-  
-  const isOverdue = task.due_date && (() => {
-    const date = parseLocalDate(task.due_date)
-    return isPast(date) && !isToday(date) && task.status !== 'completed'
-  })()
-  
+    const date = parseLocalDate(dateString);
+
+    if (isToday(date)) return 'Today';
+    if (isPast(date) && !isToday(date)) return `Overdue (${format(date, 'MMM d')})`;
+    return format(date, 'MMM d, yyyy');
+  };
+
+  const isOverdue =
+    task.due_date &&
+    (() => {
+      const date = parseLocalDate(task.due_date);
+      return isPast(date) && !isToday(date) && task.status !== 'completed';
+    })();
+
   return (
     <div
       className={`border-l-4 p-4 rounded-r-lg shadow-sm hover:shadow-md transition-shadow ${priorityColors[task.priority]} ${isOverdue ? 'bg-red-100' : ''}`}
@@ -64,36 +65,28 @@ export function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {
             onChange={handleStatusToggle}
             className="mt-1 h-4 w-4 text-blue-600 rounded focus:ring-blue-500"
           />
-          
+
           <div className="flex-1 min-w-0">
-            <h3 className={`font-medium ${statusColors[task.status]}`}>
-              {task.title}
-            </h3>
-            
+            <h3 className={`font-medium ${statusColors[task.status]}`}>{task.title}</h3>
+
             {task.description && (
-              <p className="text-sm text-gray-600 mt-1 line-clamp-2">
-                {task.description}
-              </p>
+              <p className="text-sm text-gray-600 mt-1 line-clamp-2">{task.description}</p>
             )}
-            
+
             <div className="flex items-center space-x-4 mt-2 text-xs text-gray-500">
               {task.due_date && (
                 <span className={`${isOverdue ? 'text-red-600 font-medium' : ''}`}>
                   {formatDueDate(task.due_date)}
                 </span>
               )}
-              
-              <span className="capitalize">
-                {task.priority} priority
-              </span>
-              
-              <span className="capitalize">
-                {statusLabels[task.status]}
-              </span>
+
+              <span className="capitalize">{task.priority} priority</span>
+
+              <span className="capitalize">{statusLabels[task.status]}</span>
             </div>
           </div>
         </div>
-        
+
         <div className="flex items-center ml-4">
           <div className="relative group">
             <Button
@@ -111,5 +104,5 @@ export function TaskCard({ task, onUpdate, onDelete }: TaskCardProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }

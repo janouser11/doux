@@ -3,9 +3,9 @@
  * Creates test-specific tables to prevent affecting production data
  */
 
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from '@supabase/supabase-js';
 
-const TEST_TABLE_PREFIX = 'test_'
+const TEST_TABLE_PREFIX = 'test_';
 
 // Test-specific Supabase client that uses prefixed tables
 export const testSupabase = createClient(
@@ -13,10 +13,10 @@ export const testSupabase = createClient(
   process.env.SUPABASE_SERVICE_KEY!,
   {
     db: {
-      schema: 'public'
-    }
+      schema: 'public',
+    },
   }
-)
+);
 
 /**
  * Create test tables with prefixed names
@@ -25,7 +25,7 @@ export async function setupTestTables() {
   // Drop existing test tables if they exist
   await testSupabase.rpc('drop_test_tables').catch(() => {
     // Ignore errors if function doesn't exist
-  })
+  });
 
   // Create test tables
   const testTablesSQL = `
@@ -84,14 +84,14 @@ export async function setupTestTables() {
         DROP TYPE IF EXISTS ${TEST_TABLE_PREFIX}status_enum CASCADE;
     END;
     $$ LANGUAGE plpgsql;
-  `
+  `;
 
-  const { error } = await testSupabase.rpc('exec_sql', { sql: testTablesSQL })
+  const { error } = await testSupabase.rpc('exec_sql', { sql: testTablesSQL });
   if (error) {
-    throw new Error(`Failed to setup test tables: ${error.message}`)
+    throw new Error(`Failed to setup test tables: ${error.message}`);
   }
 
-  console.log('✅ Test database tables created successfully')
+  console.log('✅ Test database tables created successfully');
 }
 
 /**
@@ -100,17 +100,23 @@ export async function setupTestTables() {
 export async function cleanupTestTables() {
   await testSupabase.rpc('drop_test_tables').catch(() => {
     // Ignore errors if tables don't exist
-  })
-  console.log('🧹 Test database cleaned up')
+  });
+  console.log('🧹 Test database cleaned up');
 }
 
 /**
  * Clear all test data (keeping tables)
  */
 export async function clearTestData() {
-  await testSupabase.from(`${TEST_TABLE_PREFIX}tasks`).delete().neq('id', '00000000-0000-0000-0000-000000000000')
-  await testSupabase.from(`${TEST_TABLE_PREFIX}conversations`).delete().neq('id', '00000000-0000-0000-0000-000000000000')
-  console.log('🗑️  Test data cleared')
+  await testSupabase
+    .from(`${TEST_TABLE_PREFIX}tasks`)
+    .delete()
+    .neq('id', '00000000-0000-0000-0000-000000000000');
+  await testSupabase
+    .from(`${TEST_TABLE_PREFIX}conversations`)
+    .delete()
+    .neq('id', '00000000-0000-0000-0000-000000000000');
+  console.log('🗑️  Test data cleared');
 }
 
 /**
@@ -122,43 +128,38 @@ export class TestTaskService {
       .from(`${TEST_TABLE_PREFIX}tasks`)
       .insert([task])
       .select()
-      .single()
+      .single();
 
-    if (error) throw new Error(`Failed to create test task: ${error.message}`)
-    return data
+    if (error) throw new Error(`Failed to create test task: ${error.message}`);
+    return data;
   }
 
   static async getTasks(params: any = {}) {
-    let query = testSupabase
-      .from(`${TEST_TABLE_PREFIX}tasks`)
-      .select('*', { count: 'exact' })
+    let query = testSupabase.from(`${TEST_TABLE_PREFIX}tasks`).select('*', { count: 'exact' });
 
     // Apply filters similar to main TaskService
     if (params.status) {
       if (Array.isArray(params.status)) {
-        query = query.in('status', params.status)
+        query = query.in('status', params.status);
       } else {
-        query = query.eq('status', params.status)
+        query = query.eq('status', params.status);
       }
     }
 
-    const { data, error, count } = await query.order('created_at', { ascending: false })
-    
-    if (error) throw new Error(`Failed to get test tasks: ${error.message}`)
-    
+    const { data, error, count } = await query.order('created_at', { ascending: false });
+
+    if (error) throw new Error(`Failed to get test tasks: ${error.message}`);
+
     return {
       tasks: data || [],
       count: count || 0,
-      has_more: false
-    }
+      has_more: false,
+    };
   }
 
   static async deleteTask(id: string) {
-    const { error } = await testSupabase
-      .from(`${TEST_TABLE_PREFIX}tasks`)
-      .delete()
-      .eq('id', id)
+    const { error } = await testSupabase.from(`${TEST_TABLE_PREFIX}tasks`).delete().eq('id', id);
 
-    if (error) throw new Error(`Failed to delete test task: ${error.message}`)
+    if (error) throw new Error(`Failed to delete test task: ${error.message}`);
   }
 }

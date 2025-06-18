@@ -1,95 +1,92 @@
-'use client'
+'use client';
 
 /**
  * ChatInput - Accessible chat input component with WCAG AAA compliance
  * Features responsive design, keyboard shortcuts, and proper contrast ratios
  */
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect } from 'react';
 
 interface ChatInputProps {
-  onSendMessage: (message: string) => void
-  isLoading?: boolean
-  placeholder?: string
-  className?: string
+  onSendMessage: (message: string) => void;
+  isLoading?: boolean;
+  placeholder?: string;
+  className?: string;
 }
 
-export function ChatInput({ 
-  onSendMessage, 
-  isLoading = false, 
-  placeholder = "Type your message...",
-  className = ""
+export function ChatInput({
+  onSendMessage,
+  isLoading = false,
+  placeholder = 'Type your message...',
+  className = '',
 }: ChatInputProps) {
-  const [message, setMessage] = useState('')
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const [message, setMessage] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Auto-resize textarea based on content
   useEffect(() => {
     if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto'
-      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
     }
-  }, [message])
+  }, [message]);
 
   // Auto-focus when loading finishes
   useEffect(() => {
     if (!isLoading && textareaRef.current) {
-      textareaRef.current.focus()
+      textareaRef.current.focus();
     }
-  }, [isLoading])
+  }, [isLoading]);
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const trimmedMessage = message.trim()
-    
+    e.preventDefault();
+    const trimmedMessage = message.trim();
+
     if (trimmedMessage && !isLoading) {
-      onSendMessage(trimmedMessage)
-      setMessage('')
-      
+      onSendMessage(trimmedMessage);
+      setMessage('');
+
       // Keep focus in the input after sending - try multiple approaches
       requestAnimationFrame(() => {
-        textareaRef.current?.focus()
-      })
-      
+        textareaRef.current?.focus();
+      });
+
       // Backup focus attempt
       setTimeout(() => {
-        textareaRef.current?.focus()
-      }, 10)
+        textareaRef.current?.focus();
+      }, 10);
     }
-  }
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     // Submit on Enter (but not Shift+Enter)
     if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      
-      const trimmedMessage = message.trim()
+      e.preventDefault();
+
+      const trimmedMessage = message.trim();
       if (trimmedMessage && !isLoading) {
-        onSendMessage(trimmedMessage)
-        setMessage('')
-        
+        onSendMessage(trimmedMessage);
+        setMessage('');
+
         // Keep focus when submitting via Enter key
-        e.currentTarget.focus()
-        
+        e.currentTarget.focus();
+
         // Backup focus attempts
         requestAnimationFrame(() => {
-          textareaRef.current?.focus()
-        })
-        
+          textareaRef.current?.focus();
+        });
+
         setTimeout(() => {
-          textareaRef.current?.focus()
-        }, 10)
+          textareaRef.current?.focus();
+        }, 10);
       }
     }
-  }
+  };
 
-  const canSubmit = message.trim().length > 0 && !isLoading
+  const canSubmit = message.trim().length > 0 && !isLoading;
 
   return (
-    <form 
-      onSubmit={handleSubmit} 
-      className={`bg-transparent ${className}`}
-    >
+    <form onSubmit={handleSubmit} className={`bg-transparent ${className}`}>
       <div>
         <div className="flex gap-3 items-center">
           <div className="flex-1">
@@ -113,7 +110,7 @@ export function ChatInput({
               aria-label="Type your message"
             />
           </div>
-          
+
           <button
             type="submit"
             disabled={!canSubmit}
@@ -122,34 +119,46 @@ export function ChatInput({
                      rounded-full font-medium focus:ring-2 focus:ring-indigo-500
                      focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed
                      transition-all duration-150 flex items-center justify-center"
-            aria-label={isLoading ? "Sending message..." : "Send message"}
+            aria-label={isLoading ? 'Sending message...' : 'Send message'}
           >
             {isLoading ? (
               <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" className="opacity-25" />
-                <path fill="currentColor" className="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                  className="opacity-25"
+                />
+                <path
+                  fill="currentColor"
+                  className="opacity-75"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                />
               </svg>
             ) : (
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                />
               </svg>
             )}
-            <span className="sr-only">
-              {isLoading ? "Sending..." : "Send"}
-            </span>
+            <span className="sr-only">{isLoading ? 'Sending...' : 'Send'}</span>
           </button>
         </div>
-        
-        <p 
-          id="chat-input-help" 
-          className="mt-3 text-sm text-gray-400"
-        >
-          Press <kbd className="px-1 py-0.5 text-xs bg-gray-700 rounded">Enter</kbd> to send, 
-          <kbd className="px-1 py-0.5 text-xs bg-gray-700 rounded ml-1">Shift+Enter</kbd> for new line
+
+        <p id="chat-input-help" className="mt-3 text-sm text-gray-400">
+          Press <kbd className="px-1 py-0.5 text-xs bg-gray-700 rounded">Enter</kbd> to send,
+          <kbd className="px-1 py-0.5 text-xs bg-gray-700 rounded ml-1">Shift+Enter</kbd> for new
+          line
         </p>
       </div>
     </form>
-  )
+  );
 }
 
-export default ChatInput
+export default ChatInput;
