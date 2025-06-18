@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { headers } from 'next/headers';
-import supabase from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
 
 interface HealthCheck {
   name: string;
@@ -83,7 +83,7 @@ async function checkEnvironment(): Promise<HealthCheck> {
 }
 
 export async function GET(request: NextRequest) {
-  const headersList = headers();
+  const headersList = await headers();
   const requestId = headersList.get('x-request-id') || crypto.randomUUID();
 
   try {
