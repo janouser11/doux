@@ -1,15 +1,15 @@
-'use client'
+'use client';
 
-import { Session } from 'next-auth'
+import { Session } from 'next-auth';
 
 interface SessionDebugProps {
-  session: Session
+  session: Session;
 }
 
 export function SessionDebug({ session }: SessionDebugProps) {
   // Only show in development
   if (process.env.NODE_ENV === 'production') {
-    return null
+    return null;
   }
 
   return (
@@ -19,11 +19,9 @@ export function SessionDebug({ session }: SessionDebugProps) {
       <div>Email: {session.user.email}</div>
       <div>Image: {session.user.image ? '✅ Present' : '❌ Missing'}</div>
       {session.user.image && (
-        <div className="mt-1 break-all">
-          URL: {session.user.image.substring(0, 50)}...
-        </div>
+        <div className="mt-1 break-all">URL: {session.user.image.substring(0, 50)}...</div>
       )}
       <div>Tenant: {session.user.tenant_id}</div>
     </div>
-  )
+  );
 }

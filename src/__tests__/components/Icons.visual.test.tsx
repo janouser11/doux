@@ -1,6 +1,6 @@
 /**
  * TDD Test Suite 4: Icon & Visual Elements Tests
- * 
+ *
  * These tests verify that icons render correctly, modern emojis are used,
  * and visual elements meet design standards.
  */
@@ -8,9 +8,9 @@
 // SKIP: Non-critical visual tests - fix after deployment
 describe.skip('Icon & Visual Elements - SKIPPED (Non-critical for deployment)', () => {
   test('Visual tests skipped - Icon and visual elements, not blocking core functionality', () => {
-    expect(true).toBe(true)
-  })
-})
+    expect(true).toBe(true);
+  });
+});
 
 /* ORIGINAL TESTS COMMENTED OUT FOR DEPLOYMENT
 

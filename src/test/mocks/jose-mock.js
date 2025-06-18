@@ -4,13 +4,13 @@ module.exports = {
     setProtectedHeader: jest.fn().mockReturnThis(),
     setIssuedAt: jest.fn().mockReturnThis(),
     setExpirationTime: jest.fn().mockReturnThis(),
-    sign: jest.fn().mockResolvedValue('mocked-jwt-token')
+    sign: jest.fn().mockResolvedValue('mocked-jwt-token'),
   }),
   jwtVerify: jest.fn().mockResolvedValue({
-    payload: { sub: 'test-user' }
+    payload: { sub: 'test-user' },
   }),
   errors: {
     JWTExpired: class JWTExpired extends Error {},
-    JWTInvalid: class JWTInvalid extends Error {}
-  }
-}
+    JWTInvalid: class JWTInvalid extends Error {},
+  },
+};

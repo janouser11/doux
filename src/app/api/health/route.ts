@@ -1,7 +1,7 @@
-import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { NextResponse } from 'next/server';
+import { supabase } from '@/lib/supabase';
 
-export const runtime = 'edge'
+export const runtime = 'edge';
 
 export async function GET() {
   try {
@@ -15,7 +15,7 @@ export async function GET() {
         env: true,
         database: false,
       },
-    }
+    };
 
     // Check critical environment variables
     const requiredEnvVars = [
@@ -23,46 +23,40 @@ export async function GET() {
       'NEXT_PUBLIC_SUPABASE_ANON_KEY',
       'CLAUDE_API_KEY',
       'NEXTAUTH_SECRET',
-    ]
+    ];
 
-    const missingEnvVars = requiredEnvVars.filter(
-      (varName) => !process.env[varName]
-    )
+    const missingEnvVars = requiredEnvVars.filter((varName) => !process.env[varName]);
 
     if (missingEnvVars.length > 0) {
-      checks.status = 'unhealthy'
-      checks.checks.env = false
-      return NextResponse.json(checks, { status: 503 })
+      checks.status = 'unhealthy';
+      checks.checks.env = false;
+      return NextResponse.json(checks, { status: 503 });
     }
 
     // Quick database connectivity check
     try {
-      const { error } = await supabase
-        .from('tasks')
-        .select('id')
-        .limit(1)
-        .single()
+      const { error } = await supabase.from('tasks').select('id').limit(1).single();
 
       // No error or 'no rows' error means database is accessible
       if (!error || error.code === 'PGRST116') {
-        checks.checks.database = true
+        checks.checks.database = true;
       } else {
-        checks.status = 'unhealthy'
-        checks.checks.database = false
+        checks.status = 'unhealthy';
+        checks.checks.database = false;
       }
     } catch (dbError) {
-      checks.status = 'unhealthy'
-      checks.checks.database = false
+      checks.status = 'unhealthy';
+      checks.checks.database = false;
     }
 
-    const statusCode = checks.status === 'healthy' ? 200 : 503
+    const statusCode = checks.status === 'healthy' ? 200 : 503;
 
-    return NextResponse.json(checks, { 
+    return NextResponse.json(checks, {
       status: statusCode,
       headers: {
         'Cache-Control': 'no-store, max-age=0',
       },
-    })
+    });
   } catch (error) {
     return NextResponse.json(
       {
@@ -71,6 +65,6 @@ export async function GET() {
         timestamp: new Date().toISOString(),
       },
       { status: 503 }
-    )
+    );
   }
 }

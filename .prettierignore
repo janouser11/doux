@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.next/
+out/
+build/
+dist/
+
+# Testing
+coverage/
+.jest-cache/
+
+# Environment
+.env*
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+
+# Misc
+*.md
+*.lock
+package-lock.json
+public/sw.js
+public/workbox-*.js
+public/worker-*.js
+.vercel/

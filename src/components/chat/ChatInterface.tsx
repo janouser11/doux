@@ -1,90 +1,96 @@
-'use client'
+'use client';
 
-import { useState, useRef, useEffect, useCallback, memo } from 'react'
-import { ChatInput } from './ChatInput'
-import { ChatMessage } from '@/types'
-import { MessageCircle, CheckCircle, Edit, Trash2, Sparkles } from 'lucide-react'
-import ReactMarkdown from 'react-markdown'
+import { useState, useRef, useEffect, useCallback, memo } from 'react';
+import { ChatInput } from './ChatInput';
+import { ChatMessage } from '@/types';
+import { MessageCircle, CheckCircle, Edit, Trash2, Sparkles } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
 
 interface ChatInterfaceProps {
-  className?: string
-  onTaskOperation?: () => void
+  className?: string;
+  onTaskOperation?: () => void;
 }
 
-export const ChatInterface = memo(function ChatInterface({ className = "", onTaskOperation }: ChatInterfaceProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [isLoading, setIsLoading] = useState(false)
-  const messagesEndRef = useRef<HTMLDivElement>(null)
-  
+export const ChatInterface = memo(function ChatInterface({
+  className = '',
+  onTaskOperation,
+}: ChatInterfaceProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
   const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [])
-  
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
   useEffect(() => {
-    scrollToBottom()
-  }, [messages, scrollToBottom])
-  
-  const handleSendMessage = useCallback(async (messageContent: string) => {
-    if (!messageContent.trim() || isLoading) return
+    scrollToBottom();
+  }, [messages, scrollToBottom]);
 
-    const userMessage: ChatMessage = {
-      id: `user-${Date.now()}`,
-      role: 'user',
-      content: messageContent,
-      timestamp: new Date().toISOString(),
-    }
+  const handleSendMessage = useCallback(
+    async (messageContent: string) => {
+      if (!messageContent.trim() || isLoading) return;
 
-    setMessages(prev => [...prev, userMessage])
-    setIsLoading(true)
-
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: messageContent,
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        }),
-      })
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`)
-      }
-
-      const data = await response.json()
-
-      const assistantMessage: ChatMessage = {
-        id: `assistant-${Date.now()}`,
-        role: 'assistant',
-        content: data.response,
+      const userMessage: ChatMessage = {
+        id: `user-${Date.now()}`,
+        role: 'user',
+        content: messageContent,
         timestamp: new Date().toISOString(),
-        operation_performed: data.operation,
-      }
+      };
 
-      setMessages(prev => [...prev, assistantMessage])
-      
-      // Trigger task refresh only for create/update/delete operations, not queries
-      if (data.operation && data.operation.count > 0 && data.operation.type !== 'query') {
-        onTaskOperation?.()
-      }
-    } catch (error) {
-      console.error('Failed to send message:', error)
-      
-      const errorMessage: ChatMessage = {
-        id: `error-${Date.now()}`,
-        role: 'assistant',
-        content: 'Sorry, I encountered an error processing your request. Please try again.',
-        timestamp: new Date().toISOString(),
-      }
+      setMessages((prev) => [...prev, userMessage]);
+      setIsLoading(true);
 
-      setMessages(prev => [...prev, errorMessage])
-    } finally {
-      setIsLoading(false)
-    }
-  }, [isLoading, onTaskOperation])
-  
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            message: messageContent,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        const assistantMessage: ChatMessage = {
+          id: `assistant-${Date.now()}`,
+          role: 'assistant',
+          content: data.response,
+          timestamp: new Date().toISOString(),
+          operation_performed: data.operation,
+        };
+
+        setMessages((prev) => [...prev, assistantMessage]);
+
+        // Trigger task refresh only for create/update/delete operations, not queries
+        if (data.operation && data.operation.count > 0 && data.operation.type !== 'query') {
+          onTaskOperation?.();
+        }
+      } catch (error) {
+        console.error('Failed to send message:', error);
+
+        const errorMessage: ChatMessage = {
+          id: `error-${Date.now()}`,
+          role: 'assistant',
+          content: 'Sorry, I encountered an error processing your request. Please try again.',
+          timestamp: new Date().toISOString(),
+        };
+
+        setMessages((prev) => [...prev, errorMessage]);
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [isLoading, onTaskOperation]
+  );
+
   return (
     <div className={`flex flex-col h-full overflow-hidden ${className}`}>
       {/* Header */}
@@ -93,13 +99,11 @@ export const ChatInterface = memo(function ChatInterface({ className = "", onTas
           <Sparkles className="w-5 h-5 text-indigo-400" />
           Task Assistant
         </h2>
-        <p className="text-sm text-gray-400 mt-1">
-          Ask me to create, update, or find your tasks
-        </p>
+        <p className="text-sm text-gray-400 mt-1">Ask me to create, update, or find your tasks</p>
       </div>
 
       {/* Messages */}
-      <div 
+      <div
         className="flex-1 overflow-y-auto overflow-x-hidden space-y-3 mb-3"
         role="log"
         aria-label="Chat messages"
@@ -108,10 +112,10 @@ export const ChatInterface = memo(function ChatInterface({ className = "", onTas
         {messages.length === 0 ? (
           <div className="text-center text-gray-500 py-6">
             <Sparkles className="w-16 h-16 mb-4 mx-auto text-indigo-400 animate-pulse" />
-            <p className="text-base font-medium text-white mb-2 mt-6">Hi! I&apos;m your task assistant.</p>
-            <p className="text-sm text-gray-400">
-              Try saying something like:
+            <p className="text-base font-medium text-white mb-2 mt-6">
+              Hi! I&apos;m your task assistant.
             </p>
+            <p className="text-sm text-gray-400">Try saying something like:</p>
             <div className="mt-4 bg-gray-700/50 p-4 rounded-xl shadow-sm max-w-md mx-auto">
               <div className="space-y-2 text-sm text-left">
                 <p className="text-gray-400 italic">&quot;Add a task to buy groceries&quot;</p>
@@ -137,7 +141,8 @@ export const ChatInterface = memo(function ChatInterface({ className = "", onTas
                 {message.role === 'user' ? (
                   <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                 ) : (
-                  <div className="text-sm prose prose-invert prose-sm max-w-none
+                  <div
+                    className="text-sm prose prose-invert prose-sm max-w-none
                     prose-headings:text-gray-100 prose-headings:font-semibold prose-headings:mb-2 prose-headings:mt-3
                     prose-h1:text-lg prose-h2:text-base prose-h3:text-sm
                     prose-p:text-gray-100 prose-p:mb-2 prose-p:leading-relaxed
@@ -156,25 +161,32 @@ export const ChatInterface = memo(function ChatInterface({ className = "", onTas
                     prose-th:text-gray-200 prose-th:font-semibold
                     prose-td:text-gray-100
                     first:prose-headings:mt-0
-                  ">
+                  "
+                  >
                     <ReactMarkdown>{message.content}</ReactMarkdown>
                   </div>
                 )}
-                
+
                 {message.operation_performed && (
                   <div className="mt-2 pt-2 border-t border-gray-600 text-xs opacity-75 flex items-center gap-1">
                     {message.operation_performed.type === 'create' && (
-                      <><CheckCircle className="w-3 h-3" /> Created tasks</>
+                      <>
+                        <CheckCircle className="w-3 h-3" /> Created tasks
+                      </>
                     )}
                     {message.operation_performed.type === 'update' && (
-                      <><Edit className="w-3 h-3" /> Updated tasks</>
+                      <>
+                        <Edit className="w-3 h-3" /> Updated tasks
+                      </>
                     )}
                     {message.operation_performed.type === 'delete' && (
-                      <><Trash2 className="w-3 h-3" /> Deleted tasks</>
+                      <>
+                        <Trash2 className="w-3 h-3" /> Deleted tasks
+                      </>
                     )}
                   </div>
                 )}
-                
+
                 <div className="text-xs opacity-50 mt-1">
                   {new Date(message.timestamp).toLocaleTimeString()}
                 </div>
@@ -182,7 +194,7 @@ export const ChatInterface = memo(function ChatInterface({ className = "", onTas
             </div>
           ))
         )}
-        
+
         {isLoading && (
           <div className="flex justify-start">
             <div className="bg-gray-700 text-gray-100 border border-gray-600 max-w-sm lg:max-w-lg px-4 py-2 rounded-lg">
@@ -193,10 +205,10 @@ export const ChatInterface = memo(function ChatInterface({ className = "", onTas
             </div>
           </div>
         )}
-        
+
         <div ref={messagesEndRef} />
       </div>
-      
+
       {/* Chat Input - Fixed at bottom with subtle border */}
       <div className="border-t border-gray-700/50 pt-2">
         <ChatInput
@@ -206,5 +218,5 @@ export const ChatInterface = memo(function ChatInterface({ className = "", onTas
         />
       </div>
     </div>
-  )
-})
+  );
+});

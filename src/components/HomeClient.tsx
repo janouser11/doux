@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { AppLayout } from "@/components/layout/AppLayout";
-import { ChatInterface } from "@/components/chat/ChatInterface";
-import { TasksView } from "@/components/tasks/TasksView";
-import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
-import { OfflineIndicator } from "@/components/OfflineIndicator";
-import { useTasks } from "@/hooks/useTasks";
-import { Session } from "next-auth";
+import { useState, useEffect } from 'react';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { ChatInterface } from '@/components/chat/ChatInterface';
+import { TasksView } from '@/components/tasks/TasksView';
+import { PWAInstallPrompt } from '@/components/PWAInstallPrompt';
+import { OfflineIndicator } from '@/components/OfflineIndicator';
+import { useTasks } from '@/hooks/useTasks';
+import { Session } from 'next-auth';
 
 interface HomeClientProps {
   session: Session;
@@ -23,7 +23,7 @@ export function HomeClient({ session }: HomeClientProps) {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 1024); // lg breakpoint
     };
-    
+
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
@@ -39,11 +39,7 @@ export function HomeClient({ session }: HomeClientProps) {
   return (
     <>
       <OfflineIndicator />
-      <AppLayout 
-        session={session}
-        currentTab={currentTab}
-        onTabChange={handleTabChange}
-      >
+      <AppLayout session={session} currentTab={currentTab} onTabChange={handleTabChange}>
         {/* Main Layout Container */}
         <div className="max-w-none mx-auto px-4 sm:px-6 lg:px-16 xl:px-32 py-4 lg:py-6 h-[calc(100%-1rem)] lg:h-[calc(100%-1.5rem)]">
           {/* Desktop: Split view */}
@@ -72,11 +68,15 @@ export function HomeClient({ session }: HomeClientProps) {
           {isMobile && (
             <div className="h-full">
               {/* Always render both components but control visibility to preserve state */}
-              <div className={`rounded-2xl shadow-md bg-gray-800 p-4 md:p-6 flex flex-col h-full ring-1 ring-gray-700/60 overflow-hidden ${currentTab === 'chat' ? '' : 'hidden'}`}>
+              <div
+                className={`rounded-2xl shadow-md bg-gray-800 p-4 md:p-6 flex flex-col h-full ring-1 ring-gray-700/60 overflow-hidden ${currentTab === 'chat' ? '' : 'hidden'}`}
+              >
                 <ChatInterface onTaskOperation={taskState.refreshTasks} />
               </div>
-              
-              <div className={`rounded-2xl shadow-md bg-gray-800 p-4 md:p-6 h-full ring-1 ring-gray-700/60 overflow-hidden ${currentTab === 'tasks' ? '' : 'hidden'}`}>
+
+              <div
+                className={`rounded-2xl shadow-md bg-gray-800 p-4 md:p-6 h-full ring-1 ring-gray-700/60 overflow-hidden ${currentTab === 'tasks' ? '' : 'hidden'}`}
+              >
                 <TasksView
                   tasks={taskState.tasks}
                   isLoading={taskState.isLoading}

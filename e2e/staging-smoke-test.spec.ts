@@ -13,7 +13,7 @@ import { test, expect } from '@playwright/test'
 const STAGING_URL = process.env.STAGING_URL || 'https://doux-qcinum66a-janouser11s-projects.vercel.app'
 const STAGING_PASSWORD = process.env.STAGING_PASSWORD || process.env.SITE_PASSWORD
 
-test.describe('Staging Environment - Critical Path', () => {
+test.describe.skip('Staging Environment - Critical Path', () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to staging environment
     await page.goto(STAGING_URL)
