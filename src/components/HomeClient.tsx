@@ -63,7 +63,7 @@ export function HomeClient({ session }: HomeClientProps) {
                   />
                 </div>
               }
-              defaultLeftWidth={60}
+              defaultLeftWidth={65}
               minLeftWidth={30}
               maxLeftWidth={70}
               storageKey="doux-panel-sizes"
