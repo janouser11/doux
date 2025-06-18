@@ -36,13 +36,15 @@ export async function middleware(request: NextRequest) {
   response.headers.set('X-Content-Type-Options', 'nosniff')
   response.headers.set('X-XSS-Protection', '1; mode=block')
   response.headers.set('Referrer-Policy', 'no-referrer')
-  // Only set CSP in production
-  if (process.env.NODE_ENV === 'production') {
-    response.headers.set(
-      'Content-Security-Policy',
-      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';"
-    )
-  }
+  // Set CSP header with proper Google image domains
+  response.headers.set(
+    'Content-Security-Policy',
+    "default-src 'self'; " +
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
+    "style-src 'self' 'unsafe-inline'; " +
+    "img-src 'self' data: https://*.googleusercontent.com; " +
+    "connect-src 'self' https://api.anthropic.com https://*.supabase.co;"
+  )
 
   // Public routes that don't require authentication
   const publicPaths = [
