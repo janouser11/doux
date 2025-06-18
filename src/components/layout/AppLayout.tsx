@@ -156,6 +156,7 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
                         src={session.user.image}
                         alt={session.user.name || 'User'}
                         className="w-8 h-8 rounded-full object-cover"
+                        referrerPolicy="no-referrer"
                         onLoad={() => {
                           console.log(
                             'Header avatar image loaded successfully:',
@@ -164,7 +165,8 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
                         }}
                         onError={(e) => {
                           console.warn('Header avatar image failed to load:', session.user.image);
-                          e.currentTarget.style.display = 'none';
+                          // Don't hide the image, let browser show broken image or alt text
+                          e.currentTarget.onerror = null; // Prevent infinite error loop
                         }}
                       />
                     ) : (
@@ -198,12 +200,14 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
                               src={session.user.image}
                               alt={session.user.name || 'User'}
                               className="w-10 h-10 rounded-full object-cover"
+                              referrerPolicy="no-referrer"
                               onError={(e) => {
                                 console.warn(
                                   'Dropdown avatar image failed to load:',
                                   session.user.image
                                 );
-                                e.currentTarget.style.display = 'none';
+                                // Don't hide the image, let browser show broken image or alt text
+                                e.currentTarget.onerror = null; // Prevent infinite error loop
                               }}
                             />
                           ) : (
