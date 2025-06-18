@@ -45,7 +45,7 @@ const mockSession: Session = {
 describe('TDD Test Suite 1: Version Display', () => {
   beforeEach(() => {
     // Mock environment variables for testing
-    process.env.NEXT_PUBLIC_APP_VERSION = '1.1.0-beta.1'
+    process.env.NEXT_PUBLIC_APP_VERSION = '4.0.0-beta.1'
     process.env.NODE_ENV = 'production'
   })
 
@@ -64,10 +64,10 @@ describe('TDD Test Suite 1: Version Display', () => {
       )
 
       // Should show user-friendly format
-      expect(screen.getByText('v1.1 Beta')).toBeInTheDocument()
+      expect(screen.getByText('v4.0 Beta')).toBeInTheDocument()
       
       // Should NOT show technical format
-      expect(screen.queryByText('1.1.0-beta.1')).not.toBeInTheDocument()
+      expect(screen.queryByText('4.0.0-beta.1')).not.toBeInTheDocument()
     })
 
     test('should display clean version format for production releases', () => {
@@ -136,7 +136,7 @@ describe('TDD Test Suite 1: Version Display', () => {
         </SessionProvider>
       )
 
-      const versionBadge = screen.getByText('v1.1 Beta')
+      const versionBadge = screen.getByText('v4.0 Beta')
       
       // Should have proper badge styling
       expect(versionBadge).toHaveClass('px-1.5', 'py-0.5', 'sm:px-2', 'text-xs', 'font-medium')
@@ -156,7 +156,7 @@ describe('TDD Test Suite 1: Version Display', () => {
       )
 
       const header = screen.getByRole('banner')
-      const versionBadge = screen.getByText('v1.1 Beta')
+      const versionBadge = screen.getByText('v4.0 Beta')
       
       // Version badge should be inside header
       expect(header).toContainElement(versionBadge)
