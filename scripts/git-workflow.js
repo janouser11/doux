@@ -12,7 +12,6 @@ class GitWorkflow {
   constructor() {
     this.currentBranch = this.getCurrentBranch();
     this.mainBranch = 'main';
-    this.devBranch = 'dev';
   }
 
   getCurrentBranch() {
@@ -46,17 +45,17 @@ class GitWorkflow {
     const branchName = `feature/${featureName}`;
     
     try {
-      // Ensure we're on dev
-      this.execGit(`git checkout ${this.devBranch}`);
+      // Ensure we're on main
+      this.execGit(`git checkout ${this.mainBranch}`);
       
-      // Pull latest dev
-      this.execGit(`git pull origin ${this.devBranch}`);
+      // Pull latest main
+      this.execGit(`git pull origin ${this.mainBranch}`);
       
       // Create and switch to feature branch
       this.execGit(`git checkout -b ${branchName}`);
       
       console.log(`✅ Feature branch '${branchName}' created and checked out`);
-      console.log(`💡 Make your changes and use 'npm run git:finish-feature' when done`);
+      console.log(`💡 Make your changes and use 'npm run git:create-pr' when done`);
     } catch (error) {
       console.error('❌ Failed to create feature branch:', error.message);
       process.exit(1);
@@ -64,62 +63,32 @@ class GitWorkflow {
   }
 
   async finishFeature() {
-    console.log('🏁 Finishing feature branch...');
-    
-    const currentBranch = this.getCurrentBranch();
-    
-    if (!currentBranch.startsWith('feature/')) {
-      console.error('❌ Not on a feature branch');
-      process.exit(1);
-    }
-
-    try {
-      // Ensure all changes are committed
-      const status = this.execGit('git status --porcelain', true);
-      if (status.trim()) {
-        console.error('❌ Uncommitted changes detected. Please commit or stash them first.');
-        process.exit(1);
-      }
-
-      // Switch to dev and pull latest
-      this.execGit(`git checkout ${this.devBranch}`);
-      this.execGit(`git pull origin ${this.devBranch}`);
-      
-      // Merge feature branch
-      this.execGit(`git merge ${currentBranch}`);
-      
-      // Push dev
-      this.execGit(`git push origin ${this.devBranch}`);
-      
-      // Delete feature branch
-      this.execGit(`git branch -d ${currentBranch}`);
-      
-      console.log(`✅ Feature '${currentBranch}' merged to dev and deleted`);
-      console.log(`💡 Use 'npm run git:create-pr' to create PR to main`);
-    } catch (error) {
-      console.error('❌ Failed to finish feature:', error.message);
-      process.exit(1);
-    }
+    console.log('⚠️  The finish-feature command is deprecated.');
+    console.log('💡 With progressive deployment, create a PR directly from your feature branch to main.');
+    console.log('   Use: npm run git:create-pr');
   }
 
   async createPR() {
     console.log('📝 Creating Pull Request...');
     
+    const currentBranch = this.getCurrentBranch();
+    
     try {
-      // Ensure we're on dev
-      if (this.getCurrentBranch() !== this.devBranch) {
-        this.execGit(`git checkout ${this.devBranch}`);
+      // Ensure we're on a feature branch
+      if (currentBranch === this.mainBranch) {
+        console.error('❌ Cannot create PR from main branch. Create a feature branch first.');
+        process.exit(1);
       }
       
-      // Push dev to ensure it's up to date
-      this.execGit(`git push origin ${this.devBranch}`);
+      // Push current branch to ensure it's up to date
+      this.execGit(`git push origin ${currentBranch}`);
       
       // Check if gh CLI is available
       try {
         this.execGit('gh --version', true);
       } catch {
         console.log('📋 GitHub CLI not available. Manual PR creation:');
-        console.log(`   1. Go to: https://github.com/janouser11/doux/compare/main...dev`);
+        console.log(`   1. Go to: https://github.com/janouser11/doux/compare/main...${currentBranch}`);
         console.log(`   2. Create pull request`);
         console.log(`   3. Title: Summarize your changes`);
         console.log(`   4. Description: List what was changed and why`);
@@ -130,10 +99,12 @@ class GitWorkflow {
       const prTitle = await this.promptPRTitle();
       const prBody = this.generatePRBody();
       
-      const prCommand = `gh pr create --title "${prTitle}" --body "${prBody}" --base ${this.mainBranch} --head ${this.devBranch}`;
+      const prCommand = `gh pr create --title "${prTitle}" --body "${prBody}" --base ${this.mainBranch} --head ${currentBranch}`;
       this.execGit(prCommand);
       
       console.log('✅ Pull Request created successfully!');
+      console.log('🚀 After PR approval and merge, changes will automatically deploy to staging');
+      console.log('✅ Once staging tests pass, deployment to production requires manual approval');
     } catch (error) {
       console.error('❌ Failed to create PR:', error.message);
       process.exit(1);
@@ -169,50 +140,58 @@ class GitWorkflow {
   }
 
   generatePRBody() {
+    const currentBranch = this.getCurrentBranch();
+    
     try {
       // Get commit messages since last main merge
-      const commits = this.execGit(`git log ${this.mainBranch}..${this.devBranch} --oneline`, true);
+      const commits = this.execGit(`git log ${this.mainBranch}..${currentBranch} --oneline`, true);
       const commitList = commits.trim().split('\n').filter(line => line.trim());
       
       let body = '## Summary\n\n';
-      body += 'Changes since last main branch merge:\n\n';
+      body += 'Changes in this PR:\n\n';
       
       commitList.forEach(commit => {
         body += `- ${commit}\n`;
       });
       
-      body += '\n## Test Plan\n\n';
+      body += '\n## Deployment Process\n\n';
+      body += 'Upon merge, this PR will:\n';
+      body += '1. Automatically deploy to staging environment\n';
+      body += '2. Run integration and E2E tests on staging\n';
+      body += '3. Require manual approval for production deployment\n\n';
+      
+      body += '## Test Plan\n\n';
       body += '- [ ] Code builds successfully\n';
-      body += '- [ ] Tests pass\n';
+      body += '- [ ] Unit tests pass\n';
       body += '- [ ] Manual testing completed\n';
       body += '- [ ] OAuth functionality verified (if applicable)\n\n';
       
-      // Remove co-author as per requirements
-      body += 'Ready for review and deployment to production.';
+      body += 'Ready for review and progressive deployment.';
       
       return body;
     } catch {
-      return 'Changes ready for review and deployment to production.';
+      return 'Changes ready for review and progressive deployment.';
     }
   }
 
   syncWithMain() {
-    console.log('🔄 Syncing dev with main...');
+    console.log('🔄 Syncing current branch with main...');
+    
+    const currentBranch = this.getCurrentBranch();
+    
+    if (currentBranch === this.mainBranch) {
+      console.log('✅ Already on main branch');
+      return;
+    }
     
     try {
-      // Ensure we're on dev
-      this.execGit(`git checkout ${this.devBranch}`);
-      
       // Fetch latest main
       this.execGit('git fetch origin main');
       
-      // Merge main into dev
+      // Merge main into current branch
       this.execGit(`git merge origin/${this.mainBranch}`);
       
-      // Push updated dev
-      this.execGit(`git push origin ${this.devBranch}`);
-      
-      console.log('✅ Dev branch synced with main');
+      console.log(`✅ ${currentBranch} synced with main`);
     } catch (error) {
       console.error('❌ Failed to sync with main:', error.message);
       process.exit(1);
@@ -220,7 +199,7 @@ class GitWorkflow {
   }
 
   status() {
-    console.log('📊 Git Workflow Status\n');
+    console.log('📊 Git Workflow Status (Progressive Deployment)\n');
     
     try {
       const currentBranch = this.getCurrentBranch();
@@ -235,22 +214,27 @@ class GitWorkflow {
       }
       
       // Check branch relationships
-      if (currentBranch === this.devBranch) {
+      if (currentBranch !== this.mainBranch) {
         try {
           const behind = this.execGit(`git rev-list --count HEAD..origin/${this.mainBranch}`, true).trim();
           const ahead = this.execGit(`git rev-list --count origin/${this.mainBranch}..HEAD`, true).trim();
           
-          console.log(`Dev vs Main: ${ahead} ahead, ${behind} behind`);
+          console.log(`${currentBranch} vs Main: ${ahead} ahead, ${behind} behind`);
         } catch {
           console.log('Could not compare with main branch');
         }
       }
       
-      console.log('\n🚀 Available commands:');
-      console.log('  npm run git:start-feature   - Start new feature branch');
-      console.log('  npm run git:finish-feature  - Merge feature to dev');
-      console.log('  npm run git:create-pr       - Create PR from dev to main');
-      console.log('  npm run git:sync            - Sync dev with main');
+      console.log('\n🚀 Progressive Deployment Workflow:');
+      console.log('  1. npm run git:start-feature    - Create feature branch from main');
+      console.log('  2. Make your changes and commit');
+      console.log('  3. npm run git:create-pr        - Create PR to main');
+      console.log('  4. After merge: Auto-deploy to staging → Manual approval → Production');
+      
+      console.log('\n📌 Available commands:');
+      console.log('  npm run git:start-feature   - Start new feature branch from main');
+      console.log('  npm run git:create-pr       - Create PR to main (triggers progressive deployment)');
+      console.log('  npm run git:sync            - Sync current branch with main');
       console.log('  npm run git:status          - Show this status');
     } catch (error) {
       console.error('❌ Failed to get status:', error.message);
@@ -282,11 +266,10 @@ if (require.main === module) {
       workflow.status();
       break;
     default:
-      console.log('Git Workflow Commands:');
-      console.log('  start-feature [name]  - Start new feature branch');
-      console.log('  finish-feature        - Merge feature to dev');
-      console.log('  create-pr            - Create PR from dev to main');
-      console.log('  sync                 - Sync dev with main');
+      console.log('Progressive Deployment Git Workflow Commands:');
+      console.log('  start-feature [name]  - Start new feature branch from main');
+      console.log('  create-pr            - Create PR to main (triggers deployment pipeline)');
+      console.log('  sync                 - Sync current branch with main');
       console.log('  status               - Show workflow status');
   }
 }
