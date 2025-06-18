@@ -5,6 +5,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   
   // Debug logging for all requests
+  console.log('=== MIDDLEWARE EXECUTING ===', pathname)
   console.log('Middleware - Request:', pathname, request.nextUrl.search)
   console.log('Middleware - VERCEL_PROTECTION_BYPASS exists:', !!process.env.VERCEL_PROTECTION_BYPASS)
   
@@ -37,6 +38,7 @@ export async function middleware(request: NextRequest) {
   response.headers.set('X-XSS-Protection', '1; mode=block')
   response.headers.set('Referrer-Policy', 'no-referrer')
   // Set CSP header with proper Google image domains
+  console.log('Setting CSP header in middleware...')
   response.headers.set(
     'Content-Security-Policy',
     "default-src 'self'; " +
@@ -45,6 +47,7 @@ export async function middleware(request: NextRequest) {
     "img-src 'self' data: https://*.googleusercontent.com; " +
     "connect-src 'self' https://api.anthropic.com https://*.supabase.co;"
   )
+  console.log('CSP header set in middleware:', response.headers.get('Content-Security-Policy'))
 
   // Public routes that don't require authentication
   const publicPaths = [
