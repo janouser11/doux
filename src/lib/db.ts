@@ -1,5 +1,5 @@
 import { supabaseAdmin } from './supabase';
-import { Task, TasksResponse, SummaryStats } from '@/types';
+import { Task, TasksResponse, SummaryStats, Conversation, ChatMessage } from '@/types';
 import { format, startOfDay, endOfDay, startOfWeek, endOfWeek } from 'date-fns';
 import { ACTIVE_STATUSES, getCurrentTasksParams, getTaskOrdering, QUERY_LIMITS } from './constants';
 
@@ -233,5 +233,142 @@ export class TaskService {
 
     if (error) throw new Error(`Failed to fetch recent tasks: ${error.message}`);
     return data || [];
+  }
+}
+
+export class ConversationService {
+  // Create a new conversation
+  static async createConversation(tenantId: string): Promise<string> {
+    const conversation = {
+      tenant_id: tenantId,
+      messages: [],
+      title: null,
+      message_count: 0,
+      last_message_preview: null,
+    };
+
+    const { data, error } = await supabaseAdmin
+      .from('conversations')
+      .insert([conversation])
+      .select('id')
+      .single();
+
+    if (error) throw new Error(`Failed to create conversation: ${error.message}`);
+    return data.id;
+  }
+
+  // Save a message to an existing conversation
+  static async saveMessage(
+    conversationId: string,
+    message: ChatMessage,
+    tenantId: string
+  ): Promise<void> {
+    // First, get the current conversation
+    const { data: conversation, error: fetchError } = await supabaseAdmin
+      .from('conversations')
+      .select('messages, message_count')
+      .eq('id', conversationId)
+      .eq('tenant_id', tenantId)
+      .single();
+
+    if (fetchError) {
+      throw new Error(`Failed to fetch conversation: ${fetchError.message}`);
+    }
+
+    // Add the new message to the array
+    const messages = [...(conversation.messages || []), message];
+
+    // Prune old messages if needed (keep last 50)
+    const prunedMessages = messages.slice(-50);
+
+    // Generate title from first user message if not set
+    let title = null;
+    const firstUserMessage = prunedMessages.find((msg) => msg.role === 'user');
+    if (firstUserMessage) {
+      title = firstUserMessage.content.slice(0, 100);
+    }
+
+    // Update the conversation
+    const { error: updateError } = await supabaseAdmin
+      .from('conversations')
+      .update({
+        messages: prunedMessages,
+        message_count: prunedMessages.length,
+        last_message_preview: message.content.slice(0, 100),
+        title,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', conversationId)
+      .eq('tenant_id', tenantId);
+
+    if (updateError) {
+      throw new Error(`Failed to update conversation: ${updateError.message}`);
+    }
+  }
+
+  // Retrieve a full conversation with security check
+  static async getConversation(conversationId: string, tenantId: string): Promise<ChatMessage[]> {
+    const { data, error } = await supabaseAdmin
+      .from('conversations')
+      .select('messages')
+      .eq('id', conversationId)
+      .eq('tenant_id', tenantId)
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') return []; // Not found
+      throw new Error(`Failed to fetch conversation: ${error.message}`);
+    }
+
+    return data.messages || [];
+  }
+
+  // List recent conversations for conversation switcher
+  static async getRecentConversations(
+    tenantId: string,
+    limit: number = 10
+  ): Promise<Array<{ id: string; title: string; updated_at: string; message_count: number }>> {
+    const { data, error } = await supabaseAdmin
+      .from('conversations')
+      .select('id, title, updated_at, message_count')
+      .eq('tenant_id', tenantId)
+      .order('updated_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      throw new Error(`Failed to fetch conversations: ${error.message}`);
+    }
+
+    return data || [];
+  }
+
+  // Delete a conversation
+  static async deleteConversation(conversationId: string, tenantId: string): Promise<void> {
+    const { error } = await supabaseAdmin
+      .from('conversations')
+      .delete()
+      .eq('id', conversationId)
+      .eq('tenant_id', tenantId);
+
+    if (error) {
+      throw new Error(`Failed to delete conversation: ${error.message}`);
+    }
+  }
+
+  // Check if a conversation exists and belongs to the tenant
+  static async conversationExists(conversationId: string, tenantId: string): Promise<boolean> {
+    const { data, error } = await supabaseAdmin
+      .from('conversations')
+      .select('id')
+      .eq('id', conversationId)
+      .eq('tenant_id', tenantId)
+      .single();
+
+    if (error) {
+      if (error.code === 'PGRST116') return false; // Not found
+      throw new Error(`Failed to check conversation: ${error.message}`);
+    }
+
+    return !!data;
   }
 }

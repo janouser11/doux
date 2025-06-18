@@ -51,7 +51,7 @@ export async function middleware(request: NextRequest) {
       "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
       "style-src 'self' 'unsafe-inline'; " +
       "img-src 'self' data: https://*.googleusercontent.com; " +
-      "connect-src 'self' https://api.anthropic.com https://*.supabase.co;"
+      "connect-src 'self' https://api.anthropic.com https://*.supabase.co https://*.googleusercontent.com;"
   );
   console.log('CSP header set in middleware:', response.headers.get('Content-Security-Policy'));
 

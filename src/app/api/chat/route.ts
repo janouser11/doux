@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { processMessage, parseBasicKeywords } from '@/lib/claude';
-import { TaskService } from '@/lib/db';
-import { TaskOperation, Task, ChatResponse } from '@/types';
+import { TaskService, ConversationService } from '@/lib/db';
+import { TaskOperation, Task, ChatResponse, ChatMessage } from '@/types';
 import { getServerSession } from 'next-auth';
 import { authOptions, requireAuthentication } from '@/lib/auth-nextauth';
 import { supabaseAdmin } from '@/lib/supabase';
@@ -25,7 +25,12 @@ export async function POST(request: NextRequest) {
   const tenantId = authenticatedSession.user.tenant_id;
 
   try {
-    const { message, conversation_id, timezone = 'UTC' } = await request.json();
+    const {
+      message,
+      conversation_id,
+      timezone = 'UTC',
+      context_window = 20,
+    } = await request.json();
 
     if (!message || typeof message !== 'string' || message.length > 1000) {
       return NextResponse.json(
@@ -33,6 +38,34 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+
+    // Handle conversation management
+    let conversationId = conversation_id;
+    let conversationHistory: ChatMessage[] = [];
+
+    if (conversationId) {
+      // Verify conversation exists and belongs to tenant
+      const exists = await ConversationService.conversationExists(conversationId, tenantId);
+      if (!exists) {
+        // Invalid conversation ID, create a new one
+        conversationId = await ConversationService.createConversation(tenantId);
+      } else {
+        // Load existing conversation history
+        conversationHistory = await ConversationService.getConversation(conversationId, tenantId);
+      }
+    } else {
+      // Create new conversation
+      conversationId = await ConversationService.createConversation(tenantId);
+    }
+
+    // Save user message to conversation
+    const userMessage: ChatMessage = {
+      id: `msg_${uuidv4()}`,
+      role: 'user',
+      content: message,
+      timestamp: new Date().toISOString(),
+    };
+    await ConversationService.saveMessage(conversationId, userMessage, tenantId);
 
     // Get current active tasks for context (scoped to tenant)
     const activeTasksResponse = await TaskService.getTasks(
@@ -47,7 +80,14 @@ export async function POST(request: NextRequest) {
     // Conversation loop - let Claude continue until the request is complete
     const MAX_ITERATIONS = 5; // Safety limit
     let iteration = 0;
-    let conversationHistory: Array<any> = [{ role: 'user', content: message }];
+    // Build Claude conversation format from our loaded history + new message
+    const claudeHistory: Array<any> = [
+      ...conversationHistory.slice(-context_window).map((msg) => ({
+        role: msg.role,
+        content: msg.content,
+      })),
+      { role: 'user', content: message },
+    ];
     let allAffectedTasks: Task[] = [];
     let finalResponse = '';
     let lastToolUseId: string | undefined;
@@ -62,7 +102,7 @@ export async function POST(request: NextRequest) {
       try {
         // Call Claude with conversation history
         console.log('=== CALLING CLAUDE API ===');
-        console.log('Conversation turns:', conversationHistory.length);
+        console.log('Conversation turns:', claudeHistory.length);
         console.log('Recent tasks count:', recentTasks.length);
 
         // Add timeout protection (30 seconds)
@@ -73,16 +113,11 @@ export async function POST(request: NextRequest) {
         // For subsequent iterations, pass the conversation history
         const claudeMessages =
           iteration === 1
-            ? conversationHistory[0].content // First iteration - just the user message
-            : conversationHistory; // Subsequent - full conversation history
+            ? claudeHistory // First iteration - include history for context
+            : claudeHistory; // Subsequent - full conversation history
 
         claudeResponse = (await Promise.race([
-          processMessage(
-            iteration === 1 ? message : conversationHistory,
-            recentTasks,
-            timezone,
-            tenantId
-          ),
+          processMessage(claudeMessages, recentTasks, timezone, tenantId),
           timeoutPromise,
         ])) as any;
 
@@ -94,7 +129,7 @@ export async function POST(request: NextRequest) {
         console.log('Tool use ID:', lastToolUseId);
 
         // Add Claude's full response to conversation history (including tool uses)
-        conversationHistory.push({
+        claudeHistory.push({
           role: 'assistant',
           content: claudeResponse.fullResponse || claudeResponse.message,
         });
@@ -291,7 +326,7 @@ export async function POST(request: NextRequest) {
         }
 
         // Add tool result to conversation
-        conversationHistory.push({
+        claudeHistory.push({
           role: 'user',
           content: [
             {
@@ -321,6 +356,30 @@ export async function POST(request: NextRequest) {
     console.log(`\n🎉 CONVERSATION COMPLETE after ${iteration} iteration(s)`);
     console.log(`Total affected tasks: ${allAffectedTasks.length}`);
 
+    // Save Claude's final response to the conversation
+    const assistantMessage: ChatMessage = {
+      id: `msg_${uuidv4()}`,
+      role: 'assistant',
+      content: finalResponse,
+      timestamp: new Date().toISOString(),
+      operation_performed:
+        allAffectedTasks.length > 0
+          ? {
+              type: allAffectedTasks.some((t) => !t.id)
+                ? 'create'
+                : allAffectedTasks.some((t) => t.status === 'completed')
+                  ? 'update'
+                  : 'create',
+              task_ids: allAffectedTasks.map((t) => t.id).filter(Boolean) as string[],
+            }
+          : undefined,
+    };
+    await ConversationService.saveMessage(conversationId, assistantMessage, tenantId);
+
+    // Get conversation metadata for response
+    const conversations = await ConversationService.getRecentConversations(tenantId, 1);
+    const currentConversation = conversations.find((c) => c.id === conversationId);
+
     const response: ChatResponse = {
       response: finalResponse,
       operation: {
@@ -328,7 +387,9 @@ export async function POST(request: NextRequest) {
         affected_tasks: allAffectedTasks,
         count: allAffectedTasks.length,
       },
-      conversation_id: conversation_id || uuidv4(),
+      conversation_id: conversationId,
+      message_count: currentConversation?.message_count || 1,
+      conversation_title: currentConversation?.title,
     };
 
     return NextResponse.json(response);
