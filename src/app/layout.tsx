@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import AuthSessionProvider from '@/providers/session-provider'
+import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration'
 
 export const metadata: Metadata = {
   title: 'Doux - Personal Task Manager',
@@ -51,6 +52,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <ServiceWorkerRegistration />
         <AuthSessionProvider>
           {children}
         </AuthSessionProvider>

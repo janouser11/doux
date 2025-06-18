@@ -16,6 +16,9 @@
   "regions": ["iad1"],
   "cleanUrls": true,
   "trailingSlash": false,
+  "env": {
+    "ENABLE_PWA": "true"
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",
