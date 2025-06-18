@@ -2,14 +2,18 @@
 import '@testing-library/jest-dom'
 import { jest } from '@jest/globals'
 import { TextEncoder, TextDecoder } from 'util'
+import fetch from 'node-fetch'
 
 // Add Node.js polyfills for test environment
 global.TextEncoder = TextEncoder
 global.TextDecoder = TextDecoder
 
-// Mock Next.js Request/Response for API route tests
-global.Request = jest.fn()
-global.Response = jest.fn()
+// Add fetch polyfill for Anthropic SDK
+if (!globalThis.fetch) {
+  globalThis.fetch = fetch
+  globalThis.Headers = fetch.Headers
+  // Don't override Request/Response if they're being mocked below
+}
 
 // Mock environment variables
 process.env.CLAUDE_API_KEY = 'test-key'

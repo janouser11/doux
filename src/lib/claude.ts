@@ -537,7 +537,12 @@ export function parseBasicKeywords(message: string | Array<{ role: 'user' | 'ass
     }
   }
 
-  if (lowerMessage.includes('today') || lowerMessage.includes('my tasks') || lowerMessage.includes('what tasks')) {
+  if (lowerMessage.includes('today') || 
+      lowerMessage.includes('my tasks') || 
+      lowerMessage.includes('what tasks') ||
+      lowerMessage.includes('show my tasks') ||
+      lowerMessage.includes('show me') ||
+      lowerMessage.includes('tasks')) {
     return {
       action: 'query',
       query_params: { 
