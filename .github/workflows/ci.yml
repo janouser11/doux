@@ -235,6 +235,11 @@ jobs:
           # Use .env.production as safe defaults for build
           cp .env.production .env.local
           
+          # Inject build-time information
+          echo "NEXT_PUBLIC_BUILD_TIME=$(date -u '+%Y-%m-%d %H:%M:%S UTC')" >> .env.local
+          echo "NEXT_PUBLIC_COMMIT_SHA=${{ github.sha }}" >> .env.local
+          echo "NEXT_PUBLIC_BRANCH=${{ github.ref_name }}" >> .env.local
+          
       - name: Build application
         run: npm run build
         
@@ -294,6 +299,13 @@ jobs:
           echo "✅ Deployment URL: $DEPLOYMENT_URL"
           echo "url=$DEPLOYMENT_URL" >> $GITHUB_OUTPUT
           
+          # Log deployment info for verification
+          echo "📋 Deployment Details:"
+          echo "   - Commit: ${{ github.sha }}"
+          echo "   - Branch: ${{ github.ref_name }}"
+          echo "   - Time: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+          echo "   - URL: $DEPLOYMENT_URL"
+          
           # Set up staging alias
           echo "Setting up staging alias: doux-staging.vercel.app"
           vercel alias set "$DEPLOYMENT_URL" doux-staging.vercel.app --token=${{ secrets.VERCEL_TOKEN }} || {
@@ -329,6 +341,12 @@ jobs:
             # 302 = Found (redirect to auth)
             if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "308" ] || [ "$HTTP_CODE" = "401" ] || [ "$HTTP_CODE" = "302" ]; then
               echo "✅ Deployment is ready! (HTTP $HTTP_CODE)"
+              
+              # Try to verify deployment version
+              echo "Checking deployment version..."
+              VERSION_INFO=$(curl -s "$DEPLOYMENT_URL/api/version" || echo "{}")
+              echo "Version endpoint response: $VERSION_INFO"
+              
               break
             fi
             
