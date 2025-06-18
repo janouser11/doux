@@ -2,8 +2,17 @@
 
 import { useState, useRef, useEffect, useCallback, memo } from 'react';
 import { ChatInput } from './ChatInput';
+import { ConversationDropdown } from './ConversationDropdown';
 import { ChatMessage } from '@/types';
-import { MessageCircle, CheckCircle, Edit, Trash2, Sparkles } from 'lucide-react';
+import {
+  MessageCircle,
+  CheckCircle,
+  Edit,
+  Trash2,
+  Sparkles,
+  RefreshCw,
+  MessageSquarePlus,
+} from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
 interface ChatInterfaceProps {
@@ -17,6 +26,8 @@ export const ChatInterface = memo(function ChatInterface({
 }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [conversationId, setConversationId] = useState<string | null>(null);
+  const [conversationTitle, setConversationTitle] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = useCallback(() => {
@@ -26,6 +37,60 @@ export const ChatInterface = memo(function ChatInterface({
   useEffect(() => {
     scrollToBottom();
   }, [messages, scrollToBottom]);
+
+  // Load conversation ID from session storage on mount
+  useEffect(() => {
+    const storedConversationId = sessionStorage.getItem('current_conversation_id');
+    if (storedConversationId) {
+      setConversationId(storedConversationId);
+    }
+  }, []);
+
+  // Save conversation ID to session storage when it changes
+  useEffect(() => {
+    if (conversationId) {
+      sessionStorage.setItem('current_conversation_id', conversationId);
+    }
+  }, [conversationId]);
+
+  // Start a new conversation
+  const startNewConversation = useCallback(() => {
+    setConversationId(null);
+    setConversationTitle(null);
+    setMessages([]);
+    sessionStorage.removeItem('current_conversation_id');
+  }, []);
+
+  // Load a specific conversation
+  const loadConversation = useCallback(async (conversationId: string) => {
+    try {
+      const response = await fetch(`/api/conversations/${conversationId}`);
+      if (!response.ok) throw new Error('Failed to load conversation');
+
+      const data = await response.json();
+      const messages = data.messages || [];
+
+      // Convert messages to the format expected by the UI
+      const formattedMessages: ChatMessage[] = messages.map((msg: any) => ({
+        id: msg.id,
+        role: msg.role,
+        content: msg.content,
+        timestamp: msg.timestamp,
+        operation_performed: msg.operation_performed,
+      }));
+
+      setMessages(formattedMessages);
+      setConversationId(conversationId);
+
+      // Set title from first user message
+      const firstUserMessage = messages.find((msg: any) => msg.role === 'user');
+      if (firstUserMessage) {
+        setConversationTitle(firstUserMessage.content.slice(0, 100));
+      }
+    } catch (error) {
+      console.error('Failed to load conversation:', error);
+    }
+  }, []);
 
   const handleSendMessage = useCallback(
     async (messageContent: string) => {
@@ -49,6 +114,7 @@ export const ChatInterface = memo(function ChatInterface({
           },
           body: JSON.stringify({
             message: messageContent,
+            conversation_id: conversationId,
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           }),
         });
@@ -58,6 +124,14 @@ export const ChatInterface = memo(function ChatInterface({
         }
 
         const data = await response.json();
+
+        // Update conversation metadata
+        if (data.conversation_id) {
+          setConversationId(data.conversation_id);
+        }
+        if (data.conversation_title) {
+          setConversationTitle(data.conversation_title);
+        }
 
         const assistantMessage: ChatMessage = {
           id: `assistant-${Date.now()}`,
@@ -88,18 +162,47 @@ export const ChatInterface = memo(function ChatInterface({
         setIsLoading(false);
       }
     },
-    [isLoading, onTaskOperation]
+    [isLoading, onTaskOperation, conversationId]
   );
 
   return (
     <div className={`flex flex-col h-full overflow-hidden ${className}`}>
       {/* Header */}
       <div className="mb-4">
-        <h2 className="text-base font-medium text-white flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-indigo-400" />
-          Task Assistant
-        </h2>
-        <p className="text-sm text-gray-400 mt-1">Ask me to create, update, or find your tasks</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-medium text-white flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-indigo-400" />
+              Task Assistant
+            </h2>
+            <p className="text-sm text-gray-400 mt-1">
+              {conversationTitle
+                ? conversationTitle.slice(0, 50) + (conversationTitle.length > 50 ? '...' : '')
+                : 'Ask me to create, update, or find your tasks'}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <ConversationDropdown
+              currentConversationId={conversationId}
+              onSelectConversation={loadConversation}
+              onNewConversation={startNewConversation}
+              onDeleteConversation={(deletedId) => {
+                if (deletedId === conversationId) {
+                  startNewConversation();
+                }
+              }}
+            />
+            {messages.length > 0 && (
+              <button
+                onClick={startNewConversation}
+                className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded-lg transition-colors"
+                title="Start new conversation"
+              >
+                <MessageSquarePlus className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Messages */}

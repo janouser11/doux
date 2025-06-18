@@ -79,6 +79,8 @@ export interface ChatResponse {
     count: number;
   };
   conversation_id: string;
+  message_count?: number;
+  conversation_title?: string;
 }
 
 export interface TasksResponse {
