@@ -195,8 +195,16 @@ jobs:
 
       - name: Deploy to Vercel Preview
         run: |
-          echo "🚀 Deploying to Vercel Preview..."
-          vercel --token=${{ secrets.VERCEL_TOKEN }} --yes --force
+          echo "🚀 Deploying to Vercel Staging..."
+          # Deploy and capture the deployment URL
+          DEPLOYMENT_URL=$(vercel --token=${{ secrets.VERCEL_TOKEN }} --yes --force | tee /dev/tty | grep -o 'https://[^[:space:]]*\.vercel\.app' | tail -1)
+          echo "Deployment URL: $DEPLOYMENT_URL"
+          
+          # Set up the staging alias
+          echo "Setting up staging alias: doux-staging.vercel.app"
+          vercel alias set $DEPLOYMENT_URL doux-staging.vercel.app --token=${{ secrets.VERCEL_TOKEN }} --yes
+          
+          echo "✅ Deployed to https://doux-staging.vercel.app"
 
   # Commented out for faster deployment - uncomment to re-enable
   # version:
