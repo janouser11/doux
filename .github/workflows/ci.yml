@@ -65,12 +65,17 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           
       - name: Restore dependencies cache
+        id: cache-deps
         uses: actions/cache@v4
         with:
           path: |
             node_modules
             ~/.cache/ms-playwright
           key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
           
       - name: Type check
         run: npx tsc --noEmit --project tsconfig.ci.json
@@ -90,12 +95,17 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           
       - name: Restore dependencies cache
+        id: cache-deps
         uses: actions/cache@v4
         with:
           path: |
             node_modules
             ~/.cache/ms-playwright
           key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
           
       - name: Run unit tests
         run: |
@@ -140,12 +150,17 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           
       - name: Restore dependencies cache
+        id: cache-deps
         uses: actions/cache@v4
         with:
           path: |
             node_modules
             ~/.cache/ms-playwright
           key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
           
       - name: Run linter
         run: npm run lint
@@ -169,12 +184,17 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           
       - name: Restore dependencies cache
+        id: cache-deps
         uses: actions/cache@v4
         with:
           path: |
             node_modules
             ~/.cache/ms-playwright
           key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
           
       - name: Run npm audit
         run: npm audit --audit-level=moderate || true
@@ -198,12 +218,17 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           
       - name: Restore dependencies cache
+        id: cache-deps
         uses: actions/cache@v4
         with:
           path: |
             node_modules
             ~/.cache/ms-playwright
           key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
           
       - name: Setup build environment
         run: |
@@ -321,12 +346,17 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           
       - name: Restore dependencies cache
+        id: cache-deps
         uses: actions/cache@v4
         with:
           path: |
             node_modules
             ~/.cache/ms-playwright
           key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
           
       - name: Run integration tests against staging
         run: npm run test:integration
@@ -355,12 +385,21 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           
       - name: Restore dependencies cache
+        id: cache-deps
         uses: actions/cache@v4
         with:
           path: |
             node_modules
             ~/.cache/ms-playwright
           key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
+        
+      - name: Install Playwright browsers if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npx playwright install chromium
           
       - name: Run critical E2E tests
         run: |
@@ -386,12 +425,17 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           
       - name: Restore dependencies cache
+        id: cache-deps
         uses: actions/cache@v4
         with:
           path: |
             node_modules
             ~/.cache/ms-playwright
           key: deps-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          
+      - name: Install dependencies if cache miss
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        run: npm ci
           
       - name: Restore build cache
         uses: actions/cache@v4
