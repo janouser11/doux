@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PWA Installation Debug - Doux</title>
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    .status {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+    }
+    .success { background: #d4edda; color: #155724; }
+    .error { background: #f8d7da; color: #721c24; }
+    .warning { background: #fff3cd; color: #856404; }
+    .info { background: #d1ecf1; color: #0c5460; }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover { background: #1d4ed8; }
+    button:disabled { background: #ccc; cursor: not-allowed; }
+    #log {
+      background: #f4f4f4;
+      padding: 10px;
+      border-radius: 5px;
+      max-height: 400px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>PWA Installation Debug</h1>
+  
+  <div id="status-display">
+    <div id="sw-status" class="status warning">Service Worker: Checking...</div>
+    <div id="install-status" class="status warning">Install Prompt: Checking...</div>
+  </div>
+  
+  <button id="register-sw">Force Register Service Worker</button>
+  <button id="install-btn" disabled>Trigger Install Prompt</button>
+  <button id="clear-btn">Clear All & Reload</button>
+  
+  <h2>Live Log</h2>
+  <div id="log"></div>
+
+  <script>
+    let deferredPrompt;
+    
+    function log(message) {
+      const logDiv = document.getElementById('log');
+      const time = new Date().toLocaleTimeString();
+      logDiv.innerHTML += `[${time}] ${message}\n`;
+      logDiv.scrollTop = logDiv.scrollHeight;
+      console.log(message);
+    }
+
+    function updateSwStatus(message, type = 'warning') {
+      const swStatus = document.getElementById('sw-status');
+      swStatus.textContent = `Service Worker: ${message}`;
+      swStatus.className = `status ${type}`;
+    }
+
+    function updateInstallStatus(message, type = 'warning') {
+      const installStatus = document.getElementById('install-status');
+      installStatus.textContent = `Install Prompt: ${message}`;
+      installStatus.className = `status ${type}`;
+    }
+
+    // Force register Service Worker
+    async function forceRegisterSW() {
+      log('🔄 Force registering Service Worker...');
+      
+      if (!('serviceWorker' in navigator)) {
+        log('❌ Service Worker not supported');
+        updateSwStatus('Not supported', 'error');
+        return;
+      }
+
+      try {
+        // Try to register the SW
+        const registration = await navigator.serviceWorker.register('/sw.js', {
+          scope: '/'
+        });
+        
+        log('✅ Service Worker registration successful');
+        log(`📍 Scope: ${registration.scope}`);
+        
+        if (registration.installing) {
+          log('⏳ Service Worker installing...');
+          registration.installing.addEventListener('statechange', function() {
+            log(`📱 SW State: ${this.state}`);
+          });
+        }
+        
+        if (registration.waiting) {
+          log('⏳ Service Worker waiting...');
+        }
+        
+        if (registration.active) {
+          log('✅ Service Worker active');
+          updateSwStatus('Active and registered', 'success');
+        }
+
+        // Listen for updates
+        registration.addEventListener('updatefound', () => {
+          log('🔄 New Service Worker version found');
+        });
+
+        return registration;
+      } catch (error) {
+        log(`❌ Service Worker registration failed: ${error.message}`);
+        updateSwStatus(`Registration failed: ${error.message}`, 'error');
+        throw error;
+      }
+    }
+
+    // Check if SW is already registered
+    async function checkExistingSW() {
+      if (!('serviceWorker' in navigator)) {
+        updateSwStatus('Not supported', 'error');
+        return;
+      }
+
+      try {
+        const registration = await navigator.serviceWorker.getRegistration();
+        if (registration) {
+          if (registration.active) {
+            log('✅ Service Worker already registered and active');
+            updateSwStatus('Already registered and active', 'success');
+          } else {
+            log('⚠️ Service Worker registered but not active');
+            updateSwStatus('Registered but not active', 'warning');
+          }
+        } else {
+          log('❌ No Service Worker registered');
+          updateSwStatus('Not registered', 'error');
+        }
+      } catch (error) {
+        log(`❌ Error checking Service Worker: ${error.message}`);
+        updateSwStatus(`Check failed: ${error.message}`, 'error');
+      }
+    }
+
+    // Listen for install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      log('🎉 beforeinstallprompt event fired!');
+      e.preventDefault();
+      deferredPrompt = e;
+      
+      document.getElementById('install-btn').disabled = false;
+      updateInstallStatus('Available - ready to install', 'success');
+    });
+
+    // Install button click
+    document.getElementById('install-btn').addEventListener('click', async () => {
+      if (!deferredPrompt) {
+        log('❌ No deferred prompt available');
+        return;
+      }
+
+      log('🚀 Triggering install prompt...');
+      deferredPrompt.prompt();
+      
+      const { outcome } = await deferredPrompt.userChoice;
+      log(`📊 User choice: ${outcome}`);
+      
+      deferredPrompt = null;
+      document.getElementById('install-btn').disabled = true;
+      updateInstallStatus(outcome === 'accepted' ? 'Installed!' : 'Dismissed', outcome === 'accepted' ? 'success' : 'warning');
+    });
+
+    // Force register button
+    document.getElementById('register-sw').addEventListener('click', forceRegisterSW);
+
+    // Clear button
+    document.getElementById('clear-btn').addEventListener('click', async () => {
+      log('🧹 Clearing all caches and registrations...');
+      
+      // Unregister all service workers
+      if ('serviceWorker' in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        for (const registration of registrations) {
+          await registration.unregister();
+          log('🗑️ Unregistered Service Worker');
+        }
+      }
+      
+      // Clear all caches
+      const cacheNames = await caches.keys();
+      for (const cacheName of cacheNames) {
+        await caches.delete(cacheName);
+        log(`🗑️ Deleted cache: ${cacheName}`);
+      }
+      
+      log('🔄 Reloading page...');
+      setTimeout(() => window.location.reload(), 1000);
+    });
+
+    // App installed event
+    window.addEventListener('appinstalled', (evt) => {
+      log('🎉 App was installed!');
+      updateInstallStatus('App installed successfully!', 'success');
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      log('🔍 PWA Installation Debug started');
+      log(`📱 User Agent: ${navigator.userAgent}`);
+      log(`🔒 Secure Context: ${window.isSecureContext}`);
+      
+      checkExistingSW();
+      
+      // Auto-try to register SW after 2 seconds
+      setTimeout(() => {
+        log('⏰ Auto-registering Service Worker in 2 seconds...');
+        forceRegisterSW();
+      }, 2000);
+      
+      // Check for install prompt after 5 seconds
+      setTimeout(() => {
+        if (!deferredPrompt) {
+          log('⚠️ No install prompt available after 5 seconds');
+          updateInstallStatus('Not available - may need user interaction', 'warning');
+        }
+      }, 5000);
+    });
+  </script>
+</body>
+</html>
