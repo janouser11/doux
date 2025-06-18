@@ -194,16 +194,17 @@ jobs:
       - name: Deploy to Vercel Preview
         run: |
           echo "🚀 Deploying to Vercel Staging..."
-          # Deploy with preview environment variables and capture output
-          OUTPUT=$(vercel --token=${{ secrets.VERCEL_TOKEN }} --yes --force --env preview 2>&1)
-          echo "$OUTPUT"
+          # Deploy to preview environment
+          vercel --token=${{ secrets.VERCEL_TOKEN }} --yes --force > deployment.log 2>&1
+          cat deployment.log
           
           # Extract the preview URL from the output
-          PREVIEW_URL=$(echo "$OUTPUT" | grep -o 'https://[^[:space:]]*\.vercel\.app' | grep -v 'doux.today' | tail -1)
+          PREVIEW_URL=$(cat deployment.log | grep -o 'https://[^[:space:]]*\.vercel\.app' | grep -v 'doux.today' | tail -1)
           echo "Preview URL: $PREVIEW_URL"
           
           if [ -z "$PREVIEW_URL" ]; then
             echo "❌ Failed to extract deployment URL"
+            cat deployment.log
             exit 1
           fi
           
