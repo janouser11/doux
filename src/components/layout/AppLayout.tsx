@@ -9,7 +9,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
-import Image from "next/image";
 import {
   MessageCircle,
   Quote,
@@ -164,20 +163,16 @@ export function AppLayout({
                 >
                   <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
                     {session.user.image ? (
-                      <Image
+                      <img
                         src={session.user.image}
                         alt={session.user.name || "User"}
-                        width={32}
-                        height={32}
                         className="w-8 h-8 rounded-full object-cover"
-                        unoptimized
-                        priority
-                        style={{ width: '32px', height: '32px' }}
                         onLoad={() => {
                           console.log('Header avatar image loaded successfully:', session.user.image);
                         }}
-                        onError={() => {
+                        onError={(e) => {
                           console.warn('Header avatar image failed to load:', session.user.image);
+                          e.currentTarget.style.display = 'none';
                         }}
                       />
                     ) : (
@@ -207,15 +202,13 @@ export function AppLayout({
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
                           {session.user.image ? (
-                            <Image
+                            <img
                               src={session.user.image}
                               alt={session.user.name || "User"}
-                              width={40}
-                              height={40}
                               className="w-10 h-10 rounded-full object-cover"
-                              unoptimized
-                              onError={() => {
+                              onError={(e) => {
                                 console.warn('Dropdown avatar image failed to load:', session.user.image);
+                                e.currentTarget.style.display = 'none';
                               }}
                             />
                           ) : (

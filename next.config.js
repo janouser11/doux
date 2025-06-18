@@ -1,10 +1,10 @@
 const withPWA = require('next-pwa')({
   dest: 'public',
   register: true,
-  skipWaiting: true,
+  skipWaiting: false,  // Don't auto-skip waiting to prevent redundant state
   // Only disable PWA in development if ENABLE_PWA is not explicitly set
   disable: process.env.NODE_ENV === 'development' && process.env.ENABLE_PWA !== 'true',
-  // Force clean registration to avoid "redundant" state
+  // Clean registration configuration
   sw: 'sw.js',
   scope: '/',
   runtimeCaching: [
