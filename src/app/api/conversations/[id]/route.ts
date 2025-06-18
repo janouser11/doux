@@ -4,7 +4,8 @@ import { authOptions, requireAuthentication } from '@/lib/auth-nextauth';
 import { ConversationService } from '@/lib/db';
 
 // GET /api/conversations/[id] - Get a specific conversation
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const params = await context.params;
   const session = await getServerSession(authOptions);
 
   try {
@@ -39,7 +40,8 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 }
 
 // DELETE /api/conversations/[id] - Delete a conversation
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, context: { params: Promise<{ id: string }> }) {
+  const params = await context.params;
   const session = await getServerSession(authOptions);
 
   try {
