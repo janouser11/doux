@@ -167,6 +167,21 @@ export function AppLayout({
                         src={session.user.image}
                         alt={session.user.name || "User"}
                         className="w-8 h-8 rounded-full object-cover"
+                        crossOrigin="anonymous"
+                        referrerPolicy="no-referrer"
+                        style={{ display: 'block' }}
+                        onLoad={(e) => {
+                          console.log('Header avatar image loaded successfully:', session.user.image);
+                          const target = e.target as HTMLImageElement;
+                          target.style.display = "block";
+                          const fallbackDiv =
+                            target.parentElement?.querySelector(
+                              ".avatar-fallback"
+                            ) as HTMLElement;
+                          if (fallbackDiv) {
+                            fallbackDiv.style.display = "none";
+                          }
+                        }}
                         onError={(e) => {
                           console.warn('Header avatar image failed to load:', session.user.image);
                           const target = e.target as HTMLImageElement;
