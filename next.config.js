@@ -1,17 +1,13 @@
 const withPWA = require('next-pwa')({
   dest: 'public',
-  register: true,
-  skipWaiting: false,  // Don't auto-skip waiting to prevent redundant state
-  // Only disable PWA in development if ENABLE_PWA is not explicitly set
+  register: false,  // Let our custom component handle registration
+  skipWaiting: true,  // Allow immediate activation
   disable: process.env.NODE_ENV === 'development' && process.env.ENABLE_PWA !== 'true',
-  // Clean registration configuration
   sw: 'sw.js',
   scope: '/',
   buildExcludes: [
     /middleware-manifest.json$/,
     /app-build-manifest.json$/,
-    /_buildManifest.js$/,
-    /_ssgManifest.js$/
   ],
   publicExcludes: [
     '!pwa-*.html',
