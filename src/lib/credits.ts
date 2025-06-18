@@ -44,6 +44,19 @@ export async function checkAndDeductCredit(
 }
 
 /**
+ * Get daily limit based on environment
+ */
+function getDailyLimit(): number {
+  // Check if we're in staging environment
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.VERCEL_URL || ''
+  const isStaging = appUrl.includes('staging') || 
+                   appUrl.includes('preview') || 
+                   process.env.NODE_ENV === 'development'
+  
+  return isStaging ? 100 : 50
+}
+
+/**
  * Get current credit status for a tenant without deducting
  */
 export async function getCreditStatus(tenantId: string): Promise<CreditStatus> {
@@ -60,7 +73,7 @@ export async function getCreditStatus(tenantId: string): Promise<CreditStatus> {
     }
 
     const currentUsage = usage?.operations_count || 0
-    const limit = 50
+    const limit = getDailyLimit()
     const remaining = Math.max(0, limit - currentUsage)
     const percentageUsed = (currentUsage / limit) * 100
 

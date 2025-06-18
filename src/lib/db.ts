@@ -70,6 +70,13 @@ export class TaskService {
       query = query.eq('tenant_id', tenantId)
     }
 
+    // CRITICAL FIX: Default to current tasks only (inbox + active)
+    // This ensures "What tasks do I have?" never shows completed tasks
+    let statusFilter = status
+    if (!statusFilter && view !== 'all') {
+      statusFilter = ['inbox', 'active'] // Default to current tasks only
+    }
+
     // Apply view filters
     if (view === 'today') {
       const today = new Date()
@@ -77,24 +84,33 @@ export class TaskService {
       const endOfToday = endOfDay(today).toISOString()
       
       query = query.or(`due_date.gte.${startOfToday},due_date.lte.${endOfToday}`)
+      // Also filter to current tasks for today view
+      if (!statusFilter) {
+        statusFilter = ['inbox', 'active']
+      }
     } else if (view === 'week') {
       const today = new Date()
       const startOfWeekDate = startOfWeek(today).toISOString()
       const endOfWeekDate = endOfWeek(today).toISOString()
       
       query = query.or(`due_date.gte.${startOfWeekDate},due_date.lte.${endOfWeekDate}`)
+      // Also filter to current tasks for week view
+      if (!statusFilter) {
+        statusFilter = ['inbox', 'active']
+      }
     } else if (view === 'inbox') {
       query = query.eq('status', 'inbox')
     }
 
-    // Apply additional filters
-    if (status) {
-      if (Array.isArray(status)) {
-        query = query.in('status', status)
+    // Apply status filters with consistent logic
+    if (statusFilter) {
+      if (Array.isArray(statusFilter)) {
+        query = query.in('status', statusFilter)
       } else {
-        query = query.eq('status', status)
+        query = query.eq('status', statusFilter)
       }
     }
+    
     if (priority) {
       if (Array.isArray(priority)) {
         query = query.in('priority', priority)
@@ -106,12 +122,10 @@ export class TaskService {
       query = query.or(`title.ilike.%${search}%,description.ilike.%${search}%`)
     }
 
-    // Apply sorting and pagination
+    // CRITICAL FIX: Consistent ordering - always ORDER BY created_at ASC
+    // This ensures "first task" always means the oldest task
     query = query
-      .order('status', { ascending: true })
-      .order('due_date', { ascending: true, nullsFirst: false })
-      .order('priority', { ascending: false })
-      .order('created_at', { ascending: false })
+      .order('created_at', { ascending: true })
       .range(offset, offset + limit - 1)
 
     const { data, error, count } = await query
@@ -209,7 +223,9 @@ export class TaskService {
     let query = supabaseAdmin
       .from('tasks')
       .select('*')
-      .order('created_at', { ascending: false })
+      // CRITICAL FIX: Only show current tasks (inbox + active) for context
+      .in('status', ['inbox', 'active'])
+      .order('created_at', { ascending: true })
       .limit(limit)
 
     // Add tenant isolation if tenantId provided

@@ -36,7 +36,16 @@ IMPORTANT - Task references:
 - The Recent tasks context shows tasks in the same order as they appear in the user's interface
 - Use task titles or IDs when possible to avoid confusion about which task is referenced
 
-Always provide conversational responses along with any function calls. Users want to understand what you're doing and get your insights, not just see function executions.
+CRITICAL - Response format:
+- When using tools, provide text BEFORE the tool call explaining what you're doing
+- After a tool is executed and you receive the result, ALWAYS provide a natural response
+- For empty query results, provide varied, encouraging responses like:
+  • "You're all caught up! No tasks on your plate right now. 🎉"
+  • "Great news - your task list is completely clear!"
+  • "No active tasks at the moment. Enjoy the free time!"
+  • "You've got a clean slate! No tasks currently pending."
+- NEVER just acknowledge the tool result - always give a helpful, conversational response
+- Complete operations in minimal iterations (typically 2: use tool → respond to result)
 
 Current context: Today is {{CURRENT_DATE}}, current time {{CURRENT_TIME}}
 Current active tasks (inbox/active status only): {{RECENT_TASKS_JSON}}
@@ -46,6 +55,8 @@ Be conversational, helpful, and complete in your responses.`
 interface ClaudeResponse {
   message: string
   operation?: TaskOperation
+  fullResponse?: any // Include the full response for proper tool handling
+  toolUseId?: string // Track the tool use ID for responses
 }
 
 // Note: All complexity detection removed - Claude handles requests naturally
@@ -350,39 +361,10 @@ export async function processMessage(
   }
   console.log('=== END PROCESSING ===')
 
-  // Sort tasks in the same order as UI display (overdue → urgent → high → normal)
+  // CRITICAL FIX: Use consistent ordering - same as database (created_at ASC)
+  // This ensures "first task" always means the oldest task across all components
   const sortedTasks = [...recentTasks].sort((a, b) => {
-    // Helper function to get sort priority (lower number = higher priority)
-    const getSortPriority = (task: Task) => {
-      // Check if overdue
-      if (task.due_date && new Date(task.due_date) < now && task.status !== 'completed') {
-        return 1 // Overdue tasks first
-      }
-      // Then by priority
-      switch (task.priority) {
-        case 'urgent': return 2
-        case 'high': return 3
-        case 'medium': return 4
-        case 'low': return 5
-        default: return 4
-      }
-    }
-    
-    const aPriority = getSortPriority(a)
-    const bPriority = getSortPriority(b)
-    
-    if (aPriority !== bPriority) {
-      return aPriority - bPriority
-    }
-    
-    // If same category, sort by due date then creation date
-    if (a.due_date && b.due_date) {
-      return new Date(a.due_date).getTime() - new Date(b.due_date).getTime()
-    }
-    if (a.due_date) return -1
-    if (b.due_date) return 1
-    
-    return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+    return new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime()
   })
 
   const systemPrompt = SYSTEM_PROMPT_TEMPLATE
@@ -473,12 +455,15 @@ export async function processMessage(
     }
     
     let operation: TaskOperation | undefined
+    let toolUseId: string | undefined
 
     // Check all content blocks for tool use
     for (const block of response.content) {
       if (block.type === 'tool_use' && block.name === 'task_operations') {
         operation = block.input as TaskOperation
+        toolUseId = block.id
         console.log('Found task operation:', operation)
+        console.log('Tool use ID:', toolUseId)
         break
       }
     }
@@ -495,44 +480,21 @@ export async function processMessage(
     console.log('Stop reason:', response.stop_reason)
     console.log('=== END RESPONSE ===')
 
-    // Simple response validation - trust Claude to provide good responses
+    // CRITICAL FIX: Remove tool-only response detection entirely
+    // Claude should always provide both tool use AND natural response in the same turn
+    // If Claude doesn't provide text, trust that and let the conversation continue naturally
     let finalMessage = messageText
-    const isToolOnlyResponse = !messageText.trim() && operation
     
-    // Only enhance if Claude provided no text at all (rare edge case)
-    if (isToolOnlyResponse) {
-      console.log('⚠️ Tool-only response detected - adding simple confirmation')
-      
-      switch (operation?.action) {
-        case 'create':
-          const createdTasks = operation.tasks || []
-          if (createdTasks.length > 0) {
-            finalMessage = `I've added ${createdTasks.length === 1 ? 'that task' : 'those tasks'} for you.`
-          } else {
-            finalMessage = 'Tasks created successfully.'
-          }
-          break
-          
-        case 'update':
-          finalMessage = 'Task updated successfully.'
-          break
-          
-        case 'delete':
-          finalMessage = 'Task deleted successfully.'
-          break
-          
-        case 'query':
-          finalMessage = 'Here are your tasks:'
-          break
-          
-        default:
-          finalMessage = 'Task processed successfully.'
-      }
+    // Log for debugging but don't interfere with Claude's responses
+    if (!messageText.trim() && operation) {
+      console.log('ℹ️ Claude provided tool use without text - this is normal for some operations')
     }
 
     return {
       message: finalMessage,
       operation,
+      fullResponse: response.content,
+      toolUseId,
     }
   } catch (error) {
     console.error('Claude API error:', error)
@@ -575,11 +537,16 @@ export function parseBasicKeywords(message: string | Array<{ role: 'user' | 'ass
     }
   }
 
-  if (lowerMessage.includes('today') || lowerMessage.includes('my tasks') || lowerMessage.includes('what tasks')) {
+  if (lowerMessage.includes('today') || 
+      lowerMessage.includes('my tasks') || 
+      lowerMessage.includes('what tasks') ||
+      lowerMessage.includes('show my tasks') ||
+      lowerMessage.includes('show me') ||
+      lowerMessage.includes('tasks')) {
     return {
       action: 'query',
       query_params: { 
-        status: ['inbox', 'active'], // Show active and inbox tasks
+        status: ['inbox', 'active'], // Show only current tasks
         limit: 10 
       },
     }
