@@ -168,6 +168,7 @@ export function AppLayout({
                         alt={session.user.name || "User"}
                         className="w-8 h-8 rounded-full object-cover"
                         onError={(e) => {
+                          console.warn('Header avatar image failed to load:', session.user.image);
                           const target = e.target as HTMLImageElement;
                           target.style.display = "none";
                           const fallbackDiv =
@@ -215,10 +216,24 @@ export function AppLayout({
                               src={session.user.image}
                               alt={session.user.name || "User"}
                               className="w-10 h-10 rounded-full object-cover"
+                              onError={(e) => {
+                                console.warn('Avatar image failed to load:', session.user.image);
+                                const target = e.target as HTMLImageElement;
+                                target.style.display = "none";
+                                const fallbackDiv = target.parentElement?.querySelector(".avatar-fallback-dropdown") as HTMLElement;
+                                if (fallbackDiv) {
+                                  fallbackDiv.style.display = "flex";
+                                }
+                              }}
                             />
-                          ) : (
+                          ) : null}
+                          <div
+                            className={`avatar-fallback-dropdown w-full h-full flex items-center justify-center ${
+                              session.user.image ? "hidden" : ""
+                            }`}
+                          >
                             <User className="w-5 h-5 text-gray-500 dark:text-gray-400" />
-                          )}
+                          </div>
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">

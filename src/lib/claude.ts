@@ -3,7 +3,7 @@ import { format } from 'date-fns'
 import { Task, TaskOperation } from '@/types'
 import { recordTestAPICall } from '@/test/utils/api-safety'
 import { checkAndDeductCredit } from './credits'
-import { ACTIVE_STATUSES, getCurrentTasksParams, QUERY_LIMITS } from './constants'
+import { getCurrentTasksParams, QUERY_LIMITS } from './constants'
 
 const anthropic = new Anthropic({
   apiKey: process.env.CLAUDE_API_KEY!,
@@ -140,11 +140,6 @@ export function generateComplexAnalysis(createdTasks: any[], existingTasks: Task
       t.title.toLowerCase().includes('hire') || 
       t.title.toLowerCase().includes('designer')
     )
-    const independentTasks = createdTasks.filter(t => 
-      !kickoffTasks.includes(t) && 
-      !requirementsTasks.includes(t) &&
-      !t.title.toLowerCase().includes('wireframe') // wireframes depend on requirements
-    )
     
     if (researchTasks.length > 0 && requirementsTasks.length > 0) {
       analysis += `${researchTasks[0].title} can happen alongside ${requirementsTasks[0].title}\n`
@@ -268,71 +263,6 @@ export function generateComplexAnalysis(createdTasks: any[], existingTasks: Task
   return analysis.trim()
 }
 
-// Generate prioritization advice when Claude fails to provide it
-function generatePrioritizationAdvice(createdTasks: any[], _existingTasks: Task[]): string {
-  const sortedTasks = [...createdTasks].sort((a, b) => {
-    // Priority weights
-    const priorityWeight = {
-      'urgent': 4,
-      'high': 3, 
-      'medium': 2,
-      'low': 1
-    }
-    
-    const aPriority = priorityWeight[a.priority as keyof typeof priorityWeight] || 2
-    const bPriority = priorityWeight[b.priority as keyof typeof priorityWeight] || 2
-    
-    // Sort by priority (highest first)
-    if (aPriority !== bPriority) {
-      return bPriority - aPriority
-    }
-    
-    // If same priority, consider due dates
-    if (a.due_date && b.due_date) {
-      return new Date(a.due_date).getTime() - new Date(b.due_date).getTime()
-    }
-    if (a.due_date) return -1
-    if (b.due_date) return 1
-    
-    return 0
-  })
-  
-  let advice = "I've added those tasks for you! Here's the order I recommend tackling them:\n\n"
-  
-  sortedTasks.forEach((task, index) => {
-    const reasonParts = []
-    
-    if (task.priority === 'urgent') {
-      reasonParts.push('urgent priority')
-    } else if (task.priority === 'high') {
-      reasonParts.push('high priority')
-    }
-    
-    if (task.due_date) {
-      const dueDate = new Date(task.due_date)
-      const isToday = dueDate.toDateString() === new Date().toDateString()
-      const isTomorrow = dueDate.toDateString() === new Date(Date.now() + 86400000).toDateString()
-      
-      if (isToday) {
-        reasonParts.push('due today')
-      } else if (isTomorrow) {
-        reasonParts.push('due tomorrow')
-      } else {
-        reasonParts.push(`due ${dueDate.toLocaleDateString()}`)
-      }
-    }
-    
-    const reason = reasonParts.length > 0 ? ` (${reasonParts.join(', ')})` : ''
-    advice += `${index + 1}. ${task.title}${reason}\n`
-  })
-  
-  return advice.trim()
-}
-
-// Simple message enhancement - just ensure Claude knows to be conversational
-function enhanceUserMessage(originalMessage: string): string {
-  return originalMessage
-}
 
 export async function processMessage(
   message: string | Array<{ role: 'user' | 'assistant', content: string }>,

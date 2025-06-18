@@ -6,6 +6,23 @@ const withPWA = require('next-pwa')({
 })
 
 /** @type {import('next').NextConfig} */
-const nextConfig = {}
+const nextConfig = {
+  images: {
+    // Configure domains for external images (Google profile pictures)
+    domains: [
+      'lh3.googleusercontent.com',
+      'lh4.googleusercontent.com', 
+      'lh5.googleusercontent.com',
+      'lh6.googleusercontent.com'
+    ],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '**.googleusercontent.com',
+        pathname: '/**',
+      },
+    ],
+  },
+}
 
 module.exports = withPWA(nextConfig)
