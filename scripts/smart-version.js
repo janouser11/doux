@@ -139,6 +139,16 @@ function analyzeFileChanges() {
   }
 }
 
+function checkTagExists(version) {
+  try {
+    execSync(`git tag -l v${version}`, { encoding: 'utf8' })
+    const result = execSync(`git tag -l v${version}`, { encoding: 'utf8' }).trim()
+    return result.length > 0
+  } catch {
+    return false
+  }
+}
+
 function bumpVersion(bumpType) {
   // Read current package.json
   const packageJsonPath = path.join(process.cwd(), 'package.json')
@@ -178,7 +188,15 @@ function bumpVersion(bumpType) {
       break
   }
   
-  const newVersion = `${major}.${minor}.${patch}-beta.${beta}`
+  let newVersion = `${major}.${minor}.${patch}-beta.${beta}`
+  
+  // Check if tag already exists and increment if needed
+  while (checkTagExists(newVersion)) {
+    console.log(`⚠️  Tag v${newVersion} already exists, incrementing...`)
+    beta++
+    newVersion = `${major}.${minor}.${patch}-beta.${beta}`
+  }
+  
   console.log(`🚀 New version: ${newVersion}`)
   
   // Update package.json
