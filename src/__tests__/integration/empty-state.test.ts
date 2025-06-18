@@ -11,24 +11,6 @@ import { processMessage } from '@/lib/claude'
 import { TaskService } from '@/lib/db'
 import { ACTIVE_STATUSES } from '@/lib/constants'
 
-// Mock the Claude API to avoid real API calls in CI
-jest.mock('@anthropic-ai/sdk', () => {
-  return {
-    __esModule: true,
-    default: jest.fn().mockImplementation(() => ({
-      messages: {
-        create: jest.fn().mockResolvedValue({
-          content: [
-            { type: 'text', text: "You're all caught up! No tasks on your plate right now." }
-          ],
-          stop_reason: 'end_turn',
-          usage: { input_tokens: 10, output_tokens: 20 }
-        })
-      }
-    }))
-  }
-})
-
 // Mock Supabase to control empty state
 jest.mock('@/lib/db', () => ({
   TaskService: {

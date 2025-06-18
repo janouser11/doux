@@ -11,32 +11,6 @@ import { processMessage } from '@/lib/claude'
 import { TaskService } from '@/lib/db'
 import { Task } from '@/types'
 
-// Mock the Claude API to avoid real API calls in CI
-jest.mock('@anthropic-ai/sdk', () => {
-  return {
-    __esModule: true,
-    default: jest.fn().mockImplementation(() => ({
-      messages: {
-        create: jest.fn().mockResolvedValue({
-          content: [
-            { 
-              type: 'tool_use',
-              id: 'tool_123',
-              name: 'task_operations',
-              input: {
-                action: 'update',
-                tasks: [{ id: '1', status: 'completed' }]
-              }
-            }
-          ],
-          stop_reason: 'tool_use',
-          usage: { input_tokens: 10, output_tokens: 20 }
-        })
-      }
-    }))
-  }
-})
-
 // Mock tasks with specific creation timestamps
 const createMockTask = (id: string, title: string, createdAt: string): Task => ({
   id,

@@ -6,7 +6,7 @@ const createJestConfig = nextJest({
 
 // Integration test configuration for comprehensive bug fix verification
 const customJestConfig = {
-  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.integration.js'],
   testEnvironment: 'jsdom',
   testMatch: [
     '<rootDir>/src/__tests__/integration/empty-state.test.ts',

@@ -10,48 +10,6 @@ import { TaskService } from '@/lib/db'
 import { Task } from '@/types'
 import { ACTIVE_STATUSES } from '@/lib/constants'
 
-// Mock the Claude API to avoid real API calls in CI
-jest.mock('@anthropic-ai/sdk', () => {
-  return {
-    __esModule: true,
-    default: jest.fn().mockImplementation(() => ({
-      messages: {
-        create: jest.fn().mockImplementation(({ messages }) => {
-          const lastMessage = messages[messages.length - 1]
-          const input = typeof lastMessage.content === 'string' ? lastMessage.content : lastMessage.content[0]?.text || ''
-          
-          // Provide context-appropriate responses
-          if (input.includes('create') || input.includes('add')) {
-            return Promise.resolve({
-              content: [{ type: 'text', text: "I've added that task to your list." }],
-              stop_reason: 'end_turn',
-              usage: { input_tokens: 10, output_tokens: 20 }
-            })
-          } else if (input.includes('complete') || input.includes('done')) {
-            return Promise.resolve({
-              content: [{ type: 'text', text: "Great! I've marked that task as completed." }],
-              stop_reason: 'end_turn',
-              usage: { input_tokens: 10, output_tokens: 20 }
-            })
-          } else if (input.includes('tasks') || input.includes('show')) {
-            return Promise.resolve({
-              content: [{ type: 'text', text: "You're all caught up! No tasks on your plate right now." }],
-              stop_reason: 'end_turn',
-              usage: { input_tokens: 10, output_tokens: 20 }
-            })
-          } else {
-            return Promise.resolve({
-              content: [{ type: 'text', text: 'How can I help you with your tasks?' }],
-              stop_reason: 'end_turn',
-              usage: { input_tokens: 10, output_tokens: 20 }
-            })
-          }
-        })
-      }
-    }))
-  }
-})
-
 // Mock task data
 const mockTask: Task = {
   id: '1',

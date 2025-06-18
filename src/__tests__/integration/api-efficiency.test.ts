@@ -12,34 +12,6 @@ import { TaskService } from '@/lib/db'
 import { Task } from '@/types'
 import { API_LIMITS } from '@/lib/constants'
 
-// Mock the Claude API to avoid real API calls in CI
-jest.mock('@anthropic-ai/sdk', () => {
-  return {
-    __esModule: true,
-    default: jest.fn().mockImplementation(() => ({
-      messages: {
-        create: jest.fn().mockResolvedValue({
-          content: [
-            { type: 'text', text: 'Mock Claude response for testing' }
-          ],
-          stop_reason: 'end_turn',
-          usage: { input_tokens: 10, output_tokens: 20 }
-        })
-      }
-    }))
-  }
-})
-
-// Mock the API safety tracker to avoid hitting test limits
-jest.mock('@/test/utils/api-safety', () => ({
-  recordTestAPICall: jest.fn(),
-  APICallTracker: jest.fn().mockImplementation(() => ({
-    recordCall: jest.fn(),
-    getCallCount: jest.fn().mockReturnValue(1),
-    reset: jest.fn()
-  }))
-}))
-
 const mockTask: Task = {
   id: '1',
   title: 'Test Task',
