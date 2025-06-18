@@ -5,7 +5,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   
   // Debug logging for all requests
-  console.log('=== MIDDLEWARE EXECUTING ===', pathname)
+  console.log('=== MIDDLEWARE EXECUTING ===', pathname, new Date().toISOString())
   console.log('Middleware - Request:', pathname, request.nextUrl.search)
   console.log('Middleware - VERCEL_PROTECTION_BYPASS exists:', !!process.env.VERCEL_PROTECTION_BYPASS)
   
