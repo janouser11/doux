@@ -7,6 +7,15 @@ const withPWA = require('next-pwa')({
   // Clean registration configuration
   sw: 'sw.js',
   scope: '/',
+  buildExcludes: [
+    /middleware-manifest.json$/,
+    /app-build-manifest.json$/,
+    /_buildManifest.js$/,
+    /_ssgManifest.js$/
+  ],
+  publicExcludes: [
+    '!pwa-*.html',
+  ],
   runtimeCaching: [
     {
       urlPattern: /^https?.*$/,
@@ -19,7 +28,6 @@ const withPWA = require('next-pwa')({
       },
     },
   ],
-  buildExcludes: [/middleware-manifest.json$/],
 })
 
 /** @type {import('next').NextConfig} */

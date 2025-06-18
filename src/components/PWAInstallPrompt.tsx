@@ -15,36 +15,89 @@ interface BeforeInstallPromptEvent extends Event {
 export function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [showInstallPrompt, setShowInstallPrompt] = useState(false)
+  const [isServiceWorkerReady, setIsServiceWorkerReady] = useState(false)
 
   useEffect(() => {
+    // Monitor service worker readiness
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready.then(() => {
+        console.log('Service worker is ready')
+        setIsServiceWorkerReady(true)
+      }).catch((error) => {
+        console.error('Service worker ready promise rejected:', error)
+      })
+
+      // Also check if there's already an active service worker
+      navigator.serviceWorker.getRegistration().then((registration) => {
+        if (registration?.active) {
+          console.log('Service worker already active')
+          setIsServiceWorkerReady(true)
+        }
+      })
+    }
+
     const handler = (e: Event) => {
+      console.log('beforeinstallprompt event fired')
       // Prevent the mini-infobar from appearing on mobile
       e.preventDefault()
       // Save the event so it can be triggered later
       setDeferredPrompt(e as BeforeInstallPromptEvent)
-      setShowInstallPrompt(true)
+      
+      // Only show install prompt after SW is ready
+      if (isServiceWorkerReady) {
+        setShowInstallPrompt(true)
+      }
     }
 
     window.addEventListener('beforeinstallprompt', handler)
 
+    // Check if the app is already installed
+    if ('getInstalledRelatedApps' in navigator) {
+      (navigator as any).getInstalledRelatedApps().then((relatedApps: any[]) => {
+        if (relatedApps.length > 0) {
+          console.log('App is already installed')
+        }
+      })
+    }
+
     return () => {
       window.removeEventListener('beforeinstallprompt', handler)
     }
-  }, [])
+  }, [isServiceWorkerReady])
+
+  // When service worker becomes ready, show prompt if we have a deferred event
+  useEffect(() => {
+    if (isServiceWorkerReady && deferredPrompt && !showInstallPrompt) {
+      const dismissed = sessionStorage.getItem('pwa-install-dismissed')
+      if (!dismissed) {
+        console.log('Service worker ready, showing install prompt')
+        setShowInstallPrompt(true)
+      }
+    }
+  }, [isServiceWorkerReady, deferredPrompt, showInstallPrompt])
 
   const handleInstallClick = async () => {
-    if (!deferredPrompt) return
+    if (!deferredPrompt) {
+      console.error('No deferred prompt available')
+      return
+    }
 
-    // Show the install prompt
-    deferredPrompt.prompt()
+    try {
+      // Show the install prompt
+      await deferredPrompt.prompt()
 
-    // Wait for the user to respond to the prompt
-    const { outcome } = await deferredPrompt.userChoice
+      // Wait for the user to respond to the prompt
+      const { outcome } = await deferredPrompt.userChoice
 
-    if (outcome === 'accepted') {
-      console.log('User accepted the install prompt')
-    } else {
-      console.log('User dismissed the install prompt')
+      if (outcome === 'accepted') {
+        console.log('User accepted the install prompt')
+        // Track successful installation
+        localStorage.setItem('pwa-installed', 'true')
+      } else {
+        console.log('User dismissed the install prompt')
+      }
+    } catch (error) {
+      console.error('Error showing install prompt:', error)
     }
 
     // Clear the deferredPrompt so it can only be used once
@@ -63,7 +116,13 @@ export function PWAInstallPrompt() {
     return null
   }
 
-  if (!showInstallPrompt || !deferredPrompt) {
+  // Don't show if app is already installed
+  if (localStorage.getItem('pwa-installed')) {
+    return null
+  }
+
+  // Only show if we have the prompt, it's ready to show, and SW is ready
+  if (!showInstallPrompt || !deferredPrompt || !isServiceWorkerReady) {
     return null
   }
 

@@ -9,6 +9,8 @@
     "build:smart": "node scripts/smart-version.js && next build",
     "build:simple": "node scripts/set-version.js && next build",
     "build:time": "node scripts/time-based-version.js && next build",
+    "clean:pwa": "rm -f public/sw.js public/workbox-*.js",
+    "build:clean": "npm run clean:pwa && npm run build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
