@@ -9,6 +9,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
+import Image from "next/image";
 import {
   MessageCircle,
   Quote,
@@ -163,46 +164,23 @@ export function AppLayout({
                 >
                   <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
                     {session.user.image ? (
-                      <img
+                      <Image
                         src={session.user.image}
                         alt={session.user.name || "User"}
+                        width={32}
+                        height={32}
                         className="w-8 h-8 rounded-full object-cover"
-                        crossOrigin="anonymous"
-                        referrerPolicy="no-referrer"
-                        style={{ display: 'block' }}
-                        onLoad={(e) => {
+                        unoptimized
+                        onLoad={() => {
                           console.log('Header avatar image loaded successfully:', session.user.image);
-                          const target = e.target as HTMLImageElement;
-                          target.style.display = "block";
-                          const fallbackDiv =
-                            target.parentElement?.querySelector(
-                              ".avatar-fallback"
-                            ) as HTMLElement;
-                          if (fallbackDiv) {
-                            fallbackDiv.style.display = "none";
-                          }
                         }}
-                        onError={(e) => {
+                        onError={() => {
                           console.warn('Header avatar image failed to load:', session.user.image);
-                          const target = e.target as HTMLImageElement;
-                          target.style.display = "none";
-                          const fallbackDiv =
-                            target.parentElement?.querySelector(
-                              ".avatar-fallback"
-                            ) as HTMLElement;
-                          if (fallbackDiv) {
-                            fallbackDiv.style.display = "flex";
-                          }
                         }}
                       />
-                    ) : null}
-                    <div
-                      className={`avatar-fallback w-full h-full flex items-center justify-center ${
-                        session.user.image ? "hidden" : ""
-                      }`}
-                    >
+                    ) : (
                       <User className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                    </div>
+                    )}
                   </div>
                   <div className="hidden sm:flex flex-col text-left">
                     <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate max-w-32">
@@ -227,28 +205,20 @@ export function AppLayout({
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center overflow-hidden">
                           {session.user.image ? (
-                            <img
+                            <Image
                               src={session.user.image}
                               alt={session.user.name || "User"}
+                              width={40}
+                              height={40}
                               className="w-10 h-10 rounded-full object-cover"
-                              onError={(e) => {
-                                console.warn('Avatar image failed to load:', session.user.image);
-                                const target = e.target as HTMLImageElement;
-                                target.style.display = "none";
-                                const fallbackDiv = target.parentElement?.querySelector(".avatar-fallback-dropdown") as HTMLElement;
-                                if (fallbackDiv) {
-                                  fallbackDiv.style.display = "flex";
-                                }
+                              unoptimized
+                              onError={() => {
+                                console.warn('Dropdown avatar image failed to load:', session.user.image);
                               }}
                             />
-                          ) : null}
-                          <div
-                            className={`avatar-fallback-dropdown w-full h-full flex items-center justify-center ${
-                              session.user.image ? "hidden" : ""
-                            }`}
-                          >
+                          ) : (
                             <User className="w-5 h-5 text-gray-500 dark:text-gray-400" />
-                          </div>
+                          )}
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">

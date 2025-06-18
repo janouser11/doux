@@ -2,7 +2,10 @@ const withPWA = require('next-pwa')({
   dest: 'public',
   register: true,
   skipWaiting: true,
-  disable: process.env.NODE_ENV === 'development' && !process.env.ENABLE_PWA,
+  // Only disable PWA in development if ENABLE_PWA is not explicitly set
+  disable: process.env.NODE_ENV === 'development' && process.env.ENABLE_PWA !== 'true',
+  // Force enable in staging/production when ENABLE_PWA is true
+  forceRegister: process.env.ENABLE_PWA === 'true',
   runtimeCaching: [
     {
       urlPattern: /^https?.*$/,
