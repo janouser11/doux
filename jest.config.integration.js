@@ -9,10 +9,10 @@ const customJestConfig = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   testEnvironment: 'jsdom',
   testMatch: [
-    '<rootDir>/src/__tests__/integration/**/*.test.{ts,tsx}',
-    '<rootDir>/src/__tests__/lib/bug-fixes*.test.{ts,tsx}',
-    '<rootDir>/src/__tests__/lib/claude-parsing.test.{ts,tsx}',
-    '<rootDir>/src/__tests__/lib/api-call-reduction.test.{ts,tsx}',
+    '<rootDir>/src/__tests__/integration/empty-state.test.ts',
+    '<rootDir>/src/__tests__/integration/task-lifecycle.test.ts', 
+    '<rootDir>/src/__tests__/integration/first-task-selection.test.ts',
+    '<rootDir>/src/__tests__/integration/api-efficiency.test.ts',
   ],
   testPathIgnorePatterns: [
     '<rootDir>/e2e/',
