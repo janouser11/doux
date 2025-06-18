@@ -181,7 +181,7 @@ export const ChatInterface = memo(function ChatInterface({
                 : 'Ask me to create, update, or find your tasks'}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 relative">
             <ConversationDropdown
               currentConversationId={conversationId}
               onSelectConversation={loadConversation}
