@@ -44,11 +44,12 @@ export async function POST(request: NextRequest) {
     // Conversation loop - let Claude continue until the request is complete
     const MAX_ITERATIONS = 5 // Safety limit
     let iteration = 0
-    let conversationHistory: Array<{ role: 'user' | 'assistant', content: string }> = [
+    let conversationHistory: Array<any> = [
       { role: 'user', content: message }
     ]
     let allAffectedTasks: Task[] = []
     let finalResponse = ''
+    let lastToolUseId: string | undefined
     
     while (iteration < MAX_ITERATIONS) {
       iteration++
@@ -84,12 +85,17 @@ export async function POST(request: NextRequest) {
         ]) as any
         
         operation = claudeResponse.operation
+        lastToolUseId = claudeResponse.toolUseId
         console.log('=== CLAUDE API SUCCESS ===')
         console.log('Claude response message:', claudeResponse.message)
         console.log('Operation:', operation)
+        console.log('Tool use ID:', lastToolUseId)
         
-        // Add Claude's response to conversation history
-        conversationHistory.push({ role: 'assistant', content: claudeResponse.message })
+        // Add Claude's full response to conversation history (including tool uses)
+        conversationHistory.push({ 
+          role: 'assistant', 
+          content: claudeResponse.fullResponse || claudeResponse.message 
+        })
         
       } catch (error) {
         console.error('=== CLAUDE API FAILED ===', error)
@@ -106,7 +112,6 @@ export async function POST(request: NextRequest) {
       // Execute the operation and format results for Claude
       const affectedTasks: Task[] = []
       let operationType: 'create' | 'update' | 'delete' | 'query' | 'none' = 'none'
-      let operationResult = ''
       
       // Execute the operation
       if (operation) {
@@ -127,9 +132,7 @@ export async function POST(request: NextRequest) {
                 }, tenantId)
                 affectedTasks.push(createdTask)
               }
-              // Format result for Claude
-              const taskTitles = affectedTasks.map(t => `"${t.title}"`).join(', ')
-              operationResult = `I've successfully added ${affectedTasks.length} task${affectedTasks.length > 1 ? 's' : ''}: ${taskTitles}`
+              // Tasks created successfully
             }
             break
             
@@ -141,48 +144,7 @@ export async function POST(request: NextRequest) {
                   affectedTasks.push(updatedTask)
                 }
               }
-              // Format result with specific completion acknowledgments and remaining tasks
-              if (affectedTasks.length === 1) {
-                const task = affectedTasks[0]
-                if (task.status === 'completed') {
-                  // Get remaining active tasks for context
-                  const remainingTasksResponse = await TaskService.getTasks({ 
-                    status: ['inbox', 'active'],
-                    limit: 5
-                  }, tenantId)
-                  const remainingCount = remainingTasksResponse.total
-                  
-                  if (remainingCount > 0) {
-                    operationResult = `I marked "${task.title}" as done! You have ${remainingCount} task${remainingCount > 1 ? 's' : ''} remaining.`
-                  } else {
-                    operationResult = `I marked "${task.title}" as done! All your tasks are now complete - great work!`
-                  }
-                } else if (operation.tasks[0].priority) {
-                  operationResult = `I updated "${task.title}" to ${task.priority} priority.`
-                } else {
-                  operationResult = `I updated the task "${task.title}".`
-                }
-              } else {
-                const completedTasks = affectedTasks.filter(t => t.status === 'completed')
-                if (completedTasks.length > 0) {
-                  const taskTitles = completedTasks.map(t => `"${t.title}"`).join(', ')
-                  
-                  // Get remaining active tasks for context
-                  const remainingTasksResponse = await TaskService.getTasks({ 
-                    status: ['inbox', 'active'],
-                    limit: 5
-                  }, tenantId)
-                  const remainingCount = remainingTasksResponse.total
-                  
-                  if (remainingCount > 0) {
-                    operationResult = `I marked ${completedTasks.length} task${completedTasks.length > 1 ? 's' : ''} as done: ${taskTitles}. You have ${remainingCount} task${remainingCount > 1 ? 's' : ''} remaining.`
-                  } else {
-                    operationResult = `I marked ${completedTasks.length} task${completedTasks.length > 1 ? 's' : ''} as done: ${taskTitles}. All your tasks are now complete!`
-                  }
-                } else {
-                  operationResult = `I've updated ${affectedTasks.length} tasks.`
-                }
-              }
+              // Tasks updated successfully
             }
             break
             
@@ -194,8 +156,7 @@ export async function POST(request: NextRequest) {
                   affectedTasks.push(task)
                 }
               }
-              // Format result for Claude
-              operationResult = `I've deleted ${affectedTasks.length} task${affectedTasks.length > 1 ? 's' : ''}`
+              // Tasks deleted successfully
             }
             break
             
@@ -208,46 +169,7 @@ export async function POST(request: NextRequest) {
             const queryResult = await TaskService.getTasks(queryParams, tenantId)
             affectedTasks.push(...queryResult.tasks)
             
-            // Format query results clearly for Claude
-            if (queryResult.tasks.length > 0) {
-              const taskList = queryResult.tasks.map((task) => {
-                // Simple status indicator  
-                const statusIndicator = task.status === 'completed' ? '✓' : 
-                                      task.status === 'active' ? '→' : '•'
-                
-                // Priority indicator (only for urgent/high)
-                const priorityIndicator = task.priority === 'urgent' ? ' [URGENT]' : 
-                                        task.priority === 'high' ? ' [HIGH]' : ''
-                
-                let taskInfo = `${statusIndicator} ${task.title}${priorityIndicator}`
-                if (task.due_date) {
-                  const dueDate = new Date(task.due_date).toLocaleDateString()
-                  taskInfo += ` (due: ${dueDate})`
-                }
-                return taskInfo
-              }).join('\n')
-              
-              operationResult = `Here are your current tasks:\n${taskList}`
-            } else {
-              // Check if this is a general status query vs filtered search
-              const isGeneralStatusQuery = !operation.query_params ||
-                (operation.query_params.status && 
-                 Array.isArray(operation.query_params.status) && 
-                 operation.query_params.status.includes('active') && 
-                 operation.query_params.status.includes('inbox') &&
-                 !operation.query_params.priority &&
-                 !operation.query_params.search &&
-                 !operation.query_params.view) ||
-                // Also handle case with no query params (general "show all" request)
-                (Object.keys(operation.query_params || {}).length === 0 || 
-                 (Object.keys(operation.query_params || {}).length === 1 && operation.query_params.limit))
-              
-              if (isGeneralStatusQuery) {
-                operationResult = "All done! You've completed all your active tasks. Great work staying on top of everything!"
-              } else {
-                operationResult = "No tasks found matching those criteria. Try adjusting your search or check if you have tasks with different priorities or statuses."
-              }
-            }
+            // Query executed successfully
             break
             
           case 'bulk_update':
@@ -258,6 +180,7 @@ export async function POST(request: NextRequest) {
                 const updatedTask = await TaskService.updateTask(task.id!, operation.tasks[0], tenantId)
                 affectedTasks.push(updatedTask)
               }
+              // Bulk update completed
             }
             break
             
@@ -277,6 +200,7 @@ export async function POST(request: NextRequest) {
                 affectedTasks.push(task)
               }
             }
+            // Bulk delete completed
             break
         }
         
@@ -321,32 +245,67 @@ export async function POST(request: NextRequest) {
         finalResponse = 'I encountered an error processing that operation. ' + (dbError instanceof Error ? dbError.message : String(dbError))
         break // Exit loop on operation failure
       }
+      } // End of operation if block
       
       // Add operation results to all affected tasks
       allAffectedTasks.push(...affectedTasks)
       
-      // Log operation results but DON'T send them back to Claude
-      // (This was causing a conversation loop where Claude kept recreating tasks)
-      if (operationResult) {
-        console.log(`📝 Operation completed: ${operationResult.substring(0, 100)}...`)
-        // Do NOT add this to conversationHistory - it causes Claude to repeat operations
+      // CRITICAL FIX: After executing operation, add tool result and get final response
+      if (operation && lastToolUseId) {
+        console.log(`📝 Operation completed, preparing tool result...`)
         
-        // For query operations, return the formatted results instead of Claude's message
+        // Prepare tool result based on operation type
+        let toolResultContent = {}
+        
         if (operation.action === 'query') {
-          finalResponse = operationResult
-          console.log('✅ Query operation completed - returning formatted results')
-        } else {
-          // For other operations, return Claude's message
-          finalResponse = claudeResponse.message
-          console.log('✅ Operation completed successfully - ending conversation')
+          toolResultContent = {
+            tasks: affectedTasks,
+            total: affectedTasks.length,
+            has_more: false
+          }
+        } else if (operation.action === 'create') {
+          toolResultContent = {
+            created: affectedTasks,
+            count: affectedTasks.length
+          }
+        } else if (operation.action === 'update' || operation.action === 'bulk_update') {
+          toolResultContent = {
+            updated: affectedTasks,
+            count: affectedTasks.length
+          }
+        } else if (operation.action === 'delete' || operation.action === 'bulk_delete') {
+          toolResultContent = {
+            deleted: affectedTasks.length,
+            tasks: affectedTasks.map(t => ({ id: t.id, title: t.title }))
+          }
         }
-        break // Exit loop after successful operation
+        
+        // Add tool result to conversation
+        conversationHistory.push({
+          role: 'user',
+          content: [
+            {
+              type: 'tool_result',
+              tool_use_id: lastToolUseId,
+              content: JSON.stringify(toolResultContent)
+            }
+          ]
+        })
+        
+        console.log('✅ Tool result added to conversation, continuing for final response...')
+        // Continue loop to get Claude's final response
+        continue
+      }
+      
+      // If no operation was requested, we're done
+      if (!operation) {
+        finalResponse = claudeResponse.message
+        console.log('✅ No operation requested - conversation complete')
+        break
       }
       
       // Track the last successful response (if no operation was performed)
       finalResponse = claudeResponse.message
-    }
-    
     } // End of conversation loop
     
     console.log(`\n🎉 CONVERSATION COMPLETE after ${iteration} iteration(s)`)

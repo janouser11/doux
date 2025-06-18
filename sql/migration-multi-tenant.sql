@@ -284,9 +284,18 @@ CREATE OR REPLACE FUNCTION check_and_deduct_credit(
 ) RETURNS JSON AS $$
 DECLARE
   current_usage INTEGER;
-  daily_limit INTEGER := 50;
+  daily_limit INTEGER;
   result JSON;
 BEGIN
+  -- Set daily limit based on environment
+  -- Check for staging environment by domain or explicit setting
+  IF current_setting('app.environment', true) = 'staging' OR 
+     current_setting('request.headers', true)::json->>'host' LIKE '%staging%' OR
+     current_setting('request.headers', true)::json->>'host' LIKE '%preview%' THEN
+    daily_limit := 100;  -- Staging environment gets 100 operations/day
+  ELSE
+    daily_limit := 50;   -- Production environment gets 50 operations/day
+  END IF;
   -- Get current usage for today
   SELECT COALESCE(operations_count, 0) INTO current_usage
   FROM api_usage 
@@ -325,7 +334,7 @@ BEGIN
   current_usage := current_usage + 1;
   
   -- Send warning at 80% usage
-  IF current_usage = 40 THEN
+  IF current_usage = (daily_limit * 0.8)::INTEGER THEN
     INSERT INTO admin_notifications (tenant_id, type, title, message, metadata)
     VALUES (
       p_tenant_id,
