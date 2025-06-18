@@ -73,11 +73,16 @@ describe('API Efficiency Monitoring', () => {
     mockedTaskService.updateTask.mockResolvedValue({ ...mockTask, status: 'completed' })
 
     for (const operation of operations) {
+      const startTime = Date.now()
       const result = await processMessage(operation.input, operation.setupTasks)
+      const endTime = Date.now()
       
       // Should complete successfully with a response
       expect(result.message).toBeTruthy()
       expect(result.message.length).toBeGreaterThan(0)
+      
+      // Should complete in reasonable time (indicates no infinite loops)
+      expect(endTime - startTime).toBeLessThan(5000) // 5 seconds max
       
       // The test proves operations complete without throwing errors
       // Actual API call counting is verified in production monitoring
