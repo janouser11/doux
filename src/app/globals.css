@@ -57,3 +57,84 @@ body {
     }
   }
 }
+
+/* Resize Handle Styles */
+.resize-handle {
+  width: 6px;
+  background: transparent;
+  position: relative;
+  cursor: col-resize;
+  transition: background 150ms ease;
+  flex-shrink: 0;
+}
+
+/* Increase hit area without visual change */
+.resize-handle::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -10px;
+  right: -10px;
+}
+
+/* Visual indicator */
+.resize-handle::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 40px;
+  background: rgba(156, 163, 175, 0.3); /* gray-400 with opacity */
+  border-radius: 1px;
+  transition: all 150ms ease;
+}
+
+/* Light mode */
+.resize-handle:hover::after {
+  background: rgba(59, 130, 246, 0.5); /* blue-500 with opacity */
+  height: 60px;
+}
+
+.resize-handle.dragging::after {
+  background: rgba(59, 130, 246, 0.8);
+  height: 80px;
+  width: 4px;
+}
+
+/* Dark mode */
+.dark .resize-handle::after {
+  background: rgba(107, 114, 128, 0.4); /* gray-500 with opacity */
+}
+
+.dark .resize-handle:hover::after {
+  background: rgba(96, 165, 250, 0.5); /* blue-400 with opacity */
+}
+
+.dark .resize-handle.dragging::after {
+  background: rgba(96, 165, 250, 0.8);
+}
+
+/* Focus styles for accessibility */
+.resize-handle:focus {
+  outline: none;
+}
+
+.resize-handle:focus::after {
+  background: rgba(59, 130, 246, 0.6);
+  height: 60px;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.dark .resize-handle:focus::after {
+  background: rgba(96, 165, 250, 0.6);
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.2);
+}
+
+/* Prevent selection during drag */
+.resize-handle.dragging ~ * {
+  user-select: none;
+  pointer-events: none;
+}
