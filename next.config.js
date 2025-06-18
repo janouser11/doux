@@ -4,6 +4,9 @@ const withPWA = require('next-pwa')({
   skipWaiting: true,
   // Only disable PWA in development if ENABLE_PWA is not explicitly set
   disable: process.env.NODE_ENV === 'development' && process.env.ENABLE_PWA !== 'true',
+  // Force clean registration to avoid "redundant" state
+  sw: 'sw.js',
+  scope: '/',
   runtimeCaching: [
     {
       urlPattern: /^https?.*$/,
@@ -16,6 +19,7 @@ const withPWA = require('next-pwa')({
       },
     },
   ],
+  buildExcludes: [/middleware-manifest.json$/],
 })
 
 /** @type {import('next').NextConfig} */

@@ -171,6 +171,8 @@ export function AppLayout({
                         height={32}
                         className="w-8 h-8 rounded-full object-cover"
                         unoptimized
+                        priority
+                        style={{ width: '32px', height: '32px' }}
                         onLoad={() => {
                           console.log('Header avatar image loaded successfully:', session.user.image);
                         }}
