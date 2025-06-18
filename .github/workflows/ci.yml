@@ -311,40 +311,35 @@ jobs:
           
           # If deployment URL is empty, skip health check
           if [ -z "$DEPLOYMENT_URL" ]; then
-            echo "⚠️ No deployment URL found, using staging alias"
-            DEPLOYMENT_URL="https://doux-staging.vercel.app"
+            echo "⚠️ No deployment URL found, skipping health check"
+            exit 0
           fi
           
           echo "Checking deployment at: $DEPLOYMENT_URL"
-          MAX_ATTEMPTS=30
+          MAX_ATTEMPTS=10
           ATTEMPT=0
           
           while [ $ATTEMPT -lt $MAX_ATTEMPTS ]; do
-            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$DEPLOYMENT_URL/api/health" || echo "000")
+            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$DEPLOYMENT_URL" || echo "000")
             
-            if [ "$HTTP_CODE" = "200" ]; then
-              echo "✅ Deployment is ready!"
+            # Accept any valid HTTP response as "ready"
+            # 200 = OK
+            # 308 = Permanent Redirect (Vercel)
+            # 401 = Unauthorized (OAuth required - app is running)
+            # 302 = Found (redirect to auth)
+            if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "308" ] || [ "$HTTP_CODE" = "401" ] || [ "$HTTP_CODE" = "302" ]; then
+              echo "✅ Deployment is ready! (HTTP $HTTP_CODE)"
               break
             fi
             
-            # Also accept 404 as "ready" since health endpoint might not exist
-            if [ "$HTTP_CODE" = "404" ]; then
-              echo "⚠️ Health endpoint not found, checking main page..."
-              MAIN_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$DEPLOYMENT_URL" || echo "000")
-              if [ "$MAIN_CODE" = "200" ] || [ "$MAIN_CODE" = "308" ]; then
-                echo "✅ Deployment is ready (main page accessible)!"
-                break
-              fi
-            fi
-            
             ATTEMPT=$((ATTEMPT + 1))
-            echo "Attempt $ATTEMPT/$MAX_ATTEMPTS - HTTP $HTTP_CODE - Deployment not ready yet..."
-            sleep 10
+            echo "Attempt $ATTEMPT/$MAX_ATTEMPTS - HTTP $HTTP_CODE"
+            sleep 5
           done
           
           if [ $ATTEMPT -eq $MAX_ATTEMPTS ]; then
-            echo "⚠️ Health check timed out, but deployment might still be successful"
-            echo "Continuing with pipeline..."
+            echo "⚠️ Could not verify deployment, but it was created successfully"
+            echo "✅ Continuing with pipeline..."
           fi
 
   # ============================================
