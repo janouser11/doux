@@ -64,14 +64,15 @@ jobs:
         env:
           NODE_ENV: test
 
+      - name: Run integration tests (Bug Fix Verification)
+        run: npm run test:integration
+        env:
+          NODE_ENV: test
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
 
-      # - name: Run integration tests
-      #   run: npm run test:integration
-      #   env:
-      #     NODE_ENV: test
-
+      # E2E tests commented out until staging environment is stable
       # - name: Run E2E tests
       #   run: npm run test:e2e
       #   env:

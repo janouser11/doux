@@ -1,6 +1,7 @@
 import { supabaseAdmin } from './supabase'
 import { Task, TasksResponse, SummaryStats } from '@/types'
 import { format, startOfDay, endOfDay, startOfWeek, endOfWeek } from 'date-fns'
+import { ACTIVE_STATUSES, getCurrentTasksParams, getTaskOrdering, QUERY_LIMITS } from './constants'
 
 export class TaskService {
   static async createTask(task: Omit<Task, 'id' | 'created_at' | 'updated_at'>, tenantId?: string): Promise<Task> {
@@ -74,7 +75,7 @@ export class TaskService {
     // This ensures "What tasks do I have?" never shows completed tasks
     let statusFilter = status
     if (!statusFilter && view !== 'all') {
-      statusFilter = ['inbox', 'active'] // Default to current tasks only
+      statusFilter = ACTIVE_STATUSES // Single source of truth for current tasks
     }
 
     // Apply view filters
@@ -86,7 +87,7 @@ export class TaskService {
       query = query.or(`due_date.gte.${startOfToday},due_date.lte.${endOfToday}`)
       // Also filter to current tasks for today view
       if (!statusFilter) {
-        statusFilter = ['inbox', 'active']
+        statusFilter = ACTIVE_STATUSES
       }
     } else if (view === 'week') {
       const today = new Date()
@@ -96,7 +97,7 @@ export class TaskService {
       query = query.or(`due_date.gte.${startOfWeekDate},due_date.lte.${endOfWeekDate}`)
       // Also filter to current tasks for week view
       if (!statusFilter) {
-        statusFilter = ['inbox', 'active']
+        statusFilter = ACTIVE_STATUSES
       }
     } else if (view === 'inbox') {
       query = query.eq('status', 'inbox')
@@ -219,12 +220,12 @@ export class TaskService {
     }
   }
 
-  static async getRecentTasks(limit: number = 5, tenantId?: string): Promise<Task[]> {
+  static async getRecentTasks(limit: number = QUERY_LIMITS.RECENT, tenantId?: string): Promise<Task[]> {
     let query = supabaseAdmin
       .from('tasks')
       .select('*')
       // CRITICAL FIX: Only show current tasks (inbox + active) for context
-      .in('status', ['inbox', 'active'])
+      .in('status', ACTIVE_STATUSES)
       .order('created_at', { ascending: true })
       .limit(limit)
 

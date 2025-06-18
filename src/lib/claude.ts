@@ -3,6 +3,7 @@ import { format } from 'date-fns'
 import { Task, TaskOperation } from '@/types'
 import { recordTestAPICall } from '@/test/utils/api-safety'
 import { checkAndDeductCredit } from './credits'
+import { ACTIVE_STATUSES, getCurrentTasksParams, QUERY_LIMITS } from './constants'
 
 const anthropic = new Anthropic({
   apiKey: process.env.CLAUDE_API_KEY!,
@@ -545,10 +546,7 @@ export function parseBasicKeywords(message: string | Array<{ role: 'user' | 'ass
       lowerMessage.includes('tasks')) {
     return {
       action: 'query',
-      query_params: { 
-        status: ['inbox', 'active'], // Show only current tasks
-        limit: 10 
-      },
+      query_params: getCurrentTasksParams(QUERY_LIMITS.CONTEXT)
     }
   }
 
