@@ -194,23 +194,40 @@ jobs:
       - name: Deploy to Vercel Preview
         run: |
           echo "🚀 Deploying to Vercel Staging..."
-          # Deploy to preview environment
-          vercel --token=${{ secrets.VERCEL_TOKEN }} --yes --force > deployment.log 2>&1
-          cat deployment.log
           
-          # Extract the preview URL from the output
-          PREVIEW_URL=$(cat deployment.log | grep -o 'https://[^[:space:]]*\.vercel\.app' | grep -v 'doux.today' | tail -1)
-          echo "Preview URL: $PREVIEW_URL"
+          # Install jq for JSON parsing
+          sudo apt-get update && sudo apt-get install -y jq
           
-          if [ -z "$PREVIEW_URL" ]; then
-            echo "❌ Failed to extract deployment URL"
-            cat deployment.log
+          # Deploy with JSON output for reliable URL extraction
+          echo "Starting deployment..."
+          vercel --token=${{ secrets.VERCEL_TOKEN }} --yes --force --json > deployment.json 2>&1 || {
+            echo "❌ Deployment failed"
+            cat deployment.json
             exit 1
+          }
+          
+          # Extract URL from JSON output
+          DEPLOYMENT_URL=$(cat deployment.json | jq -r '.url' 2>/dev/null)
+          
+          # If JSON parsing fails, try text extraction
+          if [ -z "$DEPLOYMENT_URL" ] || [ "$DEPLOYMENT_URL" = "null" ]; then
+            echo "JSON parsing failed, trying text extraction..."
+            DEPLOYMENT_URL=$(cat deployment.json | grep -o 'https://[^[:space:]]*\.vercel\.app' | grep -v 'doux.today' | head -1)
           fi
+          
+          # Ensure URL has https:// prefix
+          if [[ ! "$DEPLOYMENT_URL" =~ ^https:// ]]; then
+            DEPLOYMENT_URL="https://$DEPLOYMENT_URL"
+          fi
+          
+          echo "✅ Deployment URL: $DEPLOYMENT_URL"
           
           # Set up the staging alias
           echo "Setting up staging alias: doux-staging.vercel.app"
-          vercel alias set "$PREVIEW_URL" doux-staging.vercel.app --token=${{ secrets.VERCEL_TOKEN }} --scope=${{ secrets.VERCEL_ORG_ID }}
+          vercel alias set "$DEPLOYMENT_URL" doux-staging.vercel.app --token=${{ secrets.VERCEL_TOKEN }} --scope=${{ secrets.VERCEL_ORG_ID }} 2>&1 || {
+            echo "⚠️ Alias with scope failed, trying without scope..."
+            vercel alias "$DEPLOYMENT_URL" doux-staging.vercel.app --token=${{ secrets.VERCEL_TOKEN }} 2>&1
+          }
           
           echo "✅ Deployed to https://doux-staging.vercel.app"
 
