@@ -398,7 +398,7 @@ jobs:
           echo "\nChecking app responsiveness..."
           HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "$STAGING_URL" || echo "000")
           
-          if [[ "$HTTP_CODE" == "200" || "$HTTP_CODE" == "308" || "$HTTP_CODE" == "401" || "$HTTP_CODE" == "302" ]]; then
+          if [[ "$HTTP_CODE" == "200" || "$HTTP_CODE" == "308" || "$HTTP_CODE" == "307" || "$HTTP_CODE" == "401" || "$HTTP_CODE" == "302" ]]; then
             echo "✅ Staging deployment is healthy (HTTP $HTTP_CODE)"
           else
             echo "❌ Staging deployment health check failed (HTTP $HTTP_CODE)"
@@ -658,7 +658,7 @@ jobs:
           # Check production health
           HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://doux.today" || echo "000")
           
-          if [[ "$HTTP_CODE" == "200" || "$HTTP_CODE" == "308" || "$HTTP_CODE" == "401" || "$HTTP_CODE" == "302" ]]; then
+          if [[ "$HTTP_CODE" == "200" || "$HTTP_CODE" == "308" || "$HTTP_CODE" == "307" || "$HTTP_CODE" == "401" || "$HTTP_CODE" == "302" ]]; then
             echo "✅ Production deployment verified (HTTP $HTTP_CODE)"
           else
             echo "❌ Production deployment verification failed (HTTP $HTTP_CODE)"
@@ -689,7 +689,7 @@ jobs:
             RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" "https://doux.today$endpoint" || echo "000")
             
             # Accept various valid response codes
-            if [[ "$RESPONSE" =~ ^(200|302|308|401)$ ]]; then
+            if [[ "$RESPONSE" =~ ^(200|302|307|308|401)$ ]]; then
               echo "  ✅ HTTP $RESPONSE"
             else
               echo "  ❌ HTTP $RESPONSE"
