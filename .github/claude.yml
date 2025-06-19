@@ -1,0 +1,84 @@
+# Claude PR Review Configuration
+# This enables Claude to automatically review PRs
+
+# Enable automatic PR reviews
+pr_reviews:
+  enabled: true
+  
+  # Review triggers
+  triggers:
+    - opened
+    - synchronize
+    - ready_for_review
+  
+  # What to review
+  review_areas:
+    - code_quality
+    - bugs
+    - security
+    - performance
+    - best_practices
+    - documentation
+  
+  # Files to always review
+  include_patterns:
+    - "src/**/*.ts"
+    - "src/**/*.tsx"
+    - "src/**/*.js"
+    - "src/**/*.jsx"
+    - "*.json"
+    - "*.yml"
+    - "*.yaml"
+  
+  # Files to ignore
+  exclude_patterns:
+    - "*.md"
+    - "package-lock.json"
+    - "dist/**"
+    - "build/**"
+    - ".next/**"
+    - "*.test.ts"
+    - "*.test.tsx"
+    - "__tests__/**"
+  
+  # Review style
+  review_style:
+    tone: "helpful"
+    detail_level: "medium"
+    suggest_improvements: true
+    check_security: true
+    check_performance: true
+  
+  # Automatic approval conditions (optional)
+  auto_approve:
+    enabled: false
+    conditions:
+      - small_changes: true  # Less than 10 files
+      - documentation_only: true
+      - dependency_updates: false
+
+# Comments configuration
+comments:
+  # Enable Claude to respond to comments
+  enabled: true
+  
+  # Commands Claude responds to
+  commands:
+    - "@claude review"    # Trigger a review
+    - "@claude explain"   # Explain code
+    - "@claude suggest"   # Suggest improvements
+    - "@claude security"  # Security analysis
+    - "@claude test"      # Suggest tests
+
+# Security scanning
+security:
+  enabled: true
+  check_secrets: true
+  check_vulnerabilities: true
+  
+# Code quality
+code_quality:
+  enabled: true
+  check_complexity: true
+  check_duplication: true
+  suggest_refactoring: true
