@@ -118,6 +118,14 @@ jobs:
           
           if [ $FAILED -gt 0 ]; then
             echo "❌ Production smoke tests failed"
+            echo "🔄 Initiating rollback due to failed smoke tests..."
+            
+            # Rollback to previous deployment
+            if [[ "${{ steps.deploy.outputs.current-prod-deployment }}" != "none" ]]; then
+              vercel rollback ${{ steps.deploy.outputs.current-prod-deployment }} --token=${{ secrets.VERCEL_TOKEN }} --yes
+              echo "✅ Rolled back to previous deployment"
+            fi
+            
             exit 1
           fi
           
