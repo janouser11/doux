@@ -1,0 +1,90 @@
+name: PR Deployment Preview
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches: [main]
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  deploy-preview:
+    name: Deploy PR Preview
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+        
+      - name: Deploy to Preview
+        id: deploy
+        run: |
+          echo "🚀 Deploying PR preview..."
+          
+          # Deploy preview
+          OUTPUT=$(vercel --token=${{ secrets.VERCEL_TOKEN }} --yes 2>&1)
+          DEPLOYMENT_EXIT_CODE=$?
+          
+          echo "$OUTPUT"
+          
+          if [ $DEPLOYMENT_EXIT_CODE -ne 0 ]; then
+            echo "❌ Preview deployment failed"
+            exit 1
+          fi
+          
+          # Extract preview URL
+          PREVIEW_URL=$(echo "$OUTPUT" | grep -o 'https://[^[:space:]]*\.vercel\.app' | tail -1)
+          echo "preview-url=$PREVIEW_URL" >> $GITHUB_OUTPUT
+          
+          echo "✅ Preview deployed: $PREVIEW_URL"
+          
+      - name: Comment on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const preview_url = '${{ steps.deploy.outputs.preview-url }}';
+            const comment = `### 🚀 Deployment Preview Ready!
+            
+            | Environment | URL | Status |
+            |-------------|-----|--------|
+            | Preview | ${preview_url} | ✅ Ready |
+            | Staging | https://doux-staging.vercel.app | ⏳ Deploys on merge |
+            | Production | https://doux.today | 🔒 Deploys after PR approval + merge |
+            
+            **Next Steps:**
+            1. Review changes in preview environment
+            2. Approve PR when ready
+            3. Merge to deploy to staging → production automatically`;
+            
+            // Find and update existing comment or create new one
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            
+            const botComment = comments.find(comment => 
+              comment.user.type === 'Bot' && 
+              comment.body.includes('Deployment Preview Ready')
+            );
+            
+            if (botComment) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: botComment.id,
+                body: comment
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: comment
+              });
+            }

@@ -6,10 +6,20 @@ This repository uses a progressive deployment pipeline that automatically promot
 
 **Status**: ✅ Progressive deployment is now active!
 
+## 🔐 Production Approval Process
+
+Since this is a private repository with GitHub Pro, we use a **manual workflow trigger** for production deployments:
+
+1. **Push to main** → Auto-deploys to staging
+2. **All tests pass** → Production deployment ready notification
+3. **Manual trigger** → Deploy to production (requires typing "DEPLOY")
+
+This ensures production deployments only happen when you explicitly choose to deploy!
+
 ## Deployment Flow
 
 ```
-Feature Branch → Main Branch → Staging (Auto) → Production (Manual Approval)
+Feature Branch → Main Branch → Staging (Auto) → Production (Manual Trigger)
 ```
 
 ### 1. Feature Development
@@ -35,9 +45,10 @@ Feature Branch → Main Branch → Staging (Auto) → Production (Manual Approva
   - E2E critical path tests
 - All tests must pass before production deployment is allowed
 
-### 4. Production Deployment (Manual Approval)
-- After staging validation passes, production deployment awaits approval
-- Go to [GitHub Actions](https://github.com/janouser11/doux/actions) to approve
+### 4. Production Deployment (Manual Trigger)
+- After staging validation passes, you'll see a "Production Ready" notification
+- Go to [Actions → Deploy to Production](https://github.com/janouser11/doux/actions/workflows/deploy-production.yml)
+- Click "Run workflow" and type `DEPLOY` to confirm
 - Production URL: `https://doux.today`
 - Automatic rollback on deployment failure
 

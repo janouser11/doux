@@ -1,0 +1,144 @@
+name: Deploy to Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_deployment:
+        description: 'Type "DEPLOY" to confirm production deployment'
+        required: true
+        type: string
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  validate-and-deploy:
+    name: Validate and Deploy to Production
+    runs-on: ubuntu-latest
+    if: github.event.inputs.confirm_deployment == 'DEPLOY'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Validate staging is healthy
+        run: |
+          echo "🔍 Checking staging environment health..."
+          
+          # Check staging health endpoint
+          HEALTH_RESPONSE=$(curl -s https://doux-staging.vercel.app/api/health || echo '{"status":"error"}')
+          echo "Staging health response: $HEALTH_RESPONSE"
+          
+          # Check basic staging availability
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" https://doux-staging.vercel.app || echo "000")
+          
+          if [[ "$HTTP_CODE" == "200" || "$HTTP_CODE" == "308" || "$HTTP_CODE" == "307" || "$HTTP_CODE" == "401" || "$HTTP_CODE" == "302" ]]; then
+            echo "✅ Staging is healthy (HTTP $HTTP_CODE)"
+          else
+            echo "❌ Staging is not healthy (HTTP $HTTP_CODE). Aborting production deployment."
+            exit 1
+          fi
+      
+      - name: Setup deployment environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+      
+      - name: Deploy to Production
+        id: deploy
+        run: |
+          echo "🚀 Deploying to production..."
+          
+          # Store current production deployment for potential rollback
+          CURRENT_PROD=$(vercel ls --token=${{ secrets.VERCEL_TOKEN }} --prod | grep "Production" | head -1 | awk '{print $1}' || echo "none")
+          echo "current-prod-deployment=$CURRENT_PROD" >> $GITHUB_OUTPUT
+          
+          # Deploy to production
+          OUTPUT=$(vercel --prod --token=${{ secrets.VERCEL_TOKEN }} --yes 2>&1)
+          DEPLOYMENT_EXIT_CODE=$?
+          
+          echo "$OUTPUT"
+          
+          if [ $DEPLOYMENT_EXIT_CODE -ne 0 ]; then
+            echo "❌ Production deployment failed"
+            exit 1
+          fi
+          
+          echo "✅ Production deployment initiated"
+      
+      - name: Verify production deployment
+        run: |
+          echo "✅ Waiting for deployment to stabilize..."
+          sleep 45
+          
+          echo "🔍 Running production health check..."
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://doux.today" || echo "000")
+          
+          if [[ "$HTTP_CODE" == "200" || "$HTTP_CODE" == "308" || "$HTTP_CODE" == "307" || "$HTTP_CODE" == "401" || "$HTTP_CODE" == "302" ]]; then
+            echo "✅ Production deployment verified (HTTP $HTTP_CODE)"
+          else
+            echo "❌ Production deployment verification failed (HTTP $HTTP_CODE)"
+            echo "🔄 Initiating rollback..."
+            
+            # Rollback if we have a previous deployment
+            if [[ "${{ steps.deploy.outputs.current-prod-deployment }}" != "none" ]]; then
+              vercel rollback ${{ steps.deploy.outputs.current-prod-deployment }} --token=${{ secrets.VERCEL_TOKEN }} --yes
+              echo "✅ Rolled back to previous deployment"
+            fi
+            
+            exit 1
+          fi
+      
+      - name: Run production smoke tests
+        run: |
+          echo "🔥 Running production smoke tests..."
+          
+          # Test critical endpoints
+          CRITICAL_ENDPOINTS=(
+            "/"
+            "/api/health"
+          )
+          
+          FAILED=0
+          for endpoint in "${CRITICAL_ENDPOINTS[@]}"; do
+            echo "Testing $endpoint..."
+            RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" "https://doux.today$endpoint" || echo "000")
+            
+            if [[ "$RESPONSE" =~ ^(200|302|307|308|401)$ ]]; then
+              echo "  ✅ HTTP $RESPONSE"
+            else
+              echo "  ❌ HTTP $RESPONSE"
+              FAILED=$((FAILED + 1))
+            fi
+          done
+          
+          if [ $FAILED -gt 0 ]; then
+            echo "❌ Production smoke tests failed"
+            exit 1
+          fi
+          
+          echo "✅ All production smoke tests passed!"
+      
+      - name: Deployment summary
+        if: always()
+        run: |
+          echo ""
+          echo "═══════════════════════════════════════════════════════════════"
+          if [ ${{ job.status }} == 'success' ]; then
+            echo "✅ PRODUCTION DEPLOYMENT SUCCESSFUL"
+            echo ""
+            echo "🌐 Live at: https://doux.today"
+            echo "📅 Deployed at: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            echo "👤 Deployed by: ${{ github.actor }}"
+            echo "📦 Commit: ${{ github.sha }}"
+          else
+            echo "❌ PRODUCTION DEPLOYMENT FAILED"
+            echo ""
+            echo "Please check the logs above for details."
+            echo "If a rollback was performed, the previous version is now live."
+          fi
+          echo "═══════════════════════════════════════════════════════════════"
