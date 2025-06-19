@@ -5,14 +5,6 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
-  # Manual trigger for production deployment
-  workflow_dispatch:
-    inputs:
-      deploy_to_production:
-        description: 'Deploy to production?'
-        required: true
-        type: boolean
-        default: false
 
 env:
   NODE_VERSION: '18'
@@ -611,107 +603,6 @@ jobs:
           See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for details." \
             --latest
 
-  deploy-production:
-    name: Deploy to Production
-    runs-on: ubuntu-latest
-    needs: [build, version, staging-gate]
-    # Only run on manual trigger with confirmation
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_to_production == 'true'
-    environment:
-      name: production
-      url: https://doux.today
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          
-      - name: Install Vercel CLI
-        run: npm install -g vercel@latest
-        
-      - name: Deploy to Vercel Production
-        id: deploy-prod
-        run: |
-          echo "🚀 Deploying to Vercel Production..."
-          
-          # Store current production deployment for potential rollback
-          CURRENT_PROD=$(vercel ls --token=${{ secrets.VERCEL_TOKEN }} --prod | grep "Production" | head -1 | awk '{print $1}' || echo "none")
-          echo "current-prod-deployment=$CURRENT_PROD" >> $GITHUB_OUTPUT
-          
-          # Deploy to production
-          OUTPUT=$(vercel --token=${{ secrets.VERCEL_TOKEN }} --prod --yes 2>&1)
-          DEPLOYMENT_EXIT_CODE=$?
-          
-          echo "$OUTPUT"
-          
-          if [ $DEPLOYMENT_EXIT_CODE -ne 0 ]; then
-            echo "❌ Production deployment failed"
-            exit 1
-          fi
-          
-          # Extract production URL
-          PROD_URL=$(echo "$OUTPUT" | grep -o 'https://[^[:space:]]*' | grep -E '(vercel\.app|doux\.today)' | tail -1)
-          echo "production-url=$PROD_URL" >> $GITHUB_OUTPUT
-          
-          echo "✅ Deployed to production: https://doux.today"
-          
-      - name: Verify production deployment
-        run: |
-          echo "🏥 Verifying production deployment..."
-          sleep 30  # Wait for deployment to stabilize
-          
-          # Check production health
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://doux.today" || echo "000")
-          
-          if [[ "$HTTP_CODE" == "200" || "$HTTP_CODE" == "308" || "$HTTP_CODE" == "307" || "$HTTP_CODE" == "401" || "$HTTP_CODE" == "302" ]]; then
-            echo "✅ Production deployment verified (HTTP $HTTP_CODE)"
-          else
-            echo "❌ Production deployment verification failed (HTTP $HTTP_CODE)"
-            echo "🔄 Initiating automatic rollback..."
-            
-            # Rollback to previous production deployment
-            if [[ "${{ steps.deploy-prod.outputs.current-prod-deployment }}" != "none" ]]; then
-              vercel rollback ${{ steps.deploy-prod.outputs.current-prod-deployment }} --token=${{ secrets.VERCEL_TOKEN }} --yes
-              echo "✅ Rolled back to previous deployment"
-            fi
-            
-            exit 1
-          fi
-          
-      - name: Run production smoke tests
-        run: |
-          echo "🔥 Running production smoke tests..."
-          
-          # Test critical user flows
-          CRITICAL_ENDPOINTS=(
-            "/"
-            "/api/health"
-          )
-          
-          FAILED=0
-          for endpoint in "${CRITICAL_ENDPOINTS[@]}"; do
-            echo "Testing $endpoint..."
-            RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" "https://doux.today$endpoint" || echo "000")
-            
-            # Accept various valid response codes
-            if [[ "$RESPONSE" =~ ^(200|302|307|308|401)$ ]]; then
-              echo "  ✅ HTTP $RESPONSE"
-            else
-              echo "  ❌ HTTP $RESPONSE"
-              FAILED=$((FAILED + 1))
-            fi
-          done
-          
-          if [ $FAILED -gt 0 ]; then
-            echo "❌ Production smoke tests failed"
-            exit 1
-          fi
-          
-          echo "✅ All production smoke tests passed"
 
   # Production ready notification - runs after staging succeeds
   production-ready-notification:
@@ -729,13 +620,10 @@ jobs:
           echo "═══════════════════════════════════════════════════════════════"
           echo ""
           echo "To deploy to production:"
-          echo "1. Go to: https://github.com/${{ github.repository }}/actions/workflows/ci.yml"
+          echo "1. Go to: https://github.com/${{ github.repository }}/actions/workflows/deploy-production.yml"
           echo "2. Click 'Run workflow' button"
-          echo "3. Select 'Deploy to production?' checkbox"
-          echo "4. Click 'Run workflow'"
-          echo ""
-          echo "OR use the dedicated production deployment workflow:"
-          echo "https://github.com/${{ github.repository }}/actions/workflows/deploy-production.yml"
+          echo "3. Type 'DEPLOY' in the confirmation field"
+          echo "4. Click green 'Run workflow' button"
           echo ""
           echo "Staging URL: https://doux-staging.vercel.app"
           echo "Production URL: https://doux.today"
