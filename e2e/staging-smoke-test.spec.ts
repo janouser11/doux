@@ -10,7 +10,7 @@
 import { test, expect } from '@playwright/test'
 
 // Staging environment configuration
-const STAGING_URL = process.env.STAGING_URL || 'https://doux-qcinum66a-janouser11s-projects.vercel.app'
+const STAGING_URL = process.env.STAGING_URL || 'https://doux-staging.vercel.app'
 const STAGING_PASSWORD = process.env.STAGING_PASSWORD || process.env.SITE_PASSWORD
 
 test.describe.skip('Staging Environment - Critical Path', () => {

@@ -6,6 +6,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions, requireAuthentication } from '@/lib/auth-nextauth';
 import { supabaseAdmin } from '@/lib/supabase';
 import { v4 as uuidv4 } from 'uuid';
+import { getCreditStatus } from '@/lib/credits';
 
 export async function POST(request: NextRequest) {
   // Get session from NextAuth
@@ -405,6 +406,14 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Get updated credit status after API call
+    let creditStatus;
+    try {
+      creditStatus = await getCreditStatus(tenantId);
+    } catch (error) {
+      console.error('Failed to get credit status:', error);
+    }
+
     const response: ChatResponse = {
       response: finalResponse,
       operation: {
@@ -415,6 +424,13 @@ export async function POST(request: NextRequest) {
       conversation_id: conversationId,
       message_count: currentConversation?.message_count || 1,
       conversation_title: currentConversation?.title,
+      credit_status: creditStatus
+        ? {
+            current_usage: creditStatus.current_usage,
+            limit: creditStatus.limit,
+            remaining: creditStatus.remaining,
+          }
+        : undefined,
     };
 
     return NextResponse.json(response);

@@ -14,6 +14,7 @@ import {
   MessageSquarePlus,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { apiCallEvent, API_CALL_EVENT } from '@/contexts/ApiCountContext';
 
 interface ChatInterfaceProps {
   className?: string;
@@ -131,6 +132,11 @@ export const ChatInterface = memo(function ChatInterface({
         }
         if (data.conversation_title) {
           setConversationTitle(data.conversation_title);
+        }
+
+        // Emit API call event for counter update if credit was used
+        if (data.credit_status) {
+          apiCallEvent.dispatchEvent(new Event(API_CALL_EVENT));
         }
 
         const assistantMessage: ChatMessage = {

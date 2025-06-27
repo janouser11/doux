@@ -65,6 +65,13 @@ npm run dev:test     # Start test server on port 3001
 npm run deploy       # Automated deployment: dev → CI/CD → main → production
 ```
 
+**Deployment URLs:**
+- **Production**: https://doux.today (deployed from main branch via manual workflow)
+- **Staging/Preview**: https://doux-staging.vercel.app (auto-deployed from main branch)
+- **PR Previews**: Auto-generated URLs for each pull request
+
+**IMPORTANT**: The staging alias `doux-staging.vercel.app` is automatically set in the CI pipeline when deploying to main branch. This is configured in `.github/workflows/ci.yml` (line 311). DO NOT modify or remove this alias configuration.
+
 **Git Workflow:**
 
 ```bash
@@ -155,11 +162,12 @@ npm run git:status          # Show workflow status and available commands
 - **Client ID**: `783838980025-cpellr9ho354tgivu29qqbua3r5fsrrf.apps.googleusercontent.com`
 - **Authorized Origins**: 
   - Production: `https://doux.today`
-  - Staging: `https://doux-qcinum66a-janouser11s-projects.vercel.app`
+  - Staging: `https://doux-staging.vercel.app`
 - **Redirect URIs**:
   - Production: `https://doux.today/api/auth/callback/google`
-  - Staging: `https://doux-qcinum66a-janouser11s-projects.vercel.app/api/auth/callback/google`
+  - Staging: `https://doux-staging.vercel.app/api/auth/callback/google`
 - **Environment Variables**: All OAuth credentials configured in both Production and Preview environments on Vercel
+- **IMPORTANT**: The staging URL must be added to Google Cloud Console OAuth client configuration
 
 ## Testing Strategy
 

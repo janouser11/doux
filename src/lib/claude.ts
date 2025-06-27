@@ -314,14 +314,14 @@ export async function processMessage(
         const creditResult = await checkAndDeductCredit(tenantId, 'claude_api_call');
         if (!creditResult.allowed) {
           return {
-            message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily requests. Please try again tomorrow or upgrade your plan.`,
+            message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily credits. Please try again tomorrow or upgrade your plan.`,
           };
         }
       } catch (error) {
         console.error('Daily request limit check failed:', error);
         return {
           message:
-            'Sorry, there was an issue checking your daily request usage. Please try again later.',
+            'Sorry, there was an issue checking your daily credit usage. Please try again later.',
         };
       }
     }
