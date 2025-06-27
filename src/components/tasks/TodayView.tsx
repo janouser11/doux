@@ -3,7 +3,7 @@
 import { Task, ChatMessage } from '@/types';
 import { TaskList } from './TaskList';
 import { ChatInterface } from '@/components/chat/ChatInterface';
-import { format } from 'date-fns';
+import { format, isToday } from 'date-fns';
 import { useState, useEffect, useCallback, startTransition } from 'react';
 
 interface TodayViewProps {
@@ -20,7 +20,10 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
   const activeTasks = tasks.filter(
     (task) => task.status !== 'completed' && task.status !== 'archived'
   );
-  const completedToday = tasks.filter((task) => task.status === 'completed');
+  const completedToday = tasks.filter(
+    (task) =>
+      task.status === 'completed' && task.completed_at && isToday(new Date(task.completed_at))
+  );
 
   const loadTasks = useCallback(async () => {
     try {

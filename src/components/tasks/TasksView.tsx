@@ -6,7 +6,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { format } from 'date-fns';
+import { format, isToday } from 'date-fns';
 import { Task } from '@/types';
 import { TaskList } from './TaskList';
 import { ClipboardList } from 'lucide-react';
@@ -140,7 +140,10 @@ export function TasksView({
   const activeTasks = tasks.filter(
     (task) => task.status !== 'completed' && task.status !== 'archived'
   );
-  const completedToday = tasks.filter((task) => task.status === 'completed');
+  const completedToday = tasks.filter(
+    (task) =>
+      task.status === 'completed' && task.completed_at && isToday(new Date(task.completed_at))
+  );
 
   return (
     <div className={`bg-transparent h-full flex flex-col overflow-hidden ${className}`}>
