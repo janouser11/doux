@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionFromCookie } from '@/lib/auth';
 import { createClient } from '@supabase/supabase-js';
+import { getCustomerPortalUrl } from '@/lib/lemonsqueezy';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -34,30 +35,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No active subscription found' }, { status: 400 });
     }
 
-    // Create a customer portal URL with LemonSqueezy
-    const response = await fetch(
-      `https://api.lemonsqueezy.com/v1/customers/${subscription.customer_id}/portal`,
-      {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${process.env.LEMONSQUEEZY_API_KEY}`,
-          'Content-Type': 'application/json',
-        },
-      }
-    );
+    // Get customer portal URL using the helper function
+    const portalUrl = await getCustomerPortalUrl(subscription.customer_id);
 
-    if (!response.ok) {
-      console.error('Failed to create customer portal:', await response.text());
-      return NextResponse.json(
-        { error: 'Failed to create customer portal session' },
-        { status: 500 }
-      );
+    if (!portalUrl) {
+      return NextResponse.json({ error: 'Failed to get customer portal URL' }, { status: 500 });
     }
 
-    const data = await response.json();
-
     return NextResponse.json({
-      updateUrl: data.data.attributes.url,
+      updateUrl: portalUrl,
     });
   } catch (error) {
     console.error('Update payment error:', error);

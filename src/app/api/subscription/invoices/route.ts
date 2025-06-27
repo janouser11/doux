@@ -55,12 +55,16 @@ export async function GET(req: NextRequest) {
     // Format invoices for frontend
     const formattedInvoices = invoices.map((invoice) => ({
       id: invoice.id,
-      amount: invoice.attributes.total_formatted,
-      status: invoice.attributes.status_formatted,
-      date: invoice.attributes.created_at,
-      invoiceUrl: invoice.attributes.urls.invoice_url,
-      cardBrand: invoice.attributes.card_brand,
-      cardLastFour: invoice.attributes.card_last_four,
+      amount: invoice.attributes.total, // Use numeric value
+      currency: invoice.attributes.currency,
+      status: invoice.attributes.status,
+      created_at: invoice.attributes.created_at,
+      invoice_url: invoice.attributes.urls.invoice_url,
+      // Additional fields for display
+      amount_formatted: invoice.attributes.total_formatted,
+      status_formatted: invoice.attributes.status_formatted,
+      card_brand: invoice.attributes.card_brand,
+      card_last_four: invoice.attributes.card_last_four,
       refunded: invoice.attributes.refunded,
     }));
 

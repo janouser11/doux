@@ -15,7 +15,7 @@ const supabase = createClient(
   }
 );
 
-export async function DELETE(req: NextRequest) {
+export async function POST(req: NextRequest) {
   try {
     // Verify user is authenticated
     const session = await getSessionFromCookie();
