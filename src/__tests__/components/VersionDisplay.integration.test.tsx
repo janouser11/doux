@@ -53,8 +53,8 @@ describe('TDD Test Suite 1: Version Display', () => {
         </SessionProvider>
       );
 
-      // Version should be displayed with environment suffix
-      const versionText = screen.getByText(/v10\.0 Beta \(\w+\)/);
+      // Version should be displayed without environment suffix
+      const versionText = screen.getByText('v10.0 Beta');
       expect(versionText).toBeInTheDocument();
 
       // Should have proper badge styling
