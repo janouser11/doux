@@ -225,7 +225,7 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
                       </div>
                     </div>
 
-                    {/* Daily Requests Section - Always visible in dropdown */}
+                    {/* Credits Section - Always visible in dropdown */}
                     <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700">
                       <div className="flex items-center space-x-2 text-sm">
                         <CreditCard className="w-4 h-4 text-gray-500 dark:text-gray-400" />

@@ -1,7 +1,7 @@
 'use client';
 
 import { Task } from '@/types';
-import { TaskCard } from './TaskCard';
+import { TaskCardOptimistic } from './TaskCardOptimistic';
 import { useState, useMemo, memo, useCallback } from 'react';
 import { isToday, isPast } from 'date-fns';
 import {
@@ -17,8 +17,8 @@ import { parseLocalDate } from '@/lib/date-utils';
 
 interface TaskListProps {
   tasks: Task[];
-  onUpdate: (id: string, updates: Partial<Task>) => void;
-  onDelete: (id: string) => void;
+  onUpdate: (id: string, updates: Partial<Task>) => void | Promise<void>;
+  onDelete: (id: string) => void | Promise<void>;
   showCompleted?: boolean;
   showAllDoneMessage?: boolean;
 }
@@ -96,7 +96,9 @@ export const TaskList = memo(function TaskList({
           </div>
           <div className="space-y-3">
             {groupedTasks.overdue.map((task) => (
-              <TaskCard key={task.id} task={task} onUpdate={onUpdate} onDelete={onDelete} />
+              <div key={task.id} className="transition-all duration-500">
+                <TaskCardOptimistic task={task} onUpdate={onUpdate} onDelete={onDelete} />
+              </div>
             ))}
           </div>
         </section>
@@ -111,7 +113,9 @@ export const TaskList = memo(function TaskList({
           </h2>
           <div className="space-y-3">
             {groupedTasks.urgent.map((task) => (
-              <TaskCard key={task.id} task={task} onUpdate={onUpdate} onDelete={onDelete} />
+              <div key={task.id} className="transition-all duration-500">
+                <TaskCardOptimistic task={task} onUpdate={onUpdate} onDelete={onDelete} />
+              </div>
             ))}
           </div>
         </section>
@@ -126,7 +130,9 @@ export const TaskList = memo(function TaskList({
           </h2>
           <div className="space-y-3">
             {groupedTasks.high.map((task) => (
-              <TaskCard key={task.id} task={task} onUpdate={onUpdate} onDelete={onDelete} />
+              <div key={task.id} className="transition-all duration-500">
+                <TaskCardOptimistic task={task} onUpdate={onUpdate} onDelete={onDelete} />
+              </div>
             ))}
           </div>
         </section>
@@ -140,7 +146,9 @@ export const TaskList = memo(function TaskList({
           </h2>
           <div className="space-y-3">
             {groupedTasks.normal.map((task) => (
-              <TaskCard key={task.id} task={task} onUpdate={onUpdate} onDelete={onDelete} />
+              <div key={task.id} className="transition-all duration-500">
+                <TaskCardOptimistic task={task} onUpdate={onUpdate} onDelete={onDelete} />
+              </div>
             ))}
           </div>
         </section>
@@ -164,7 +172,9 @@ export const TaskList = memo(function TaskList({
           {completedExpanded && (
             <div className="space-y-3 opacity-75">
               {groupedTasks.completed.map((task) => (
-                <TaskCard key={task.id} task={task} onUpdate={onUpdate} onDelete={onDelete} />
+                <div key={task.id} className="transition-all duration-500">
+                  <TaskCardOptimistic task={task} onUpdate={onUpdate} onDelete={onDelete} />
+                </div>
               ))}
             </div>
           )}
