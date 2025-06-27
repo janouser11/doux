@@ -107,6 +107,7 @@ export async function POST(request: NextRequest) {
     let allAffectedTasks: Task[] = [];
     let finalResponse = '';
     let lastToolUseId: string | undefined;
+    let allOperationTypes: Set<string> = new Set();
 
     while (iteration < MAX_ITERATIONS) {
       iteration++;
@@ -168,6 +169,7 @@ export async function POST(request: NextRequest) {
       // Execute the operation
       if (operation) {
         operationType = operation.action as any;
+        allOperationTypes.add(operationType);
 
         try {
           switch (operation.action) {
@@ -414,10 +416,20 @@ export async function POST(request: NextRequest) {
       console.error('Failed to get credit status:', error);
     }
 
+    // Determine the primary operation type based on what was actually performed
+    let primaryOperationType: 'create' | 'update' | 'delete' | 'query' | 'none' = 'none';
+    if (allOperationTypes.size > 0) {
+      // Priority: create > update > delete > query
+      if (allOperationTypes.has('create')) primaryOperationType = 'create';
+      else if (allOperationTypes.has('update')) primaryOperationType = 'update';
+      else if (allOperationTypes.has('delete')) primaryOperationType = 'delete';
+      else if (allOperationTypes.has('query')) primaryOperationType = 'query';
+    }
+
     const response: ChatResponse = {
       response: finalResponse,
       operation: {
-        type: allAffectedTasks.length > 0 ? 'create' : 'none', // Simplified for now
+        type: primaryOperationType,
         affected_tasks: allAffectedTasks,
         count: allAffectedTasks.length,
       },

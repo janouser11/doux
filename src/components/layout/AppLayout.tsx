@@ -85,28 +85,24 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
               {/* Version - Always visible, styled for each breakpoint */}
               <span className="inline-flex px-1.5 py-0.5 sm:px-2 text-xs font-medium bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full">
                 {(() => {
-                  // Get version from env var, or fallback to package.json version
-                  let version = process.env.NEXT_PUBLIC_APP_VERSION;
-
-                  // In development/test, fallback to package.json if env var not set
-                  if (
-                    !version &&
-                    (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test')
-                  ) {
-                    try {
-                      // This will be replaced at build time with the actual version
-                      version = require('../../../package.json').version;
-                    } catch {
-                      version = '1.0.0';
-                    }
-                  } else if (!version) {
-                    version = '1.0.0'; // Final fallback
+                  // Always use package.json as single source of truth
+                  let version = '1.0.0';
+                  try {
+                    version = require('../../../package.json').version;
+                  } catch {
+                    // Fallback if package.json can't be read
                   }
 
-                  return formatVersionForDisplay(
-                    version || '1.0.0',
-                    process.env.NODE_ENV || 'production'
-                  );
+                  // Add environment suffix for clarity
+                  const env = process.env.NODE_ENV || 'production';
+                  const envMap = {
+                    development: 'dev',
+                    test: 'test',
+                    production: process.env.VERCEL_ENV === 'preview' ? 'staging' : 'prod',
+                  };
+                  const envSuffix = envMap[env] || 'prod';
+
+                  return `${formatVersionForDisplay(version, env)} (${envSuffix})`;
                 })()}
               </span>
             </div>

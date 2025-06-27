@@ -20,7 +20,10 @@ export function useTasks() {
         credentials: 'include', // Ensure cookies are sent
         headers: {
           'Cache-Control': 'no-cache',
+          Pragma: 'no-cache',
         },
+        // Force fresh data
+        cache: 'no-store',
       });
 
       if (!response.ok) {

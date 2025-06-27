@@ -100,7 +100,7 @@ export function ChatInput({
               onChange={(e) => setMessage(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={placeholder}
-              disabled={isLoading}
+              disabled={false}
               rows={1}
               className="w-full resize-none pl-7 pr-6 py-5 md:pl-8 md:pr-7 md:py-6 rounded-2xl border bg-gray-800 text-gray-100 text-sm
                        min-h-[68px] md:min-h-[88px] max-h-[120px] md:max-h-[150px] placeholder:text-gray-500 border-gray-700 overflow-y-auto
