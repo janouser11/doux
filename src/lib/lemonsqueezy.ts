@@ -4,11 +4,12 @@
 
 const LEMONSQUEEZY_API_URL = 'https://api.lemonsqueezy.com/v1';
 
-interface LemonSqueezyHeaders {
+type LemonSqueezyHeaders = {
   Accept: string;
   'Content-Type': string;
   Authorization: string;
-}
+  [key: string]: string;
+};
 
 export function getHeaders(): LemonSqueezyHeaders {
   if (!process.env.LEMONSQUEEZY_API_KEY) {

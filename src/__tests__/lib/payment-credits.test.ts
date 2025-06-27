@@ -5,17 +5,21 @@ import {
   initializeUserCredits,
 } from '@/lib/payment-credits';
 
-// Mock the entire payment-credits module to avoid supabase initialization
-jest.mock('@/lib/payment-credits', () => {
-  const originalModule = jest.requireActual('@/lib/payment-credits');
-  return {
-    ...originalModule,
-    checkCredits: jest.fn(),
-    useCredit: jest.fn(),
-    getSubscriptionStatus: jest.fn(),
-    initializeUserCredits: jest.fn(),
-  };
-});
+// Mock supabase
+jest.mock('@supabase/supabase-js', () => ({
+  createClient: jest.fn(() => ({
+    rpc: jest.fn(),
+    from: jest.fn(() => ({
+      select: jest.fn(() => ({
+        eq: jest.fn(() => ({
+          single: jest.fn(),
+        })),
+      })),
+    })),
+  })),
+}));
+
+const { createClient } = require('@supabase/supabase-js');
 
 describe('Payment Credits Library', () => {
   let mockSupabase: any;

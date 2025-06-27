@@ -223,6 +223,14 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
                     </div>
 
                     {/* Actions */}
+                    <a
+                      href="/billing"
+                      onClick={() => setShowUserDropdown(false)}
+                      className="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <CreditCard className="w-4 h-4" />
+                      <span>Billing & Subscription</span>
+                    </a>
                     <button
                       onClick={() => {
                         signOut({ callbackUrl: '/auth/signin' });

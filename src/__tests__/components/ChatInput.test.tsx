@@ -104,8 +104,8 @@ describe('ChatInput', () => {
     const textarea = screen.getByRole('textbox');
     const submitButton = screen.getByRole('button', { name: /send/i });
 
-    // Input should remain enabled to allow typing while sending
-    expect(textarea).not.toBeDisabled();
+    // Input should be disabled when loading
+    expect(textarea).toBeDisabled();
     // Submit button should be disabled when loading
     expect(submitButton).toBeDisabled();
   });

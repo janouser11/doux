@@ -28,7 +28,7 @@ export async function DELETE(req: NextRequest) {
     // Get user's subscription ID
     const { data: userCredits, error: fetchError } = await supabase
       .from('user_credits')
-      .select('subscription_id, subscription_status')
+      .select('subscription_id, subscription_status, subscription_end_date')
       .eq('user_id', userId)
       .single();
 
@@ -81,7 +81,7 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({
       message: 'Subscription cancelled successfully',
-      endsAt: userCredits.subscription_expires_at || 'end of billing period',
+      endsAt: userCredits.subscription_end_date || 'end of billing period',
     });
   } catch (error) {
     console.error('Subscription cancellation error:', error);
