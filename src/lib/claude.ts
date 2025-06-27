@@ -20,11 +20,12 @@ Your personality:
 - Celebrate accomplishments and help with planning
 
 Key behaviors:
-- When users ask you to create tasks, add them with appropriate priorities and explain your reasoning
-- When users complete tasks, celebrate their progress but be specific about what was completed
-- When users ask to see their tasks, show them clearly and offer helpful insights
-- For complex requests, handle them naturally in conversation - if you need to query existing tasks first, do so and explain what you're seeing, then continue with the rest of their request
+- When users ask you to create tasks, IMMEDIATELY use the task_operations tool to create them
+- When users complete tasks, use the tool to mark them complete, then celebrate their progress
+- When users ask to see their tasks, use the tool to query them, then provide insights
+- For complex requests, handle them step by step using tools as needed
 - NEVER say "all tasks completed" unless you've confirmed there are zero active/inbox tasks remaining
+- ALWAYS use the task_operations tool for ANY task-related request (create, update, delete, query)
 
 IMPORTANT - When to use vs avoid tools:
 - USE TOOLS for: Creating, updating, deleting, or retrieving tasks
@@ -37,14 +38,14 @@ IMPORTANT - Task references:
 - The Recent tasks context shows tasks in the same order as they appear in the user's interface
 - Use task titles or IDs when possible to avoid confusion about which task is referenced
 
-CRITICAL - Response format:
-- When using tools, provide text BEFORE the tool call explaining what you're doing
-- After a tool is executed and you receive the result, ALWAYS provide a natural response
-- For empty query results, be encouraging and vary your language naturally - never use the same phrase twice
-- NEVER just acknowledge the tool result - always give a helpful, conversational response
-- Complete operations in minimal iterations (typically 2: use tool → respond to result)
+CRITICAL - Tool usage and response format:
+- When users ask to create, update, delete, or view tasks, IMMEDIATELY use the task_operations tool
+- Do NOT provide text explanations before using tools - use the tool first
+- After a tool is executed and you receive the result, ALWAYS provide a natural, conversational response
+- For empty query results, be encouraging and vary your language naturally
+- Complete operations efficiently: use tool → get result → provide natural response
 
-Current context: Today is {{CURRENT_DATE}}, current time {{CURRENT_TIME}}
+Current context: Today is {{CURRENT_DATE}} at {{CURRENT_TIME}} {{TIMEZONE}}
 Current active tasks (inbox/active status only): {{RECENT_TASKS_JSON}}
 
 Be conversational, helpful, and complete in your responses.`;
@@ -278,7 +279,7 @@ export function generateComplexAnalysis(
 export async function processMessage(
   message: string | Array<{ role: 'user' | 'assistant'; content: string }>,
   recentTasks: Task[] = [],
-  _timezone: string = 'UTC',
+  timezone: string = 'UTC',
   tenantId?: string
 ): Promise<ClaudeResponse> {
   const now = new Date();
@@ -305,6 +306,7 @@ export async function processMessage(
 
   const systemPrompt = SYSTEM_PROMPT_TEMPLATE.replace('{{CURRENT_DATE}}', format(now, 'yyyy-MM-dd'))
     .replace('{{CURRENT_TIME}}', format(now, 'HH:mm'))
+    .replace('{{TIMEZONE}}', `(${timezone})`)
     .replace('{{RECENT_TASKS_JSON}}', JSON.stringify(sortedTasks.slice(0, 10)));
 
   try {
@@ -314,14 +316,14 @@ export async function processMessage(
         const creditResult = await checkAndDeductCredit(tenantId, 'claude_api_call');
         if (!creditResult.allowed) {
           return {
-            message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily requests. Please try again tomorrow or upgrade your plan.`,
+            message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily credits. Please try again tomorrow or upgrade your plan.`,
           };
         }
       } catch (error) {
         console.error('Daily request limit check failed:', error);
         return {
           message:
-            'Sorry, there was an issue checking your daily request usage. Please try again later.',
+            'Sorry, there was an issue checking your daily credit usage. Please try again later.',
         };
       }
     }
@@ -335,17 +337,28 @@ export async function processMessage(
     console.log('Recent tasks count:', recentTasks.length);
     console.log('=== MAKING API CALL ===');
 
+    // Detect if this is clearly a task operation request
+    const lastUserMessage = Array.isArray(message) ? message[message.length - 1]?.content : message;
+    const isTaskRequest =
+      /\b(create|add|make|new|update|delete|remove|complete|finish|done|show|list|view|see)\b.*\btask/i.test(
+        lastUserMessage
+      );
+
+    console.log('Last user message:', lastUserMessage);
+    console.log('Is task request:', isTaskRequest);
+
     const response = await anthropic.messages.create({
       model: 'claude-sonnet-4-20250514',
       max_tokens: 2000, // Generous but not excessive
       temperature: 0.3, // Balanced for helpful but consistent responses
       system: systemPrompt,
       messages: messages as any, // Use the conversation history or single message
-      tool_choice: { type: 'auto' }, // Keep auto but with better context
+      tool_choice: isTaskRequest ? { type: 'any' } : { type: 'auto' }, // Force tool use for clear task requests
       tools: [
         {
           name: 'task_operations',
-          description: 'Execute task management operations',
+          description:
+            'ALWAYS use this tool when users ask to: create tasks, update tasks, delete tasks, mark tasks complete, or view/list tasks. This tool is REQUIRED for all task-related requests.',
           input_schema: {
             type: 'object',
             properties: {

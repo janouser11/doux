@@ -14,6 +14,7 @@ import {
   MessageSquarePlus,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import { apiCallEvent, API_CALL_EVENT } from '@/contexts/ApiCountContext';
 
 interface ChatInterfaceProps {
   className?: string;
@@ -26,6 +27,7 @@ export const ChatInterface = memo(function ChatInterface({
 }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversationTitle, setConversationTitle] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -94,7 +96,7 @@ export const ChatInterface = memo(function ChatInterface({
 
   const handleSendMessage = useCallback(
     async (messageContent: string) => {
-      if (!messageContent.trim() || isLoading) return;
+      if (!messageContent.trim() || isSending) return;
 
       const userMessage: ChatMessage = {
         id: `user-${Date.now()}`,
@@ -105,6 +107,7 @@ export const ChatInterface = memo(function ChatInterface({
 
       setMessages((prev) => [...prev, userMessage]);
       setIsLoading(true);
+      setIsSending(true);
 
       try {
         const response = await fetch('/api/chat', {
@@ -133,6 +136,11 @@ export const ChatInterface = memo(function ChatInterface({
           setConversationTitle(data.conversation_title);
         }
 
+        // Emit API call event for counter update if credit was used
+        if (data.credit_status) {
+          apiCallEvent.dispatchEvent(new Event(API_CALL_EVENT));
+        }
+
         const assistantMessage: ChatMessage = {
           id: `assistant-${Date.now()}`,
           role: 'assistant',
@@ -145,7 +153,10 @@ export const ChatInterface = memo(function ChatInterface({
 
         // Trigger task refresh only for create/update/delete operations, not queries
         if (data.operation && data.operation.count > 0 && data.operation.type !== 'query') {
-          onTaskOperation?.();
+          // Small delay to ensure database propagation
+          setTimeout(() => {
+            onTaskOperation?.();
+          }, 150);
         }
       } catch (error) {
         console.error('Failed to send message:', error);
@@ -160,9 +171,10 @@ export const ChatInterface = memo(function ChatInterface({
         setMessages((prev) => [...prev, errorMessage]);
       } finally {
         setIsLoading(false);
+        setIsSending(false);
       }
     },
-    [isLoading, onTaskOperation, conversationId]
+    [isSending, onTaskOperation, conversationId]
   );
 
   return (
@@ -316,7 +328,7 @@ export const ChatInterface = memo(function ChatInterface({
       <div className="border-t border-gray-700/50 pt-2">
         <ChatInput
           onSendMessage={handleSendMessage}
-          isLoading={isLoading}
+          isLoading={isSending}
           placeholder="Tell me what you'd like to do..."
         />
       </div>
