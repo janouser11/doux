@@ -93,16 +93,8 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
                     // Fallback if package.json can't be read
                   }
 
-                  // Add environment suffix for clarity
                   const env = process.env.NODE_ENV || 'production';
-                  const envMap = {
-                    development: 'dev',
-                    test: 'test',
-                    production: process.env.VERCEL_ENV === 'preview' ? 'staging' : 'prod',
-                  };
-                  const envSuffix = envMap[env] || 'prod';
-
-                  return `${formatVersionForDisplay(version, env)} (${envSuffix})`;
+                  return formatVersionForDisplay(version, env);
                 })()}
               </span>
             </div>
