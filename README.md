@@ -10,6 +10,7 @@ A personal task management application powered by Claude AI that allows you to m
 - **Real-time Updates**: Live updates when tasks change
 - **Secure**: Password-protected with session management
 - **Responsive**: Works great on desktop and mobile devices
+- **Credit System**: Daily AI operation limits with optional Pro subscription for power users
 
 ## Tech Stack
 
@@ -18,6 +19,7 @@ A personal task management application powered by Claude AI that allows you to m
 - **Database**: Supabase (PostgreSQL)
 - **AI**: Claude AI (Anthropic)
 - **Authentication**: Custom session-based auth
+- **Payments**: LemonSqueezy integration for subscriptions
 - **Deployment**: Vercel (recommended)
 
 ## Quick Start
@@ -157,6 +159,21 @@ src/
 4. Add tests if applicable
 5. Submit a pull request
 
+## Payment System
+
+Doux includes a credit-based payment system:
+
+- **Free Tier**: 10 AI operations per day
+- **Pro Tier**: 100 AI operations per day ($9.99/month)
+- **Credit Reset**: Daily at midnight UTC
+- **Secure Payments**: Powered by LemonSqueezy
+
+### Payment Documentation
+
+- [User Guide](/docs/PAYMENT_USER_GUIDE.md) - How credits work, upgrading, and managing subscriptions
+- [Developer Guide](/docs/PAYMENT_DEVELOPER_GUIDE.md) - Technical implementation and API reference
+- [Operations Guide](/docs/PAYMENT_OPERATIONS.md) - System monitoring and maintenance procedures
+
 ## License
 
 MIT License - see LICENSE file for details.
@@ -170,4 +187,4 @@ For issues and questions:
 
 ---
 
-Built with ❤️ using Claude AI# Trigger deployment to apply clean environment variables
+Built with ❤️ using Claude AI

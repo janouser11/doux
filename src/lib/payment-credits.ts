@@ -4,6 +4,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
+import { paymentLogger } from './payment-logger';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -48,6 +49,7 @@ export async function checkCredits(userId?: string | null): Promise<CreditCheckR
 
     // Add helpful message based on status
     if (!result.can_use_ai) {
+      paymentLogger.logCreditExhausted(userId || null, result.daily_limit);
       return {
         ...result,
         message: `Daily limit reached. You've used ${result.credits_used} of ${result.daily_limit} AI operations today. Resets at ${new Date(result.reset_at).toLocaleTimeString()}.`,
@@ -85,6 +87,9 @@ export async function useCredit(userId?: string | null): Promise<CreditCheckResu
     }
 
     const result = data as CreditStatus;
+
+    // Log credit usage
+    paymentLogger.logCreditUsage(userId || null, result.credits_used, result.remaining);
 
     // Add warning messages at different thresholds
     if (result.remaining <= 2 && result.remaining > 0) {

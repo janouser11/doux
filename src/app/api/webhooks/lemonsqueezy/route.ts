@@ -1,18 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { createClient } from '@supabase/supabase-js';
-
-// Initialize Supabase admin client
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_KEY!,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  }
-);
+import { paymentLogger } from '@/lib/payment-logger';
+import { webhookQueue } from '@/lib/webhook-queue';
 
 // Webhook event types we handle
 const HANDLED_EVENTS = [
@@ -82,18 +71,15 @@ function verifyWebhookSignature(payload: string, signature: string, secret: stri
   return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(digest));
 }
 
-// Map LemonSqueezy status to our subscription status
-function mapSubscriptionStatus(lsStatus: string): string {
-  const statusMap: Record<string, string> = {
-    on_trial: 'active',
-    active: 'active',
-    paused: 'active',
-    past_due: 'past_due',
-    unpaid: 'past_due',
-    cancelled: 'cancelled',
-    expired: 'expired',
-  };
-  return statusMap[lsStatus] || 'expired';
+// Queue statistics endpoint (for monitoring)
+export async function GET(req: NextRequest) {
+  // This endpoint can be used to monitor webhook queue health
+  const stats = webhookQueue.getStats();
+
+  return NextResponse.json({
+    queue: stats,
+    timestamp: new Date().toISOString(),
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -131,87 +117,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Event not handled' });
     }
 
-    // Log webhook for debugging
-    console.log(`Processing webhook: ${meta.event_name} for subscription ${data.id}`);
+    // Log webhook receipt
+    paymentLogger.logWebhookReceived(meta.event_name, data.id);
 
-    // Extract relevant data
-    const {
-      customer_id,
-      status,
-      user_email,
-      card_brand,
-      card_last_four,
-      renews_at,
-      ends_at,
-      cancelled,
-    } = data.attributes;
+    // Queue webhook for processing with deduplication
+    const queued = await webhookQueue.enqueue(data.id, meta.event_name, payload);
 
-    // Find user by email (in single-user mode, we'll use NULL user_id)
-    // In multi-tenant mode, you'd look up the user by email
-    let userId = null;
-
-    // For multi-tenant mode (future):
-    // const { data: user } = await supabase
-    //   .from('tenants')
-    //   .select('id')
-    //   .eq('email', user_email)
-    //   .single();
-    // userId = user?.id || null;
-
-    // Map status
-    const mappedStatus = mapSubscriptionStatus(status);
-
-    // Update user subscription status
-    const { error: updateError } = await supabase.rpc('update_subscription_status', {
-      p_user_id: userId,
-      p_subscription_id: data.id,
-      p_customer_id: customer_id.toString(),
-      p_status: mappedStatus,
-      p_event_type: meta.event_name,
-      p_event_data: payload,
-      p_renewed_at: renews_at ? new Date(renews_at).toISOString() : null,
-      p_expires_at: ends_at ? new Date(ends_at).toISOString() : null,
-    });
-
-    if (updateError) {
-      console.error('Error updating subscription status:', updateError);
-      return NextResponse.json({ error: 'Failed to update subscription status' }, { status: 500 });
-    }
-
-    // Update payment method if provided
-    if (card_brand && card_last_four) {
-      const { error: paymentError } = await supabase.from('payment_methods').upsert(
-        {
-          user_id: userId,
-          card_brand: card_brand,
-          card_last_four: card_last_four,
-          is_default: true,
-          updated_at: new Date().toISOString(),
-        },
-        {
-          onConflict: 'user_id',
-        }
-      );
-
-      if (paymentError) {
-        console.error('Error updating payment method:', paymentError);
-      }
-    }
-
-    // Send email notifications for important events
-    switch (meta.event_name) {
-      case 'subscription_created':
-        console.log(`New subscription created for ${user_email}`);
-        // TODO: Send welcome email
-        break;
-      case 'subscription_cancelled':
-        console.log(`Subscription cancelled for ${user_email}`);
-        // TODO: Send cancellation confirmation
-        break;
-      case 'subscription_payment_failed':
-        console.log(`Payment failed for ${user_email}`);
-        // TODO: Send payment failure notification
-        break;
+    if (!queued) {
+      // Already processed or in queue
+      return NextResponse.json({
+        message: 'Webhook already processed or queued',
+        event: meta.event_name,
+        duplicate: true,
+      });
     }
 
     return NextResponse.json({
@@ -219,7 +137,7 @@ export async function POST(req: NextRequest) {
       event: meta.event_name,
     });
   } catch (error) {
-    console.error('Webhook processing error:', error);
+    paymentLogger.logSystemError(error, 'webhook_processing');
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

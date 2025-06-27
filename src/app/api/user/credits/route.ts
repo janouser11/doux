@@ -1,17 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth } from '@/lib/auth';
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_KEY!,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  }
-);
+import { checkCredits } from '@/lib/payment-credits-optimized';
 
 export async function GET(req: NextRequest) {
   // Check authentication
@@ -20,14 +9,8 @@ export async function GET(req: NextRequest) {
 
   try {
     // For single-user mode, we use NULL as user_id
-    const { data: creditStatus, error } = await supabase.rpc('can_use_ai_operation', {
-      p_user_id: null,
-    });
-
-    if (error) {
-      console.error('Error fetching credit status:', error);
-      return NextResponse.json({ error: 'Failed to fetch credit status' }, { status: 500 });
-    }
+    // This now uses caching and optimized queries
+    const creditStatus = await checkCredits(null);
 
     return NextResponse.json({
       credits_used: creditStatus.credits_used,
@@ -36,6 +19,7 @@ export async function GET(req: NextRequest) {
       reset_at: creditStatus.reset_at,
       can_use_ai: creditStatus.can_use_ai,
       remaining: creditStatus.remaining,
+      cached: creditStatus.cached, // Include cache status for monitoring
     });
   } catch (error) {
     console.error('Credits API error:', error);
