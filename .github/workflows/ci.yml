@@ -288,11 +288,17 @@ jobs:
             exit 1
           fi
           
-          # Extract URL from output
-          DEPLOYMENT_URL=$(echo "$OUTPUT" | grep -o 'https://[^[:space:]]*\.vercel\.app' | tail -1)
+          # Extract URL from output - specifically look for the Preview URL
+          DEPLOYMENT_URL=$(echo "$OUTPUT" | grep "Preview:" | grep -o 'https://[^[:space:]]*\.vercel\.app' | head -1)
+          
+          # Debug: Show all URLs found in output
+          echo "🔍 All URLs found in deployment output:"
+          echo "$OUTPUT" | grep -o 'https://[^[:space:]]*\.vercel\.app' || echo "No URLs found"
           
           if [ -z "$DEPLOYMENT_URL" ]; then
-            echo "❌ Failed to extract deployment URL"
+            echo "❌ Failed to extract deployment URL from Preview line"
+            echo "Full output for debugging:"
+            echo "$OUTPUT"
             exit 1
           fi
           
