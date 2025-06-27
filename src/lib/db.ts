@@ -66,7 +66,7 @@ export class TaskService {
     // CRITICAL FIX: Default to current tasks only (inbox + active)
     // This ensures "What tasks do I have?" never shows completed tasks
     let statusFilter = status;
-    if (!statusFilter && view !== 'all') {
+    if (!statusFilter && view !== 'all' && view !== 'today') {
       statusFilter = ACTIVE_STATUSES; // Single source of truth for current tasks
     }
 
@@ -76,11 +76,13 @@ export class TaskService {
       const startOfToday = startOfDay(today).toISOString();
       const endOfToday = endOfDay(today).toISOString();
 
-      query = query.or(`due_date.gte.${startOfToday},due_date.lte.${endOfToday}`);
-      // Also filter to current tasks for today view
-      if (!statusFilter) {
-        statusFilter = ACTIVE_STATUSES;
-      }
+      // Include tasks that are either:
+      // 1. Due today (active/inbox tasks)
+      // 2. Completed today (completed_at is today)
+      query = query.or(
+        `due_date.gte.${startOfToday},due_date.lte.${endOfToday},and(status.eq.completed,completed_at.gte.${startOfToday},completed_at.lte.${endOfToday})`
+      );
+      // Don't apply default status filter - we want to include completed tasks too
     } else if (view === 'week') {
       const today = new Date();
       const startOfWeekDate = startOfWeek(today).toISOString();

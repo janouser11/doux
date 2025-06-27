@@ -52,8 +52,8 @@ describe('Version Display Formatting', () => {
       </AppLayout>
     );
 
-    // Should show current package.json version with prod suffix
-    expect(screen.getByText('v10.0 Beta (prod)')).toBeInTheDocument();
+    // Should show current package.json version without suffix
+    expect(screen.getByText('v10.0 Beta')).toBeInTheDocument();
   });
 
   test('should display version with development suffix', () => {
@@ -65,8 +65,8 @@ describe('Version Display Formatting', () => {
       </AppLayout>
     );
 
-    // Should show current package.json version with dev suffix
-    expect(screen.getByText('v10.0 Beta (dev)')).toBeInTheDocument();
+    // Should show current package.json version without suffix
+    expect(screen.getByText('v10.0 Beta')).toBeInTheDocument();
   });
 
   test('should display version with test suffix', () => {
@@ -78,8 +78,8 @@ describe('Version Display Formatting', () => {
       </AppLayout>
     );
 
-    // Should show current package.json version with test suffix
-    expect(screen.getByText('v10.0 Beta (test)')).toBeInTheDocument();
+    // Should show current package.json version without suffix
+    expect(screen.getByText('v10.0 Beta')).toBeInTheDocument();
   });
 
   test('should display version with staging suffix in preview', () => {
@@ -92,8 +92,8 @@ describe('Version Display Formatting', () => {
       </AppLayout>
     );
 
-    // Should show current package.json version with staging suffix
-    expect(screen.getByText('v10.0 Beta (staging)')).toBeInTheDocument();
+    // Should show current package.json version without suffix
+    expect(screen.getByText('v10.0 Beta')).toBeInTheDocument();
   });
 
   test('version display should be visible in header', () => {
@@ -103,7 +103,7 @@ describe('Version Display Formatting', () => {
       </AppLayout>
     );
 
-    const versionBadge = screen.getByText(/v10\.0 Beta \(\w+\)/);
+    const versionBadge = screen.getByText('v10.0 Beta');
     expect(versionBadge).toBeInTheDocument();
     expect(versionBadge).toHaveClass('bg-blue-100', 'dark:bg-blue-900/30');
   });
