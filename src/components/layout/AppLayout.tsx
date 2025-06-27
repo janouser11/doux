@@ -124,7 +124,7 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
             <div className="flex items-center justify-end space-x-2 sm:space-x-3 flex-1">
               {/* Daily Requests Display - Hidden on mobile, shown on tablet+ */}
               <div className="hidden md:block">
-                <DailyRequestDisplay tenantId={session.user.tenant_id} />
+                <DailyRequestDisplay />
               </div>
 
               {/* Feedback Button */}
@@ -226,7 +226,7 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
                       <div className="flex items-center space-x-2 text-sm">
                         <CreditCard className="w-4 h-4 text-gray-500 dark:text-gray-400" />
                         <span className="text-gray-700 dark:text-gray-300">Credit:</span>
-                        <DailyRequestDisplay tenantId={session.user.tenant_id} />
+                        <DailyRequestDisplay />
                       </div>
                     </div>
 

@@ -4,13 +4,7 @@ import React from 'react';
 import { AlertTriangle, CheckCircle, XCircle } from 'lucide-react';
 import { useApiCount } from '@/contexts/ApiCountContext';
 
-interface DailyRequestDisplayProps {
-  tenantId: string;
-}
-
-export const DailyRequestDisplay = React.memo(function DailyRequestDisplay({
-  tenantId,
-}: DailyRequestDisplayProps) {
+export const DailyRequestDisplay = React.memo(function DailyRequestDisplay() {
   const { dailyRequests, isLoading, error } = useApiCount();
 
   if (isLoading) {

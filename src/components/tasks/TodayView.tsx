@@ -227,7 +227,6 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
           <div className="lg:col-span-2">
             <div className="bg-white rounded-lg shadow-sm border p-6">
               <TaskList
-                key="task-list"
                 tasks={tasks}
                 onUpdate={handleUpdateTask}
                 onDelete={handleDeleteTask}

@@ -105,6 +105,9 @@ export function ApiCountProvider({ children }: { children: ReactNode }) {
 
   // Refresh at midnight UTC to reset daily limits
   useEffect(() => {
+    let timeoutId: NodeJS.Timeout;
+    let intervalId: NodeJS.Timeout;
+
     const checkMidnight = () => {
       const now = new Date();
       const tomorrow = new Date(now);
@@ -113,14 +116,19 @@ export function ApiCountProvider({ children }: { children: ReactNode }) {
 
       const msUntilMidnight = tomorrow.getTime() - now.getTime();
 
-      setTimeout(() => {
+      timeoutId = setTimeout(() => {
         refreshStatus();
         // Set up daily refresh
-        setInterval(refreshStatus, 24 * 60 * 60 * 1000);
+        intervalId = setInterval(refreshStatus, 24 * 60 * 60 * 1000);
       }, msUntilMidnight);
     };
 
     checkMidnight();
+
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      if (intervalId) clearInterval(intervalId);
+    };
   }, [refreshStatus]);
 
   return (
