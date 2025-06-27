@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import AuthSessionProvider from '@/providers/session-provider';
 import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration';
+import { CreditProvider } from '@/components/providers/CreditProvider';
 
 export const metadata: Metadata = {
   title: 'Doux - Personal Task Manager',
@@ -45,7 +46,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <ServiceWorkerRegistration />
-        <AuthSessionProvider>{children}</AuthSessionProvider>
+        <AuthSessionProvider>
+          <CreditProvider>{children}</CreditProvider>
+        </AuthSessionProvider>
       </body>
     </html>
   );
