@@ -103,7 +103,7 @@ describe('Version Display Formatting', () => {
       </AppLayout>
     );
 
-    const versionBadge = screen.getByText(/v10\.0 Beta \(\w+\)/);
+    const versionBadge = screen.getByText('v10.0 Beta');
     expect(versionBadge).toBeInTheDocument();
     expect(versionBadge).toHaveClass('bg-blue-100', 'dark:bg-blue-900/30');
   });
