@@ -75,7 +75,7 @@ describe('TDD Test Suite 1: Version Display', () => {
       );
 
       const header = screen.getByRole('banner');
-      const versionBadge = screen.getByText(/v10\.0 Beta \(\w+\)/);
+      const versionBadge = screen.getByText('v10.0 Beta');
 
       // Version badge should be inside header
       expect(header).toContainElement(versionBadge);
@@ -98,7 +98,7 @@ describe('TDD Test Suite 1: Version Display', () => {
 
       // All essential components should be present
       expect(screen.getByText('Doux')).toBeInTheDocument();
-      expect(screen.getByText(/v10\.0 Beta \(\w+\)/)).toBeInTheDocument();
+      expect(screen.getByText('v10.0 Beta')).toBeInTheDocument();
       expect(screen.getByTestId('daily-request-display')).toBeInTheDocument();
     });
   });
