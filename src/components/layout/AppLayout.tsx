@@ -17,9 +17,7 @@ import {
   CreditCard,
   LogOut,
   CheckSquare,
-  Zap,
 } from 'lucide-react';
-import { DailyRequestDisplay } from '@/components/ui/DailyRequestDisplay';
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
 import { DailyInspiration } from '@/components/ui/DailyInspiration';
 import { formatVersionForDisplay } from '@/lib/version-formatter';
@@ -206,15 +204,6 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
                             {session.user.email}
                           </p>
                         </div>
-                      </div>
-                    </div>
-
-                    {/* Credits Section - Always visible in dropdown */}
-                    <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700">
-                      <div className="flex items-center space-x-2 text-sm">
-                        <Zap className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                        <span className="text-gray-700 dark:text-gray-300">AI Operations:</span>
-                        <DailyRequestDisplay />
                       </div>
                     </div>
 
