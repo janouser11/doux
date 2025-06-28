@@ -99,7 +99,7 @@ export const useCreditStore = create<CreditStore>()(
       name: 'credit-store',
       partialize: (state) => ({
         creditStatus: state.creditStatus,
-        showUpgradePrompt: state.showUpgradePrompt,
+        // Don't persist showUpgradePrompt - it should be dynamic based on user actions
       }),
     }
   )

@@ -111,6 +111,7 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
       });
 
       if (!latestCreditStatus?.can_use_ai) {
+        console.log('User at credit limit, showing upgrade prompt');
         setShowUpgradePrompt(true);
         return;
       }
