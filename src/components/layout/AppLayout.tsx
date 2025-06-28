@@ -21,6 +21,7 @@ import {
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
 import { DailyInspiration } from '@/components/ui/DailyInspiration';
 import { formatVersionForDisplay } from '@/lib/version-formatter';
+import { CreditIndicator } from '@/components/ui/CreditIndicator';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -205,6 +206,11 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
                           </p>
                         </div>
                       </div>
+                    </div>
+
+                    {/* AI Operations Section */}
+                    <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700">
+                      <CreditIndicator />
                     </div>
 
                     {/* Actions */}

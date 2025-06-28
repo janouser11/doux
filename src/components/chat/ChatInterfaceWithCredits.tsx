@@ -17,7 +17,6 @@ import {
 import ReactMarkdown from 'react-markdown';
 import { apiCallEvent, API_CALL_EVENT } from '@/contexts/ApiCountContext';
 import { useCredits } from '@/hooks/useCredits';
-import { CreditIndicator } from '@/components/ui/CreditIndicator';
 import { UpgradePrompt } from '@/components/ui/UpgradePrompt';
 import { useCreditStore } from '@/stores/creditStore';
 
@@ -260,7 +259,6 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
             </p>
           </div>
           <div className="flex items-center gap-2 relative">
-            <CreditIndicator />
             <ConversationDropdown
               currentConversationId={conversationId}
               onSelectConversation={loadConversation}
