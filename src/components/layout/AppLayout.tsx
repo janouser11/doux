@@ -17,6 +17,7 @@ import {
   CreditCard,
   LogOut,
   CheckSquare,
+  Zap,
 } from 'lucide-react';
 import { DailyRequestDisplay } from '@/components/ui/DailyRequestDisplay';
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
@@ -114,11 +115,6 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
 
             {/* Right side - Actions and User Menu */}
             <div className="flex items-center justify-end space-x-2 sm:space-x-3 flex-1">
-              {/* Daily Requests Display - Hidden on mobile, shown on tablet+ */}
-              <div className="hidden md:block">
-                <DailyRequestDisplay />
-              </div>
-
               {/* Feedback Button */}
               <button
                 onClick={() => setShowFeedbackModal(true)}
@@ -216,8 +212,8 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
                     {/* Credits Section - Always visible in dropdown */}
                     <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700">
                       <div className="flex items-center space-x-2 text-sm">
-                        <CreditCard className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                        <span className="text-gray-700 dark:text-gray-300">Credit:</span>
+                        <Zap className="w-4 h-4 text-gray-500 dark:text-gray-400" />
+                        <span className="text-gray-700 dark:text-gray-300">AI Operations:</span>
                         <DailyRequestDisplay />
                       </div>
                     </div>
