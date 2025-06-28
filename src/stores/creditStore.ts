@@ -42,7 +42,14 @@ export const useCreditStore = create<CreditStore>()(
             set({ creditStatus: data, loading: false });
 
             // Check if we should show upgrade prompt
-            if (!data.can_use_ai && data.subscription_tier === 'free') {
+            // Don't show on upgrade or billing pages
+            const pathname = window.location.pathname;
+            if (
+              !data.can_use_ai &&
+              data.subscription_tier === 'free' &&
+              pathname !== '/upgrade' &&
+              pathname !== '/billing'
+            ) {
               console.log('Setting showUpgradePrompt to true');
               set({ showUpgradePrompt: true });
             } else {

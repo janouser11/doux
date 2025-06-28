@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { useCreditStore } from '@/stores/creditStore';
 import { UpgradePrompt } from '@/components/ui/UpgradePrompt';
 
 export function CreditProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const { creditStatus, showUpgradePrompt, setShowUpgradePrompt, fetchCreditStatus } =
     useCreditStore();
 
@@ -27,8 +29,8 @@ export function CreditProvider({ children }: { children: React.ReactNode }) {
     <>
       {children}
 
-      {/* Global upgrade prompt modal */}
-      {showUpgradePrompt && creditStatus && (
+      {/* Global upgrade prompt modal - don't show on upgrade or billing pages */}
+      {showUpgradePrompt && creditStatus && pathname !== '/upgrade' && pathname !== '/billing' && (
         <UpgradePrompt
           variant="modal"
           creditsUsed={creditStatus.credits_used}
