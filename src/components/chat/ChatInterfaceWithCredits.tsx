@@ -54,6 +54,11 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
     setShowUpgradePrompt,
   } = useCredits();
 
+  // Debug upgrade prompt state
+  useEffect(() => {
+    console.log('Upgrade prompt state:', { showUpgradePrompt });
+  }, [showUpgradePrompt]);
+
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, []);
@@ -117,8 +122,8 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
 
       if (!latestCreditStatus?.can_use_ai) {
         console.log('User at credit limit, showing upgrade prompt');
-        // Use the store directly to set the prompt
-        useCreditStore.getState().setShowUpgradePrompt(true);
+        // Use the setShowUpgradePrompt from the hook
+        setShowUpgradePrompt(true);
         return;
       }
 
@@ -218,15 +223,7 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
         setIsSending(false);
       }
     },
-    [
-      isSending,
-      onTaskOperation,
-      conversationId,
-      checkCredits,
-      setShowUpgradePrompt,
-      refreshCredits,
-      creditStatus,
-    ]
+    [isSending, onTaskOperation, conversationId, setShowUpgradePrompt, refreshCredits, creditStatus]
   );
 
   return (
