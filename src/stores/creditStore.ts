@@ -65,7 +65,9 @@ export const useCreditStore = create<CreditStore>()(
       },
 
       setShowUpgradePrompt: (show) => {
+        console.log('creditStore.setShowUpgradePrompt called with:', show);
         set({ showUpgradePrompt: show });
+        console.log('creditStore state after set:', get().showUpgradePrompt);
       },
 
       useCredit: async () => {
