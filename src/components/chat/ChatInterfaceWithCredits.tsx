@@ -109,7 +109,11 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
 
   const handleSendMessage = useCallback(
     async (messageContent: string) => {
-      if (isSending || !messageContent.trim()) return;
+      console.log('handleSendMessage called with:', messageContent);
+      if (isSending || !messageContent.trim()) {
+        console.log('handleSendMessage early return:', { isSending, messageContent });
+        return;
+      }
 
       // Check credits before sending
       await refreshCredits(); // Ensure we have latest credit status

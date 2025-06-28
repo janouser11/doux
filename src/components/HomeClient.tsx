@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { ChatInterface } from '@/components/chat/ChatInterface';
+import { ChatInterfaceWithCredits as ChatInterface } from '@/components/chat/ChatInterfaceWithCredits';
 import { TasksView } from '@/components/tasks/TasksView';
 import { PWAInstallPrompt } from '@/components/PWAInstallPrompt';
 import { OfflineIndicator } from '@/components/OfflineIndicator';
