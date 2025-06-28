@@ -33,6 +33,11 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSending, setIsSending] = useState(false);
+
+  // Debug log for input state
+  useEffect(() => {
+    console.log('Input state:', { isLoading, isSending, disabled: isSending });
+  }, [isLoading, isSending]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversationTitle, setConversationTitle] = useState<string | null>(null);
   const [showLimitBanner, setShowLimitBanner] = useState(false);
@@ -112,7 +117,8 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
 
       if (!latestCreditStatus?.can_use_ai) {
         console.log('User at credit limit, showing upgrade prompt');
-        setShowUpgradePrompt(true);
+        // Use the store directly to set the prompt
+        useCreditStore.getState().setShowUpgradePrompt(true);
         return;
       }
 
