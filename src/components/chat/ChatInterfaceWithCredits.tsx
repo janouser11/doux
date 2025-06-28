@@ -42,7 +42,6 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
   const [conversationTitle, setConversationTitle] = useState<string | null>(null);
   const [showLimitBanner, setShowLimitBanner] = useState(false);
   const [creditWarning, setCreditWarning] = useState<string | null>(null);
-  const [localShowUpgradePrompt, setLocalShowUpgradePrompt] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Credit management
@@ -57,15 +56,8 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
 
   // Debug upgrade prompt state
   useEffect(() => {
-    console.log('Upgrade prompt state:', { showUpgradePrompt, localShowUpgradePrompt });
-  }, [showUpgradePrompt, localShowUpgradePrompt]);
-
-  // Sync local state with global state
-  useEffect(() => {
-    if (showUpgradePrompt && !localShowUpgradePrompt) {
-      setLocalShowUpgradePrompt(true);
-    }
-  }, [showUpgradePrompt, localShowUpgradePrompt]);
+    console.log('Upgrade prompt state:', { showUpgradePrompt });
+  }, [showUpgradePrompt]);
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -131,11 +123,9 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
       if (!latestCreditStatus?.can_use_ai) {
         console.log('User at credit limit, showing upgrade prompt');
         console.log('Current showUpgradePrompt before setting:', showUpgradePrompt);
-        // Use local state for immediate update
-        setLocalShowUpgradePrompt(true);
-        // Also update the store
+        // Update the store to show the prompt
         setShowUpgradePrompt(true);
-        console.log('Called both setLocalShowUpgradePrompt and setShowUpgradePrompt');
+        console.log('Called setShowUpgradePrompt(true)');
         return;
       }
 
@@ -348,19 +338,7 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
         )}
       </div>
 
-      {/* Upgrade Prompt Modal */}
-      {(localShowUpgradePrompt || showUpgradePrompt) && creditStatus && (
-        <UpgradePrompt
-          variant="modal"
-          creditsUsed={creditStatus.credits_used}
-          dailyLimit={creditStatus.daily_limit}
-          resetTime={creditStatus.reset_at}
-          onClose={() => {
-            setLocalShowUpgradePrompt(false);
-            setShowUpgradePrompt(false);
-          }}
-        />
-      )}
+      {/* Upgrade Prompt Modal is handled by CreditProvider globally */}
     </div>
   );
 });

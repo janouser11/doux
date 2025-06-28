@@ -45,6 +45,9 @@ export const useCreditStore = create<CreditStore>()(
             if (!data.can_use_ai && data.subscription_tier === 'free') {
               console.log('Setting showUpgradePrompt to true');
               set({ showUpgradePrompt: true });
+            } else {
+              // Only set to false if user CAN use AI
+              set({ showUpgradePrompt: false });
             }
           } else {
             throw new Error('Failed to fetch credit status');
