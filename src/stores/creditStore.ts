@@ -35,12 +35,15 @@ export const useCreditStore = create<CreditStore>()(
         set({ loading: true, error: null });
         try {
           const response = await fetch('/api/user/credits');
+          console.log('Credit API response:', response.status);
           if (response.ok) {
             const data = await response.json();
+            console.log('Credit status data:', data);
             set({ creditStatus: data, loading: false });
 
             // Check if we should show upgrade prompt
             if (!data.can_use_ai && data.subscription_tier === 'free') {
+              console.log('Setting showUpgradePrompt to true');
               set({ showUpgradePrompt: true });
             }
           } else {

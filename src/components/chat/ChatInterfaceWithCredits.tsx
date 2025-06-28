@@ -19,6 +19,7 @@ import { apiCallEvent, API_CALL_EVENT } from '@/contexts/ApiCountContext';
 import { useCredits } from '@/hooks/useCredits';
 import { CreditIndicator } from '@/components/ui/CreditIndicator';
 import { UpgradePrompt } from '@/components/ui/UpgradePrompt';
+import { useCreditStore } from '@/stores/creditStore';
 
 interface ChatInterfaceProps {
   className?: string;
@@ -101,8 +102,15 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
       if (isSending || !messageContent.trim()) return;
 
       // Check credits before sending
-      const canUseAI = await checkCredits();
-      if (!canUseAI) {
+      await refreshCredits(); // Ensure we have latest credit status
+      const latestCreditStatus = useCreditStore.getState().creditStatus;
+      console.log('Credit check:', {
+        canUseAI: latestCreditStatus?.can_use_ai,
+        creditsUsed: latestCreditStatus?.credits_used,
+        limit: latestCreditStatus?.daily_limit,
+      });
+
+      if (!latestCreditStatus?.can_use_ai) {
         setShowUpgradePrompt(true);
         return;
       }
@@ -134,6 +142,8 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
         if (!response.ok) {
           // Check if it's a payment required error
           if (response.status === 402) {
+            // Remove the user message since it wasn't processed
+            setMessages((prev) => prev.filter((msg) => msg.id !== userMessage.id));
             setShowUpgradePrompt(true);
             return;
           }
@@ -314,11 +324,7 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
 
       {/* Input */}
       <div className="mt-auto pt-4 border-t border-gray-700">
-        <ChatInput
-          onSendMessage={handleSendMessage}
-          disabled={isSending || !creditStatus?.can_use_ai}
-          className="rounded-lg"
-        />
+        <ChatInput onSendMessage={handleSendMessage} disabled={isSending} className="rounded-lg" />
         {creditStatus && !creditStatus.can_use_ai && (
           <p className="text-xs text-center text-red-400 mt-2">
             Daily limit reached. Upgrade to Pro or wait for reset.

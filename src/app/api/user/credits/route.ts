@@ -1,16 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/auth';
+import { getServerSession } from 'next-auth';
+import { authOptions, requireAuthentication } from '@/lib/auth-nextauth';
 import { checkCredits } from '@/lib/payment-credits-optimized';
 
 export async function GET(req: NextRequest) {
+  // Get session from NextAuth
+  const session = await getServerSession(authOptions);
+
   // Check authentication
-  const authError = await requireAuth(req);
-  if (authError) return authError;
+  let authenticatedSession;
+  try {
+    authenticatedSession = requireAuthentication(session);
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'unauthorized', message: 'Authentication required' },
+      { status: 401 }
+    );
+  }
+
+  const tenantId = authenticatedSession.user.tenant_id;
 
   try {
-    // For single-user mode, we use NULL as user_id
-    // This now uses caching and optimized queries
-    const creditStatus = await checkCredits(null);
+    // Use tenant ID for multi-tenant mode
+    const creditStatus = await checkCredits(tenantId);
 
     return NextResponse.json({
       credits_used: creditStatus.credits_used,
