@@ -85,6 +85,8 @@ export interface ChatResponse {
     current_usage: number;
     limit: number;
     remaining: number;
+    can_use_ai?: boolean;
+    warning_message?: string | null;
   };
 }
 

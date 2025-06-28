@@ -12,6 +12,7 @@ import {
   Sparkles,
   RefreshCw,
   MessageSquarePlus,
+  AlertCircle,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { apiCallEvent, API_CALL_EVENT } from '@/contexts/ApiCountContext';
@@ -34,6 +35,7 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [conversationTitle, setConversationTitle] = useState<string | null>(null);
   const [showLimitBanner, setShowLimitBanner] = useState(false);
+  const [creditWarning, setCreditWarning] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Credit management
@@ -156,6 +158,13 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
           // Check if we're at limit now
           if (!data.credit_status.can_use_ai && creditStatus?.subscription_tier === 'free') {
             setShowLimitBanner(true);
+          }
+
+          // Show warning message if credits are low
+          if (data.credit_status.warning_message) {
+            setCreditWarning(data.credit_status.warning_message);
+            // Auto-hide warning after 10 seconds
+            setTimeout(() => setCreditWarning(null), 10000);
           }
         }
 
@@ -293,11 +302,21 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
         <div ref={messagesEndRef} />
       </div>
 
+      {/* Credit Warning Banner */}
+      {creditWarning && (
+        <div className="mx-4 mb-4 p-3 bg-yellow-900/20 border border-yellow-800 rounded-lg">
+          <div className="flex items-center gap-2 text-yellow-400">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <p className="text-sm">{creditWarning}</p>
+          </div>
+        </div>
+      )}
+
       {/* Input */}
       <div className="mt-auto pt-4 border-t border-gray-700">
         <ChatInput
           onSendMessage={handleSendMessage}
-          disabled={isLoading || !creditStatus?.can_use_ai}
+          disabled={isSending || !creditStatus?.can_use_ai}
           className="rounded-lg"
         />
         {creditStatus && !creditStatus.can_use_ai && (
@@ -306,6 +325,17 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
           </p>
         )}
       </div>
+
+      {/* Upgrade Prompt Modal */}
+      {showUpgradePrompt && creditStatus && (
+        <UpgradePrompt
+          variant="modal"
+          creditsUsed={creditStatus.credits_used}
+          dailyLimit={creditStatus.daily_limit}
+          resetTime={creditStatus.reset_at}
+          onClose={() => setShowUpgradePrompt(false)}
+        />
+      )}
     </div>
   );
 });

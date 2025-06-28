@@ -57,6 +57,7 @@ interface ClaudeResponse {
   operation?: TaskOperation;
   fullResponse?: any; // Include the full response for proper tool handling
   toolUseId?: string; // Track the tool use ID for responses
+  creditStatus?: any; // Credit status from API response
 }
 
 // Note: All complexity detection removed - Claude handles requests naturally
@@ -453,14 +454,19 @@ export async function processMessage(
     let finalMessage = messageText;
 
     // Deduct credit after successful API call (payment system)
+    let creditStatus = null;
     if (tenantId) {
       try {
         // eslint-disable-next-line react-hooks/rules-of-hooks
         const creditResult = await useCredit(tenantId);
-        if (creditResult.remaining <= 2 && creditResult.remaining > 0) {
-          // Add warning to the response if credits are running low
-          finalMessage = `${messageText}\n\n${creditResult.message || ''}`.trim();
-        }
+        creditStatus = {
+          current_usage: creditResult.credits_used,
+          limit: creditResult.daily_limit,
+          remaining: creditResult.remaining,
+          can_use_ai: creditResult.can_use_ai,
+          warning_message:
+            creditResult.remaining <= 2 && creditResult.remaining > 0 ? creditResult.message : null,
+        };
       } catch (creditError) {
         console.error('Failed to deduct credit:', creditError);
         // Don't fail the response, just log the error
@@ -478,6 +484,7 @@ export async function processMessage(
       operation,
       fullResponse: response.content,
       toolUseId,
+      creditStatus,
     };
   } catch (error) {
     console.error('Claude API error:', error);

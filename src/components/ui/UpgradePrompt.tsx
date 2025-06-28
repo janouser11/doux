@@ -35,7 +35,12 @@ export function UpgradePrompt({
 
       if (response.ok) {
         const { checkoutUrl } = await response.json();
-        window.location.href = checkoutUrl;
+        // Open checkout in new tab to preserve conversation
+        window.open(checkoutUrl, '_blank');
+        // Close the modal after opening checkout
+        setTimeout(() => {
+          onClose?.();
+        }, 1000);
       } else {
         console.error('Failed to create checkout session');
       }

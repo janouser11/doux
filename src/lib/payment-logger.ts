@@ -34,12 +34,15 @@ class PaymentLogger {
 
     // Console logging
     const logMessage = `[PAYMENT-${level.toUpperCase()}] [${category}] ${message}`;
-    const logData = {
+    const logData: any = {
       timestamp: new Date().toISOString(),
       user_id,
       metadata,
-      ...(error && { error: error instanceof Error ? error.message : String(error) }),
     };
+
+    if (error) {
+      logData.error = error instanceof Error ? error.message : String(error);
+    }
 
     // Use appropriate console method based on level
     switch (level) {
@@ -76,26 +79,25 @@ class PaymentLogger {
     const { level, category, message, metadata, user_id, error } = params;
 
     // Create a payment_logs table if needed, or use existing logging infrastructure
-    const logEntry = {
+    const logEntry: any = {
       level,
       category,
       message,
-      metadata: {
-        ...metadata,
-        ...(error && {
-          error:
-            error instanceof Error
-              ? {
-                  message: error.message,
-                  stack: error.stack,
-                  name: error.name,
-                }
-              : { message: String(error) },
-        }),
-      },
+      metadata: metadata || {},
       user_id,
       created_at: new Date().toISOString(),
     };
+
+    if (error) {
+      logEntry.metadata.error =
+        error instanceof Error
+          ? {
+              message: error.message,
+              stack: error.stack,
+              name: error.name,
+            }
+          : { message: String(error) };
+    }
 
     // For now, we'll store logs in the subscription_events table with a special event_type
     await supabaseAdmin.from('subscription_events').insert({
@@ -176,6 +178,15 @@ class PaymentLogger {
       message: `Webhook processing failed: ${event_type}`,
       error,
       metadata: { event_type },
+    });
+  }
+
+  logWebhookProcessed(event_type: string, event_id: string, duration: number): void {
+    this.log({
+      level: 'info',
+      category: 'webhook_processing',
+      message: `Webhook processed successfully: ${event_type}`,
+      metadata: { event_type, event_id, duration_ms: duration },
     });
   }
 
