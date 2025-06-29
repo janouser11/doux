@@ -30,6 +30,7 @@ dev-server.log
 
 # local env files
 .env*.local
+.env.lemonsqueezy
 
 # vercel
 .vercel
