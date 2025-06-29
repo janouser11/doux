@@ -2,7 +2,17 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Check, Zap, TrendingUp, Clock, Shield, Star, CreditCard } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  Zap,
+  TrendingUp,
+  Clock,
+  Shield,
+  Star,
+  CreditCard,
+  User,
+} from 'lucide-react';
 import { useCreditStore } from '@/stores/creditStore';
 
 export function UpgradePage() {
@@ -59,26 +69,26 @@ export function UpgradePage() {
     },
   ];
 
-  const testimonials = [
+  const workflowBenefits = [
     {
-      name: 'Sarah K.',
-      role: 'Product Manager',
-      content:
-        'Doux Pro has transformed how I manage my tasks. The AI understands exactly what I need.',
-      rating: 5,
+      title: 'Save 30+ Minutes Daily',
+      description: 'Natural language processing means no more clicking through menus or forms',
+      icon: Clock,
     },
     {
-      name: 'Michael R.',
-      role: 'Software Engineer',
-      content: 'Worth every penny. I use it throughout the day and never worry about limits.',
-      rating: 5,
+      title: 'Never Forget Tasks',
+      description: 'AI understands context and helps you capture everything in the moment',
+      icon: Shield,
     },
     {
-      name: 'Emily L.',
-      role: 'Designer',
-      content:
-        "The natural language interface is incredible. It's like having a personal assistant.",
-      rating: 5,
+      title: 'Work Your Way',
+      description: 'No rigid structure - organize tasks however makes sense to you',
+      icon: Zap,
+    },
+    {
+      title: 'Focus on What Matters',
+      description: 'Spend less time managing tasks and more time completing them',
+      icon: TrendingUp,
     },
   ];
 
@@ -185,31 +195,67 @@ export function UpgradePage() {
         </div>
       </section>
 
-      {/* Testimonials */}
+      {/* Upgrade Your Workflow */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-gray-100 mb-12">
-            Loved by Professionals
+            Upgrade Your Workflow
           </h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
-              <div key={index} className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-lg">
-                <div className="flex gap-1 mb-4">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <p className="text-gray-700 dark:text-gray-300 mb-4">
-                  &ldquo;{testimonial.content}&rdquo;
-                </p>
-                <div>
-                  <div className="font-semibold text-gray-900 dark:text-gray-100">
-                    {testimonial.name}
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {workflowBenefits.map((benefit, index) => (
+              <div key={index} className="flex gap-4">
+                <div className="flex-shrink-0">
+                  <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/20 rounded-lg flex items-center justify-center">
+                    <benefit.icon className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                   </div>
-                  <div className="text-sm text-gray-500 dark:text-gray-400">{testimonial.role}</div>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">
+                    {benefit.title}
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-400">{benefit.description}</p>
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* From the Creator */}
+      <section className="py-16 bg-white dark:bg-gray-800">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold text-center text-gray-900 dark:text-gray-100 mb-8">
+            From the Creator
+          </h2>
+          <div className="bg-gray-50 dark:bg-gray-900 rounded-2xl p-8 shadow-lg">
+            <div className="flex items-start gap-4 mb-6">
+              <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/20 rounded-full flex items-center justify-center flex-shrink-0">
+                <User className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-gray-900 dark:text-gray-100 mb-1">Hey there!</h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Creator of Doux</p>
+              </div>
+            </div>
+            <div className="space-y-4 text-gray-700 dark:text-gray-300">
+              <p>
+                I built Doux because I was tired of spending more time managing my tasks than
+                actually doing them. Every other tool felt like work to use.
+              </p>
+              <p>
+                With Doux Pro, you&apos;re not just getting more AI operations - you&apos;re getting
+                the peace of mind that comes from never hitting limits when you&apos;re in the flow.
+              </p>
+              <p>
+                The free tier is perfect for trying things out, but Pro users tell me they
+                can&apos;t imagine going back. It&apos;s the difference between a tool that
+                occasionally helps and one that&apos;s always there when you need it.
+              </p>
+              <p className="font-medium text-gray-900 dark:text-gray-100">
+                Try it for a month. If it doesn&apos;t transform how you work, I&apos;ll personally
+                help you cancel.
+              </p>
+            </div>
           </div>
         </div>
       </section>
