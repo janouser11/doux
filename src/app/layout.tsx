@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import './globals.css';
 import AuthSessionProvider from '@/providers/session-provider';
 import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration';
@@ -45,6 +46,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        {/* Google Tag Manager */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-RXJ2G9MEKM"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-RXJ2G9MEKM');
+          `}
+        </Script>
+
         <ServiceWorkerRegistration />
         <AuthSessionProvider>
           <CreditProvider>{children}</CreditProvider>
