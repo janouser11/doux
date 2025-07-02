@@ -77,11 +77,14 @@ export class TaskService {
       const endOfToday = endOfDay(today).toISOString();
 
       // Include tasks that are either:
-      // 1. Due today (active/inbox tasks)
-      // 2. Completed today (completed_at is today)
-      query = query.or(
-        `due_date.gte.${startOfToday},due_date.lte.${endOfToday},and(status.eq.completed,completed_at.gte.${startOfToday},completed_at.lte.${endOfToday})`
-      );
+      // 1. Due today (excluding archived)
+      // 2. Completed today (regardless of due date)
+      // Using proper Supabase OR syntax with comma-separated conditions
+      query = query
+        .or(
+          `and(due_date.gte.${startOfToday},due_date.lte.${endOfToday},status.neq.archived),and(status.eq.completed,completed_at.gte.${startOfToday},completed_at.lte.${endOfToday})`
+        )
+        .neq('status', 'archived'); // Ensure archived tasks are never shown
       // Don't apply default status filter - we want to include completed tasks too
     } else if (view === 'week') {
       const today = new Date();
