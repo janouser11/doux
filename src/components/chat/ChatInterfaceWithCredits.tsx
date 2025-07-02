@@ -290,18 +290,20 @@ export const ChatInterfaceWithCredits = memo(function ChatInterfaceWithCredits({
               <div className="prose prose-sm prose-invert max-w-none">
                 <ReactMarkdown>{message.content}</ReactMarkdown>
               </div>
-              {message.operation_performed && message.operation_performed.task_ids.length > 0 && (
-                <div className="mt-2 pt-2 border-t border-gray-600">
-                  <p className="text-xs opacity-80 flex items-center gap-1">
-                    <CheckCircle className="w-3 h-3" />
-                    {message.operation_performed.type === 'create' && 'Created'}
-                    {message.operation_performed.type === 'update' && 'Updated'}
-                    {message.operation_performed.type === 'delete' && 'Deleted'}{' '}
-                    {message.operation_performed.task_ids.length} task
-                    {message.operation_performed.task_ids.length !== 1 ? 's' : ''}
-                  </p>
-                </div>
-              )}
+              {message.operation_performed &&
+                message.operation_performed.task_ids &&
+                message.operation_performed.task_ids.length > 0 && (
+                  <div className="mt-2 pt-2 border-t border-gray-600">
+                    <p className="text-xs opacity-80 flex items-center gap-1">
+                      <CheckCircle className="w-3 h-3" />
+                      {message.operation_performed.type === 'create' && 'Created'}
+                      {message.operation_performed.type === 'update' && 'Updated'}
+                      {message.operation_performed.type === 'delete' && 'Deleted'}{' '}
+                      {message.operation_performed.task_ids.length} task
+                      {message.operation_performed.task_ids.length !== 1 ? 's' : ''}
+                    </p>
+                  </div>
+                )}
             </div>
           </div>
         ))}
