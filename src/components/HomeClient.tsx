@@ -52,7 +52,7 @@ export function HomeClient({ session }: HomeClientProps) {
                 </div>
               }
               rightPanel={
-                <div className="rounded-2xl shadow-md bg-gray-800 p-6 h-full ring-1 ring-gray-700/60 flex flex-col">
+                <div className="rounded-2xl shadow-md bg-gray-800 p-6 h-full ring-1 ring-gray-700/60 flex flex-col min-h-0">
                   <TasksView
                     tasks={taskState.tasks}
                     isLoading={taskState.isLoading}
@@ -82,7 +82,7 @@ export function HomeClient({ session }: HomeClientProps) {
               </div>
 
               <div
-                className={`rounded-2xl shadow-md bg-gray-800 p-4 md:p-6 h-full ring-1 ring-gray-700/60 flex flex-col ${currentTab === 'tasks' ? '' : 'hidden'}`}
+                className={`rounded-2xl shadow-md bg-gray-800 p-4 md:p-6 h-full ring-1 ring-gray-700/60 flex flex-col min-h-0 ${currentTab === 'tasks' ? '' : 'hidden'}`}
               >
                 <TasksView
                   tasks={taskState.tasks}
