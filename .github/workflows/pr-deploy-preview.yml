@@ -18,13 +18,32 @@ jobs:
       pull-requests: write
     
     steps:
+      - name: Check if dependabot
+        id: check-dependabot
+        run: |
+          if [[ "${{ github.actor }}" == "dependabot[bot]" ]]; then
+            echo "is-dependabot=true" >> $GITHUB_OUTPUT
+          else
+            echo "is-dependabot=false" >> $GITHUB_OUTPUT
+          fi
+          
+      - name: Skip deployment for dependabot
+        if: steps.check-dependabot.outputs.is-dependabot == 'true'
+        run: |
+          echo "⏭️ Skipping deployment preview for dependabot PR"
+          echo "Dependabot PRs don't have access to secrets required for deployment"
+          exit 0
+          
       - name: Checkout code
+        if: steps.check-dependabot.outputs.is-dependabot == 'false'
         uses: actions/checkout@v4
         
       - name: Install Vercel CLI
+        if: steps.check-dependabot.outputs.is-dependabot == 'false'
         run: npm install -g vercel@latest
         
       - name: Deploy to Preview
+        if: steps.check-dependabot.outputs.is-dependabot == 'false'
         id: deploy
         run: |
           echo "🚀 Deploying PR preview..."
@@ -47,6 +66,7 @@ jobs:
           echo "✅ Preview deployed: $PREVIEW_URL"
           
       - name: Comment on PR
+        if: steps.check-dependabot.outputs.is-dependabot == 'false'
         uses: actions/github-script@v7
         with:
           script: |
@@ -74,6 +94,48 @@ jobs:
             const botComment = comments.find(comment => 
               comment.user.type === 'Bot' && 
               comment.body.includes('Deployment Preview Ready')
+            );
+            
+            if (botComment) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: botComment.id,
+                body: comment
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: comment
+              });
+            }
+            
+      - name: Comment on dependabot PR
+        if: steps.check-dependabot.outputs.is-dependabot == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const comment = `### 📦 Dependabot PR - Deployment Preview Skipped
+            
+            Deployment previews are not available for Dependabot PRs due to security restrictions.
+            
+            **Next Steps:**
+            1. Review the dependency changes
+            2. Test locally if needed
+            3. Merge when ready`;
+            
+            // Find and update existing comment or create new one
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            
+            const botComment = comments.find(comment => 
+              comment.user.type === 'Bot' && 
+              comment.body.includes('Dependabot PR - Deployment Preview Skipped')
             );
             
             if (botComment) {
