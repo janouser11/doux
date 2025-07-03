@@ -5,37 +5,26 @@ import {
   initializeUserCredits,
 } from '@/lib/payment-credits';
 
-// Mock supabase
-jest.mock('@supabase/supabase-js', () => ({
-  createClient: jest.fn(() => ({
-    rpc: jest.fn(),
-    from: jest.fn(() => ({
+// Mock the supabase module
+jest.mock('@/lib/supabase');
+
+// Import the mocked supabase module
+import { supabaseAdmin } from '@/lib/supabase';
+
+describe('Payment Credits Library', () => {
+  const mockSupabase = supabaseAdmin as jest.Mocked<typeof supabaseAdmin>;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    // Setup the mock functions
+    mockSupabase.rpc = jest.fn();
+    mockSupabase.from = jest.fn(() => ({
       select: jest.fn(() => ({
         eq: jest.fn(() => ({
           single: jest.fn(),
         })),
       })),
-    })),
-  })),
-}));
-
-const { createClient } = require('@supabase/supabase-js');
-
-describe('Payment Credits Library', () => {
-  let mockSupabase: any;
-
-  beforeEach(() => {
-    mockSupabase = {
-      rpc: jest.fn(),
-      from: jest.fn(() => ({
-        select: jest.fn(() => ({
-          eq: jest.fn(() => ({
-            single: jest.fn(),
-          })),
-        })),
-      })),
-    };
-    (createClient as jest.Mock).mockReturnValue(mockSupabase);
+    })) as any;
   });
 
   afterEach(() => {

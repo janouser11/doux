@@ -3,19 +3,8 @@
  * Works with both single-user and multi-tenant modes
  */
 
-import { createClient } from '@supabase/supabase-js';
+import { supabaseAdmin as supabase } from './supabase';
 import { paymentLogger } from './payment-logger';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_KEY!,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  }
-);
 
 export interface CreditStatus {
   can_use_ai: boolean;
