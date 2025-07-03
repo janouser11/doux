@@ -44,7 +44,7 @@ export function ChatInput({
     e.preventDefault();
     const trimmedMessage = message.trim();
 
-    if (trimmedMessage && !disabled) {
+    if (trimmedMessage && !disabled && !isLoading) {
       console.log('ChatInput: Calling onSendMessage with:', trimmedMessage);
       onSendMessage(trimmedMessage);
       setMessage('');
@@ -67,7 +67,7 @@ export function ChatInput({
       e.preventDefault();
 
       const trimmedMessage = message.trim();
-      if (trimmedMessage && !disabled) {
+      if (trimmedMessage && !disabled && !isLoading) {
         console.log('ChatInput (keydown): Calling onSendMessage with:', trimmedMessage);
         onSendMessage(trimmedMessage);
         setMessage('');
