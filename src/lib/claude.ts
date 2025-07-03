@@ -4,6 +4,8 @@ import { Task, TaskOperation } from '@/types';
 import { recordTestAPICall } from '@/test/utils/api-safety';
 import { checkAndDeductCredit } from './credits';
 import { getCurrentTasksParams, QUERY_LIMITS } from './constants';
+import { checkCredits, useCredit } from './payment-credits';
+import { paymentLogger } from './payment-logger';
 
 const anthropic = new Anthropic({
   apiKey: process.env.CLAUDE_API_KEY!,
@@ -55,6 +57,7 @@ interface ClaudeResponse {
   operation?: TaskOperation;
   fullResponse?: any; // Include the full response for proper tool handling
   toolUseId?: string; // Track the tool use ID for responses
+  creditStatus?: any; // Credit status from API response
 }
 
 // Note: All complexity detection removed - Claude handles requests naturally
@@ -313,18 +316,34 @@ export async function processMessage(
     // Check daily request limit before making API call (multi-tenant mode)
     if (tenantId) {
       try {
-        const creditResult = await checkAndDeductCredit(tenantId, 'claude_api_call');
-        if (!creditResult.allowed) {
+        // Try payment system credits first
+        const paymentCreditCheck = await checkCredits(tenantId);
+        if (!paymentCreditCheck.can_use_ai) {
+          paymentLogger.logCreditExhausted(tenantId, paymentCreditCheck.daily_limit);
           return {
-            message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily credits. Please try again tomorrow or upgrade your plan.`,
+            message:
+              paymentCreditCheck.message ||
+              `Daily limit reached. You've used ${paymentCreditCheck.credits_used}/${paymentCreditCheck.daily_limit} AI operations today.`,
           };
         }
-      } catch (error) {
-        console.error('Daily request limit check failed:', error);
-        return {
-          message:
-            'Sorry, there was an issue checking your daily credit usage. Please try again later.',
-        };
+      } catch (paymentError) {
+        // Fallback to old credit system if payment system fails
+        console.error('Payment credit check failed, falling back to old system:', paymentError);
+        try {
+          const creditResult = await checkAndDeductCredit(tenantId, 'claude_api_call');
+          if (!creditResult.allowed) {
+            return {
+              message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily credits. Please try again tomorrow or upgrade your plan.`,
+            };
+          }
+        } catch (error) {
+          console.error('Daily request limit check failed:', error);
+          paymentLogger.logSystemError(error, 'credit_check_fallback');
+          return {
+            message:
+              'Sorry, there was an issue checking your daily credit usage. Please try again later.',
+          };
+        }
       }
     }
 
@@ -434,6 +453,27 @@ export async function processMessage(
     // If Claude doesn't provide text, trust that and let the conversation continue naturally
     let finalMessage = messageText;
 
+    // Deduct credit after successful API call (payment system)
+    let creditStatus = null;
+    if (tenantId) {
+      try {
+        // eslint-disable-next-line react-hooks/rules-of-hooks
+        const creditResult = await useCredit(tenantId);
+        creditStatus = {
+          current_usage: creditResult.credits_used,
+          limit: creditResult.daily_limit,
+          remaining: creditResult.remaining,
+          can_use_ai: creditResult.can_use_ai,
+          warning_message:
+            creditResult.remaining <= 2 && creditResult.remaining > 0 ? creditResult.message : null,
+        };
+      } catch (creditError) {
+        console.error('Failed to deduct credit:', creditError);
+        // Don't fail the response, just log the error
+        paymentLogger.logSystemError(creditError, 'credit_deduction');
+      }
+    }
+
     // Log for debugging but don't interfere with Claude's responses
     if (!messageText.trim() && operation) {
       console.log('ℹ️ Claude provided tool use without text - this is normal for some operations');
@@ -444,6 +484,7 @@ export async function processMessage(
       operation,
       fullResponse: response.content,
       toolUseId,
+      creditStatus,
     };
   } catch (error) {
     console.error('Claude API error:', error);

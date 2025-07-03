@@ -108,6 +108,7 @@ export async function POST(request: NextRequest) {
     let finalResponse = '';
     let lastToolUseId: string | undefined;
     let allOperationTypes: Set<string> = new Set();
+    let lastCreditStatus: any = null;
 
     while (iteration < MAX_ITERATIONS) {
       iteration++;
@@ -140,6 +141,10 @@ export async function POST(request: NextRequest) {
 
         operation = claudeResponse.operation;
         lastToolUseId = claudeResponse.toolUseId;
+        // Store credit status from Claude response
+        if (claudeResponse.creditStatus) {
+          lastCreditStatus = claudeResponse.creditStatus;
+        }
         console.log('=== CLAUDE API SUCCESS ===');
         console.log('Claude response message:', claudeResponse.message);
         console.log('Operation:', operation);
@@ -408,13 +413,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Get updated credit status after API call
-    let creditStatus;
-    try {
-      creditStatus = await getCreditStatus(tenantId);
-    } catch (error) {
-      console.error('Failed to get credit status:', error);
-    }
+    // Use the last credit status we stored from Claude response
+    const creditStatus = lastCreditStatus;
 
     // Determine the primary operation type based on what was actually performed
     let primaryOperationType: 'create' | 'update' | 'delete' | 'query' | 'none' = 'none';
@@ -441,6 +441,8 @@ export async function POST(request: NextRequest) {
             current_usage: creditStatus.current_usage,
             limit: creditStatus.limit,
             remaining: creditStatus.remaining,
+            can_use_ai: creditStatus.can_use_ai,
+            warning_message: creditStatus.warning_message,
           }
         : undefined,
     };

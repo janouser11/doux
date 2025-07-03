@@ -1,7 +1,7 @@
 /**
  * TDD Test Suite 1: Version Display Integration Tests
  *
- * These tests verify that version display shows clean "v10.0 Beta" format
+ * These tests verify that version display shows clean "v20.0 Beta" format
  * in the actual UI with proper styling and positioning.
  */
 
@@ -54,7 +54,7 @@ describe('TDD Test Suite 1: Version Display', () => {
       );
 
       // Version should be displayed without environment suffix
-      const versionText = screen.getByText('v10.0 Beta');
+      const versionText = screen.getByText('v20.0 Beta');
       expect(versionText).toBeInTheDocument();
 
       // Should have proper badge styling
@@ -75,7 +75,7 @@ describe('TDD Test Suite 1: Version Display', () => {
       );
 
       const header = screen.getByRole('banner');
-      const versionBadge = screen.getByText('v10.0 Beta');
+      const versionBadge = screen.getByText('v20.0 Beta');
 
       // Version badge should be inside header
       expect(header).toContainElement(versionBadge);
@@ -98,8 +98,9 @@ describe('TDD Test Suite 1: Version Display', () => {
 
       // All essential components should be present
       expect(screen.getByText('Doux')).toBeInTheDocument();
-      expect(screen.getByText('v10.0 Beta')).toBeInTheDocument();
-      expect(screen.getByTestId('daily-request-display')).toBeInTheDocument();
+      expect(screen.getByText('v20.0 Beta')).toBeInTheDocument();
+      // DailyRequestDisplay is not part of AppLayout
+      expect(screen.getByTestId('feedback-modal')).toBeInTheDocument();
     });
   });
 });

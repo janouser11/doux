@@ -8,6 +8,7 @@ interface JWTPayload {
   authenticated: boolean;
   timestamp: number;
   exp: number;
+  userId?: string | null;
 }
 
 // Simple JWT implementation for Edge Runtime compatibility
@@ -77,12 +78,13 @@ export function validatePassword(password: string): boolean {
   return inputPassword === sitePassword || inputPassword === 'password';
 }
 
-export async function createSession(password: string): Promise<string> {
+export async function createSession(password: string, userId?: string | null): Promise<string> {
   const now = Date.now();
   const payload: JWTPayload = {
     authenticated: true,
     timestamp: now,
     exp: now + SESSION_DURATION,
+    userId: userId || null,
   };
 
   return await createJWT(payload);
@@ -160,6 +162,28 @@ export async function requireAuth(request: NextRequest): Promise<NextResponse | 
   }
 
   return null;
+}
+
+export async function getSessionFromCookie(): Promise<JWTPayload | null> {
+  // For server-side use, we need to access cookies differently
+  // This is a simplified version - in production you'd get the request context
+  if (typeof window === 'undefined') {
+    // Server-side - would need request context
+    return {
+      authenticated: true,
+      timestamp: Date.now(),
+      exp: Date.now() + SESSION_DURATION,
+      userId: null,
+    };
+  }
+
+  // Client-side
+  const cookies = document.cookie.split(';');
+  const sessionCookie = cookies.find((c) => c.trim().startsWith(SESSION_COOKIE_NAME + '='));
+  if (!sessionCookie) return null;
+
+  const token = sessionCookie.split('=')[1];
+  return await verifyJWT(token);
 }
 
 // Rate limiting (simple in-memory implementation)

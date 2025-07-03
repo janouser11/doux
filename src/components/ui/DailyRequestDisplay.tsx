@@ -20,7 +20,7 @@ export const DailyRequestDisplay = React.memo(function DailyRequestDisplay() {
     return (
       <div className="flex items-center space-x-2">
         <AlertTriangle className="w-4 h-4 text-red-500" />
-        <span className="text-sm text-red-500">Daily credits unavailable</span>
+        <span className="text-sm text-red-500">AI operations unavailable</span>
       </div>
     );
   }
@@ -39,7 +39,7 @@ export const DailyRequestDisplay = React.memo(function DailyRequestDisplay() {
 
   return (
     <span className="bg-gray-700 px-3 py-1 rounded-full text-xs font-medium text-green-400 transition-all duration-300">
-      {dailyRequests.remaining}/{dailyRequests.limit} daily credits
+      {dailyRequests.remaining}/{dailyRequests.limit} AI operations
     </span>
   );
 });

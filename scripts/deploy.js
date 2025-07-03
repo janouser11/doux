@@ -1,22 +1,31 @@
 #!/usr/bin/env node
 
 const { execSync } = require('child_process');
-const chalk = require('chalk');
+
+// Simple ANSI color codes as a fallback
+const colors = {
+  reset: '\x1b[0m',
+  green: '\x1b[32m',
+  red: '\x1b[31m',
+  blue: '\x1b[34m',
+  yellow: '\x1b[33m',
+  bold: '\x1b[1m'
+};
 
 function log(message, type = 'info') {
   const timestamp = new Date().toLocaleTimeString();
   switch (type) {
     case 'success':
-      console.log(chalk.green(`✅ [${timestamp}] ${message}`));
+      console.log(`${colors.green}✅ [${timestamp}] ${message}${colors.reset}`);
       break;
     case 'error':
-      console.log(chalk.red(`❌ [${timestamp}] ${message}`));
+      console.log(`${colors.red}❌ [${timestamp}] ${message}${colors.reset}`);
       break;
     case 'info':
-      console.log(chalk.blue(`ℹ️  [${timestamp}] ${message}`));
+      console.log(`${colors.blue}ℹ️  [${timestamp}] ${message}${colors.reset}`);
       break;
     case 'warning':
-      console.log(chalk.yellow(`⚠️  [${timestamp}] ${message}`));
+      console.log(`${colors.yellow}⚠️  [${timestamp}] ${message}${colors.reset}`);
       break;
   }
 }
@@ -84,7 +93,7 @@ function sleep(seconds) {
 }
 
 async function deploy() {
-  console.log(chalk.bold.blue('\n🚀 Starting automated deployment workflow...\n'));
+  console.log(`${colors.bold}${colors.blue}\n🚀 Starting automated deployment workflow...\n${colors.reset}`);
   
   try {
     // 1. Check if we're on dev branch, if not switch to it
@@ -162,4 +171,7 @@ process.on('SIGINT', () => {
 });
 
 // Run the deployment
-deploy();
+deploy().catch(error => {
+  log(`Unexpected error: ${error.message}`, 'error');
+  process.exit(1);
+});

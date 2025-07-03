@@ -18,10 +18,10 @@ import {
   LogOut,
   CheckSquare,
 } from 'lucide-react';
-import { DailyRequestDisplay } from '@/components/ui/DailyRequestDisplay';
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
 import { DailyInspiration } from '@/components/ui/DailyInspiration';
 import { formatVersionForDisplay } from '@/lib/version-formatter';
+import { CreditIndicator } from '@/components/ui/CreditIndicator';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -114,11 +114,6 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
 
             {/* Right side - Actions and User Menu */}
             <div className="flex items-center justify-end space-x-2 sm:space-x-3 flex-1">
-              {/* Daily Requests Display - Hidden on mobile, shown on tablet+ */}
-              <div className="hidden md:block">
-                <DailyRequestDisplay />
-              </div>
-
               {/* Feedback Button */}
               <button
                 onClick={() => setShowFeedbackModal(true)}
@@ -213,16 +208,20 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
                       </div>
                     </div>
 
-                    {/* Credits Section - Always visible in dropdown */}
+                    {/* AI Operations Section */}
                     <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700">
-                      <div className="flex items-center space-x-2 text-sm">
-                        <CreditCard className="w-4 h-4 text-gray-500 dark:text-gray-400" />
-                        <span className="text-gray-700 dark:text-gray-300">Credit:</span>
-                        <DailyRequestDisplay />
-                      </div>
+                      <CreditIndicator />
                     </div>
 
                     {/* Actions */}
+                    <a
+                      href="/billing"
+                      onClick={() => setShowUserDropdown(false)}
+                      className="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <CreditCard className="w-4 h-4" />
+                      <span>Billing & Subscription</span>
+                    </a>
                     <button
                       onClick={() => {
                         signOut({ callbackUrl: '/auth/signin' });

@@ -56,6 +56,19 @@ export class TaskService {
   ): Promise<TasksResponse> {
     const { view = 'all', status, priority, search, limit = 50, offset = 0 } = params;
 
+    // Diagnostic logging for production debugging
+    const diagnostics = {
+      view,
+      currentServerTime: new Date().toISOString(),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      queryLimit: limit,
+      tenantId: tenantId ? tenantId.substring(0, 8) + '...' : 'none',
+      totalTasksInDB: 0,
+      tasksAfterDateFilter: 0,
+      tasksAfterStatusFilter: 0,
+      finalTaskCount: 0,
+    };
+
     let query = supabaseAdmin.from('tasks').select('*', { count: 'exact' });
 
     // Add tenant isolation if tenantId provided
@@ -76,16 +89,13 @@ export class TaskService {
       const startOfToday = startOfDay(today).toISOString();
       const endOfToday = endOfDay(today).toISOString();
 
-      // Today view should show:
-      // 1. ALL active tasks (inbox + active status) - this is what users expect to work on today
-      // 2. Plus any tasks completed today
-      // 3. Exclude only archived tasks
-      query = query
-        .or(
-          `status.in.(${ACTIVE_STATUSES.join(',')}),and(status.eq.completed,completed_at.gte.${startOfToday},completed_at.lte.${endOfToday})`
-        )
-        .neq('status', 'archived'); // Ensure archived tasks are never shown
-      // Don't apply additional status filter - the OR clause handles it
+      // Include tasks that are either:
+      // 1. Due today (non-archived tasks)
+      // 2. Completed today (completed_at is today)
+      query = query.or(
+        `and(due_date.gte.${startOfToday},due_date.lte.${endOfToday},status.neq.archived),and(status.eq.completed,completed_at.gte.${startOfToday},completed_at.lte.${endOfToday})`
+      );
+      // Don't apply default status filter - we want to include completed tasks too
     } else if (view === 'week') {
       const today = new Date();
       const startOfWeekDate = startOfWeek(today).toISOString();
@@ -127,6 +137,15 @@ export class TaskService {
     const { data, error, count } = await query;
 
     if (error) throw new Error(`Failed to fetch tasks: ${error.message}`);
+
+    // Update diagnostics with final counts
+    diagnostics.finalTaskCount = data?.length || 0;
+    diagnostics.totalTasksInDB = count || 0;
+
+    // Log diagnostics in production for debugging
+    if (process.env.NODE_ENV === 'production' && view === 'today') {
+      console.log('[TaskService.getTasks] Diagnostics:', JSON.stringify(diagnostics, null, 2));
+    }
 
     return {
       tasks: data || [],

@@ -10,6 +10,7 @@ import { useState, useRef, useEffect } from 'react';
 interface ChatInputProps {
   onSendMessage: (message: string) => void;
   isLoading?: boolean;
+  disabled?: boolean;
   placeholder?: string;
   className?: string;
 }
@@ -17,6 +18,7 @@ interface ChatInputProps {
 export function ChatInput({
   onSendMessage,
   isLoading = false,
+  disabled = false,
   placeholder = 'Type your message...',
   className = '',
 }: ChatInputProps) {
@@ -42,7 +44,8 @@ export function ChatInput({
     e.preventDefault();
     const trimmedMessage = message.trim();
 
-    if (trimmedMessage && !isLoading) {
+    if (trimmedMessage && !disabled && !isLoading) {
+      console.log('ChatInput: Calling onSendMessage with:', trimmedMessage);
       onSendMessage(trimmedMessage);
       setMessage('');
 
@@ -64,7 +67,8 @@ export function ChatInput({
       e.preventDefault();
 
       const trimmedMessage = message.trim();
-      if (trimmedMessage && !isLoading) {
+      if (trimmedMessage && !disabled && !isLoading) {
+        console.log('ChatInput (keydown): Calling onSendMessage with:', trimmedMessage);
         onSendMessage(trimmedMessage);
         setMessage('');
 
@@ -83,7 +87,7 @@ export function ChatInput({
     }
   };
 
-  const canSubmit = message.trim().length > 0 && !isLoading;
+  const canSubmit = message.trim().length > 0 && !disabled;
 
   return (
     <form onSubmit={handleSubmit} className={`bg-transparent ${className}`}>
@@ -100,7 +104,7 @@ export function ChatInput({
               onChange={(e) => setMessage(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={placeholder}
-              disabled={false}
+              disabled={disabled}
               rows={1}
               className="w-full resize-none pl-7 pr-6 py-5 md:pl-8 md:pr-7 md:py-6 rounded-2xl border bg-gray-800 text-gray-100 text-sm
                        min-h-[68px] md:min-h-[88px] max-h-[120px] md:max-h-[150px] placeholder:text-gray-500 border-gray-700 overflow-y-auto
