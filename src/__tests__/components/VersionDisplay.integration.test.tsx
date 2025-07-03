@@ -99,7 +99,8 @@ describe('TDD Test Suite 1: Version Display', () => {
       // All essential components should be present
       expect(screen.getByText('Doux')).toBeInTheDocument();
       expect(screen.getByText('v20.0 Beta')).toBeInTheDocument();
-      expect(screen.getByTestId('daily-request-display')).toBeInTheDocument();
+      // DailyRequestDisplay is not part of AppLayout
+      expect(screen.getByTestId('feedback-modal')).toBeInTheDocument();
     });
   });
 });
