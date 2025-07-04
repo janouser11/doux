@@ -8,11 +8,16 @@ export class TaskService {
     task: Omit<Task, 'id' | 'created_at' | 'updated_at'>,
     tenantId?: string
   ): Promise<Task> {
-    const taskData = tenantId ? { ...task, tenant_id: tenantId } : task;
+    // TODO: Re-enable after multi-tenant migration
+    // const taskData = tenantId ? { ...task, tenant_id: tenantId } : task;
+    const taskData = task;
 
     const { data, error } = await supabaseAdmin.from('tasks').insert([taskData]).select().single();
 
-    if (error) throw new Error(`Failed to create task: ${error.message}`);
+    if (error) {
+      console.error('[TaskService.createTask] Error:', error);
+      throw new Error(`Failed to create task: ${error.message}`);
+    }
     return data;
   }
 
@@ -20,9 +25,10 @@ export class TaskService {
     let query = supabaseAdmin.from('tasks').update(updates).eq('id', id);
 
     // Add tenant isolation if tenantId provided
-    if (tenantId) {
-      query = query.eq('tenant_id', tenantId);
-    }
+    // TODO: Re-enable after multi-tenant migration
+    // if (tenantId) {
+    //   query = query.eq('tenant_id', tenantId);
+    // }
 
     const { data, error } = await query.select().single();
 
@@ -34,9 +40,10 @@ export class TaskService {
     let query = supabaseAdmin.from('tasks').delete().eq('id', id);
 
     // Add tenant isolation if tenantId provided
-    if (tenantId) {
-      query = query.eq('tenant_id', tenantId);
-    }
+    // TODO: Re-enable after multi-tenant migration
+    // if (tenantId) {
+    //   query = query.eq('tenant_id', tenantId);
+    // }
 
     const { error } = await query;
 
@@ -72,9 +79,10 @@ export class TaskService {
     let query = supabaseAdmin.from('tasks').select('*', { count: 'exact' });
 
     // Add tenant isolation if tenantId provided
-    if (tenantId) {
-      query = query.eq('tenant_id', tenantId);
-    }
+    // TODO: Re-enable after multi-tenant migration
+    // if (tenantId) {
+    //   query = query.eq('tenant_id', tenantId);
+    // }
 
     // CRITICAL FIX: Default to current tasks only (inbox + active)
     // This ensures "What tasks do I have?" never shows completed tasks
@@ -136,7 +144,10 @@ export class TaskService {
 
     const { data, error, count } = await query;
 
-    if (error) throw new Error(`Failed to fetch tasks: ${error.message}`);
+    if (error) {
+      console.error('[TaskService.getTasks] Error:', error);
+      throw new Error(`Failed to fetch tasks: ${error.message}`);
+    }
 
     // Update diagnostics with final counts
     diagnostics.finalTaskCount = data?.length || 0;
@@ -158,9 +169,10 @@ export class TaskService {
     let query = supabaseAdmin.from('tasks').select('*').eq('id', id);
 
     // Add tenant isolation if tenantId provided
-    if (tenantId) {
-      query = query.eq('tenant_id', tenantId);
-    }
+    // TODO: Re-enable after multi-tenant migration
+    // if (tenantId) {
+    //   query = query.eq('tenant_id', tenantId);
+    // }
 
     const { data, error } = await query.single();
 
@@ -197,9 +209,10 @@ export class TaskService {
       .lte('created_at', endDate.toISOString());
 
     // Add tenant isolation if tenantId provided
-    if (tenantId) {
-      query = query.eq('tenant_id', tenantId);
-    }
+    // TODO: Re-enable after multi-tenant migration
+    // if (tenantId) {
+    //   query = query.eq('tenant_id', tenantId);
+    // }
 
     const { data: tasks, error } = await query;
 
@@ -249,9 +262,10 @@ export class TaskService {
       .limit(limit);
 
     // Add tenant isolation if tenantId provided
-    if (tenantId) {
-      query = query.eq('tenant_id', tenantId);
-    }
+    // TODO: Re-enable after multi-tenant migration
+    // if (tenantId) {
+    //   query = query.eq('tenant_id', tenantId);
+    // }
 
     const { data, error } = await query;
 
