@@ -48,10 +48,10 @@ export async function middleware(request: NextRequest) {
   response.headers.set(
     'Content-Security-Policy',
     "default-src 'self'; " +
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'; " +
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com; " +
       "style-src 'self' 'unsafe-inline'; " +
-      "img-src 'self' data: https://*.googleusercontent.com; " +
-      "connect-src 'self' https://api.anthropic.com https://*.supabase.co https://*.googleusercontent.com;"
+      "img-src 'self' data: https://*.googleusercontent.com https://www.google-analytics.com; " +
+      "connect-src 'self' https://api.anthropic.com https://*.supabase.co https://*.googleusercontent.com https://www.google-analytics.com https://www.googletagmanager.com;"
   );
   console.log('CSP header set in middleware:', response.headers.get('Content-Security-Policy'));
 
