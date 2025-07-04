@@ -6,7 +6,6 @@ import { getServerSession } from 'next-auth';
 import { authOptions, requireAuthentication } from '@/lib/auth-nextauth';
 import { supabaseAdmin } from '@/lib/supabase';
 import { v4 as uuidv4 } from 'uuid';
-import { getCreditStatus } from '@/lib/credits';
 
 export async function POST(request: NextRequest) {
   // Get session from NextAuth
@@ -108,7 +107,6 @@ export async function POST(request: NextRequest) {
     let finalResponse = '';
     let lastToolUseId: string | undefined;
     let allOperationTypes: Set<string> = new Set();
-    let lastCreditStatus: any = null;
 
     while (iteration < MAX_ITERATIONS) {
       iteration++;
@@ -141,10 +139,6 @@ export async function POST(request: NextRequest) {
 
         operation = claudeResponse.operation;
         lastToolUseId = claudeResponse.toolUseId;
-        // Store credit status from Claude response
-        if (claudeResponse.creditStatus) {
-          lastCreditStatus = claudeResponse.creditStatus;
-        }
         console.log('=== CLAUDE API SUCCESS ===');
         console.log('Claude response message:', claudeResponse.message);
         console.log('Operation:', operation);
@@ -413,9 +407,6 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Use the last credit status we stored from Claude response
-    const creditStatus = lastCreditStatus;
-
     // Determine the primary operation type based on what was actually performed
     let primaryOperationType: 'create' | 'update' | 'delete' | 'query' | 'none' = 'none';
     if (allOperationTypes.size > 0) {
@@ -436,15 +427,6 @@ export async function POST(request: NextRequest) {
       conversation_id: conversationId,
       message_count: currentConversation?.message_count || 1,
       conversation_title: currentConversation?.title,
-      credit_status: creditStatus
-        ? {
-            current_usage: creditStatus.current_usage,
-            limit: creditStatus.limit,
-            remaining: creditStatus.remaining,
-            can_use_ai: creditStatus.can_use_ai,
-            warning_message: creditStatus.warning_message,
-          }
-        : undefined,
     };
 
     return NextResponse.json(response);
