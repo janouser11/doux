@@ -50,7 +50,7 @@ describe('Version Display Formatting', () => {
     );
 
     // Should show current package.json version without suffix
-    expect(screen.getByText('v20.0 Beta')).toBeInTheDocument();
+    expect(screen.getByText('v21.0 Beta')).toBeInTheDocument();
   });
 
   test('should display version with development suffix', () => {
@@ -63,7 +63,7 @@ describe('Version Display Formatting', () => {
     );
 
     // Should show current package.json version without suffix
-    expect(screen.getByText('v20.0 Beta')).toBeInTheDocument();
+    expect(screen.getByText('v21.0 Beta')).toBeInTheDocument();
   });
 
   test('should display version with test suffix', () => {
@@ -76,7 +76,7 @@ describe('Version Display Formatting', () => {
     );
 
     // Should show current package.json version without suffix
-    expect(screen.getByText('v20.0 Beta')).toBeInTheDocument();
+    expect(screen.getByText('v21.0 Beta')).toBeInTheDocument();
   });
 
   test('should display version with staging suffix in preview', () => {
@@ -90,7 +90,7 @@ describe('Version Display Formatting', () => {
     );
 
     // Should show current package.json version without suffix
-    expect(screen.getByText('v20.0 Beta')).toBeInTheDocument();
+    expect(screen.getByText('v21.0 Beta')).toBeInTheDocument();
   });
 
   test('version display should be visible in header', () => {
@@ -100,7 +100,7 @@ describe('Version Display Formatting', () => {
       </AppLayout>
     );
 
-    const versionBadge = screen.getByText('v20.0 Beta');
+    const versionBadge = screen.getByText('v21.0 Beta');
     expect(versionBadge).toBeInTheDocument();
     expect(versionBadge).toHaveClass('bg-blue-100', 'dark:bg-blue-900/30');
   });
