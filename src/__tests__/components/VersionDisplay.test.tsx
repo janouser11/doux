@@ -4,9 +4,6 @@ import { Session } from 'next-auth';
 import { AppLayout } from '@/components/layout/AppLayout';
 
 // Mock components that aren't needed for this test
-jest.mock('@/components/ui/DailyRequestDisplay', () => ({
-  DailyRequestDisplay: () => <div data-testid="daily-request-display">Daily Request Display</div>,
-}));
 
 jest.mock('@/components/ui/FeedbackModal', () => ({
   FeedbackModal: () => <div data-testid="feedback-modal">Feedback Modal</div>,
