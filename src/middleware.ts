@@ -43,16 +43,41 @@ export async function middleware(request: NextRequest) {
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('X-XSS-Protection', '1; mode=block');
   response.headers.set('Referrer-Policy', 'no-referrer');
-  // Set CSP header with proper Google image domains
+
+  // Content Security Policy configuration
+  const cspDirectives = {
+    'default-src': ["'self'"],
+    'script-src': [
+      "'self'",
+      "'unsafe-inline'",
+      "'unsafe-eval'",
+      'https://www.googletagmanager.com',
+      'https://www.google-analytics.com',
+    ],
+    'style-src': ["'self'", "'unsafe-inline'"],
+    'img-src': [
+      "'self'",
+      'data:',
+      'https://*.googleusercontent.com',
+      'https://www.google-analytics.com',
+    ],
+    'connect-src': [
+      "'self'",
+      'https://api.anthropic.com',
+      'https://*.supabase.co',
+      'https://*.googleusercontent.com',
+      'https://www.google-analytics.com',
+      'https://www.googletagmanager.com',
+    ],
+  };
+
+  // Build CSP string from configuration
+  const cspString = Object.entries(cspDirectives)
+    .map(([directive, sources]) => `${directive} ${sources.join(' ')}`)
+    .join('; ');
+
   console.log('Setting CSP header in middleware...');
-  response.headers.set(
-    'Content-Security-Policy',
-    "default-src 'self'; " +
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com; " +
-      "style-src 'self' 'unsafe-inline'; " +
-      "img-src 'self' data: https://*.googleusercontent.com https://www.google-analytics.com; " +
-      "connect-src 'self' https://api.anthropic.com https://*.supabase.co https://*.googleusercontent.com https://www.google-analytics.com https://www.googletagmanager.com;"
-  );
+  response.headers.set('Content-Security-Policy', cspString);
   console.log('CSP header set in middleware:', response.headers.get('Content-Security-Policy'));
 
   // Public routes that don't require authentication
