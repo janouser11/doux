@@ -54,7 +54,7 @@ export class TaskService {
     } = {},
     tenantId?: string
   ): Promise<TasksResponse> {
-    const { view = 'all', status, priority, search, limit = 50, offset = 0 } = params;
+    const { view, status, priority, search, limit = 50, offset = 0 } = params;
 
     // Diagnostic logging for production debugging
     const diagnostics = {
