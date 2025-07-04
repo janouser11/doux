@@ -20,10 +20,7 @@ jest.mock('next/navigation', () => ({
   usePathname: () => '/',
 }));
 
-// Mock DailyRequestDisplay to avoid fetch issues
-jest.mock('@/components/ui/DailyRequestDisplay', () => ({
-  DailyRequestDisplay: () => <div data-testid="daily-request-display">Mock Daily Requests</div>,
-}));
+// Mock FeedbackModal to avoid dependencies
 
 // Mock FeedbackModal
 jest.mock('@/components/ui/FeedbackModal', () => ({
@@ -99,7 +96,6 @@ describe('TDD Test Suite 1: Version Display', () => {
       // All essential components should be present
       expect(screen.getByText('Doux')).toBeInTheDocument();
       expect(screen.getByText('v21.0 Beta')).toBeInTheDocument();
-      // DailyRequestDisplay is not part of AppLayout
       expect(screen.getByTestId('feedback-modal')).toBeInTheDocument();
     });
   });

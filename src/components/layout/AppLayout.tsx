@@ -9,19 +9,10 @@
 import { useState, useEffect, useRef } from 'react';
 import { Session } from 'next-auth';
 import { signOut } from 'next-auth/react';
-import {
-  MessageCircle,
-  Quote,
-  User,
-  ChevronDown,
-  CreditCard,
-  LogOut,
-  CheckSquare,
-} from 'lucide-react';
+import { MessageCircle, Quote, User, ChevronDown, LogOut, CheckSquare } from 'lucide-react';
 import { FeedbackModal } from '@/components/ui/FeedbackModal';
 import { DailyInspiration } from '@/components/ui/DailyInspiration';
 import { formatVersionForDisplay } from '@/lib/version-formatter';
-import { CreditIndicator } from '@/components/ui/CreditIndicator';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -208,20 +199,7 @@ export function AppLayout({ children, session, currentTab = 'chat', onTabChange 
                       </div>
                     </div>
 
-                    {/* AI Operations Section */}
-                    <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700">
-                      <CreditIndicator />
-                    </div>
-
                     {/* Actions */}
-                    <a
-                      href="/billing"
-                      onClick={() => setShowUserDropdown(false)}
-                      className="flex items-center space-x-3 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                    >
-                      <CreditCard className="w-4 h-4" />
-                      <span>Billing & Subscription</span>
-                    </a>
                     <button
                       onClick={() => {
                         signOut({ callbackUrl: '/auth/signin' });

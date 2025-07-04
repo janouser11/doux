@@ -81,13 +81,6 @@ export interface ChatResponse {
   conversation_id: string;
   message_count?: number;
   conversation_title?: string;
-  credit_status?: {
-    current_usage: number;
-    limit: number;
-    remaining: number;
-    can_use_ai?: boolean;
-    warning_message?: string | null;
-  };
 }
 
 export interface TasksResponse {
