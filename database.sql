@@ -43,12 +43,14 @@ CREATE POLICY "Allow all operations on conversations" ON conversations FOR ALL U
 
 -- Function to update the updated_at timestamp
 CREATE OR REPLACE FUNCTION update_updated_at_column()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+SET search_path = ''
+LANGUAGE plpgsql AS $$
 BEGIN
     NEW.updated_at = NOW();
     RETURN NEW;
 END;
-$$ language 'plpgsql';
+$$;
 
 -- Create triggers for updated_at
 CREATE TRIGGER update_tasks_updated_at 
@@ -63,7 +65,9 @@ CREATE TRIGGER update_conversations_updated_at
 
 -- Function to set completed_at when status changes to completed
 CREATE OR REPLACE FUNCTION set_completed_at()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+SET search_path = ''
+LANGUAGE plpgsql AS $$
 BEGIN
     IF NEW.status = 'completed' AND OLD.status != 'completed' THEN
         NEW.completed_at = NOW();
@@ -72,7 +76,7 @@ BEGIN
     END IF;
     RETURN NEW;
 END;
-$$ language 'plpgsql';
+$$;
 
 -- Create trigger for completed_at
 CREATE TRIGGER set_task_completed_at 
@@ -155,7 +159,9 @@ CREATE OR REPLACE FUNCTION archive_task_operation(
     p_operation_type VARCHAR(50) DEFAULT 'create',
     p_success BOOLEAN DEFAULT true,
     p_error_message TEXT DEFAULT NULL
-) RETURNS UUID AS $$
+) RETURNS UUID
+SET search_path = ''
+LANGUAGE plpgsql SECURITY DEFINER AS $$
 DECLARE
     archive_id UUID;
 BEGIN
@@ -164,7 +170,7 @@ BEGIN
         RAISE EXCEPTION 'Invalid operation_type: %. Must be one of: create, update, delete, query, test', p_operation_type;
     END IF;
     
-    INSERT INTO task_archive (
+    INSERT INTO public.task_archive (
         tenant_id, 
         original_input, 
         parsed_output, 
@@ -191,13 +197,15 @@ EXCEPTION
         RAISE WARNING 'Archive operation failed: %', SQLERRM;
         RETURN NULL;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 -- Function to calculate daily metrics
 CREATE OR REPLACE FUNCTION calculate_daily_metrics(target_date DATE DEFAULT CURRENT_DATE)
-RETURNS VOID AS $$
+RETURNS VOID
+SET search_path = ''
+LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
-    INSERT INTO daily_usage_metrics (
+    INSERT INTO public.daily_usage_metrics (
         date,
         active_users,
         total_tasks_created,
@@ -207,23 +215,25 @@ BEGIN
     SELECT 
         target_date,
         1 as active_users, -- Single user system for now
-        COUNT(DISTINCT CASE WHEN tasks.id IS NOT NULL THEN tasks.id END) as total_tasks_created,
-        COUNT(DISTINCT CASE WHEN task_archive.id IS NOT NULL THEN task_archive.id END) as total_api_operations,
-        COUNT(DISTINCT CASE WHEN task_archive.id IS NOT NULL THEN task_archive.id END)::DECIMAL as avg_operations_per_user
-    FROM tasks
-    LEFT JOIN task_archive ON DATE(task_archive.created_at) = target_date
-    WHERE DATE(tasks.created_at) = target_date OR task_archive.id IS NOT NULL
+        COUNT(DISTINCT CASE WHEN public.tasks.id IS NOT NULL THEN public.tasks.id END) as total_tasks_created,
+        COUNT(DISTINCT CASE WHEN public.task_archive.id IS NOT NULL THEN public.task_archive.id END) as total_api_operations,
+        COUNT(DISTINCT CASE WHEN public.task_archive.id IS NOT NULL THEN public.task_archive.id END)::DECIMAL as avg_operations_per_user
+    FROM public.tasks
+    LEFT JOIN public.task_archive ON DATE(public.task_archive.created_at) = target_date
+    WHERE DATE(public.tasks.created_at) = target_date OR public.task_archive.id IS NOT NULL
     ON CONFLICT (date) DO UPDATE SET
         active_users = EXCLUDED.active_users,
         total_tasks_created = EXCLUDED.total_tasks_created,
         total_api_operations = EXCLUDED.total_api_operations,
         avg_operations_per_user = EXCLUDED.avg_operations_per_user;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$;
 
 -- Trigger function for automatic archiving
 CREATE OR REPLACE FUNCTION trigger_archive_task_operation()
-RETURNS TRIGGER AS $$
+RETURNS TRIGGER
+SET search_path = ''
+LANGUAGE plpgsql AS $$
 DECLARE
     operation_type_value VARCHAR(50);
     original_input_value TEXT;
@@ -241,7 +251,7 @@ BEGIN
     END IF;
     
     -- Archive the operation
-    PERFORM archive_task_operation(
+    PERFORM public.archive_task_operation(
         COALESCE(
             CASE WHEN TG_OP = 'DELETE' THEN OLD.tenant_id ELSE NEW.tenant_id END,
             '00000000-0000-0000-0000-000000000000'::UUID
@@ -282,7 +292,7 @@ EXCEPTION
             RETURN NEW;
         END IF;
 END;
-$$ LANGUAGE plpgsql;
+$$;
 
 -- Create trigger on tasks table (bulletproof archiving)
 CREATE TRIGGER task_archive_trigger
@@ -295,4 +305,14 @@ ALTER TABLE daily_usage_metrics ENABLE ROW LEVEL SECURITY;
 
 -- Create policies for archive tables (allow all for single-user system)
 CREATE POLICY "Allow all operations on task_archive" ON task_archive FOR ALL USING (true);
-CREATE POLICY "Allow all operations on daily_usage_metrics" ON daily_usage_metrics FOR ALL USING (true);
+
+-- Create policies for daily_usage_metrics (secure access)
+-- Service role has full access (for system operations)
+CREATE POLICY "service_role_full_access" ON daily_usage_metrics
+    FOR ALL 
+    USING (auth.role() = 'service_role');
+
+-- Authenticated users can read aggregated metrics (no PII)
+CREATE POLICY "authenticated_users_read_metrics" ON daily_usage_metrics
+    FOR SELECT 
+    USING (auth.role() = 'authenticated');

@@ -1,0 +1,181 @@
+-- Database.sql Updates for Performance and Security Optimizations
+-- Apply these changes to database.sql to include all the maintenance improvements
+
+-- ============================================================================
+-- 1. UPDATE INDEX DEFINITIONS (around line 30-35)
+-- ============================================================================
+
+-- REMOVE these indexes (they were identified as unused):
+-- DELETE: CREATE INDEX idx_tasks_status_due_date ON tasks (status, due_date);
+-- DELETE: CREATE INDEX idx_tasks_created_at ON tasks (created_at DESC);
+-- DELETE: CREATE INDEX idx_tasks_status ON tasks (status) WHERE status != 'archived';
+-- DELETE: CREATE INDEX idx_conversations_created_at ON conversations (created_at DESC);
+
+-- KEEP only these indexes for tasks and conversations:
+CREATE INDEX idx_tasks_tenant_status ON tasks(tenant_id, status);
+CREATE INDEX idx_conversations_tenant_id ON conversations(tenant_id);
+
+-- ============================================================================
+-- 2. UPDATE FEEDBACK TABLE INDEXES (around line 100)
+-- ============================================================================
+
+-- REMOVE these indexes:
+-- DELETE: CREATE INDEX idx_feedback_type ON feedback (type);
+-- DELETE: CREATE INDEX idx_feedback_created_at ON feedback (created_at DESC);
+
+-- No replacement needed - feedback table doesn't need custom indexes
+
+-- ============================================================================
+-- 3. UPDATE TASK ARCHIVE INDEXES (around line 147)
+-- ============================================================================
+
+-- KEEP idx_task_archive_tenant_id (it was missing and added during maintenance)
+-- REMOVE these if you want perfect optimization:
+-- DELETE: CREATE INDEX idx_task_archive_operation_type ON task_archive(operation_type);
+-- DELETE: CREATE INDEX idx_task_archive_created_at ON task_archive(created_at);
+
+-- ============================================================================
+-- 4. UPDATE RLS POLICIES (around line 41, 107, 307)
+-- ============================================================================
+
+-- REPLACE the simple "Allow all" policies with optimized tenant isolation policies
+
+-- For tasks table (replace line 41):
+DROP POLICY IF EXISTS "Allow all operations on tasks" ON tasks;
+CREATE POLICY task_isolation ON tasks 
+    FOR ALL 
+    USING (tenant_id IN (
+        SELECT tenants.id 
+        FROM tenants 
+        WHERE (SELECT auth.uid())::text = tenants.google_id::text
+    ));
+
+-- For conversations table (replace line 42):
+DROP POLICY IF EXISTS "Allow all operations on conversations" ON conversations;
+CREATE POLICY conversation_isolation ON conversations 
+    FOR ALL 
+    USING (tenant_id IN (
+        SELECT tenants.id 
+        FROM tenants 
+        WHERE (SELECT auth.uid())::text = tenants.google_id::text
+    ));
+
+-- For feedback table (replace line 107):
+DROP POLICY IF EXISTS "Allow all operations on feedback" ON feedback;
+CREATE POLICY feedback_isolation ON feedback 
+    FOR ALL 
+    USING (tenant_id IN (
+        SELECT tenants.id 
+        FROM tenants 
+        WHERE (SELECT auth.uid())::text = tenants.google_id::text
+    ));
+
+-- For task_archive table (replace line 307):
+DROP POLICY IF EXISTS "Allow all operations on task_archive" ON task_archive;
+CREATE POLICY task_archive_isolation ON task_archive 
+    FOR ALL 
+    USING (tenant_id IN (
+        SELECT tenants.id 
+        FROM tenants 
+        WHERE (SELECT auth.uid())::text = tenants.google_id::text
+    ));
+
+-- For daily_usage_metrics (update around line 311-318):
+-- Keep only the service role policy, remove authenticated users policy
+DROP POLICY IF EXISTS "authenticated_users_read_metrics" ON daily_usage_metrics;
+DROP POLICY IF EXISTS "service_role_full_access" ON daily_usage_metrics;
+CREATE POLICY service_role_full_access ON daily_usage_metrics 
+    FOR ALL 
+    USING ((SELECT auth.role()) = 'service_role');
+
+-- ============================================================================
+-- 5. ADD MULTI-TENANT TABLES (if not already present)
+-- ============================================================================
+
+-- Add these tables after the main table definitions:
+
+-- Tenants table (for Google OAuth)
+CREATE TABLE IF NOT EXISTS tenants (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    google_id VARCHAR(255) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    avatar_url TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    last_login TIMESTAMPTZ DEFAULT NOW(),
+    preferences JSONB DEFAULT '{}',
+    is_active BOOLEAN DEFAULT true
+);
+
+-- API Usage tracking
+CREATE TABLE IF NOT EXISTS api_usage (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id UUID NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    date DATE NOT NULL DEFAULT CURRENT_DATE,
+    operations_count INTEGER DEFAULT 0,
+    last_operation TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE(tenant_id, date)
+);
+
+-- Admin notifications
+CREATE TABLE IF NOT EXISTS admin_notifications (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tenant_id UUID REFERENCES tenants(id) ON DELETE CASCADE,
+    type VARCHAR(50) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    metadata JSONB DEFAULT '{}',
+    is_read BOOLEAN DEFAULT false,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    CHECK (type IN ('credit_limit', 'abuse_detected', 'system_alert', 'user_feedback'))
+);
+
+-- Enable RLS on multi-tenant tables
+ALTER TABLE tenants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE api_usage ENABLE ROW LEVEL SECURITY;
+ALTER TABLE admin_notifications ENABLE ROW LEVEL SECURITY;
+
+-- Create optimized RLS policies for multi-tenant tables
+CREATE POLICY tenant_isolation ON tenants 
+    FOR ALL 
+    USING ((SELECT auth.uid())::text = google_id::text);
+
+CREATE POLICY api_usage_isolation ON api_usage 
+    FOR ALL 
+    USING (tenant_id IN (
+        SELECT tenants.id 
+        FROM tenants 
+        WHERE (SELECT auth.uid())::text = tenants.google_id::text
+    ));
+
+CREATE POLICY admin_notification_isolation ON admin_notifications 
+    FOR ALL 
+    USING (tenant_id IN (
+        SELECT tenants.id 
+        FROM tenants 
+        WHERE (SELECT auth.uid())::text = tenants.google_id::text
+    ));
+
+-- ============================================================================
+-- 6. ADD PERFORMANCE COMMENT SECTION
+-- ============================================================================
+
+-- Add this comment block at the top of the indexes section:
+
+-- Performance Optimizations Applied (January 2025):
+-- - Removed 19 unused indexes to improve write performance
+-- - Added missing foreign key indexes for better joins
+-- - All RLS policies use (SELECT auth.uid()) pattern to prevent re-evaluation
+-- - Consolidated overlapping policies for better performance
+-- Database now achieves 0 errors, 0 warnings in security/performance linting
+
+-- ============================================================================
+-- NOTES
+-- ============================================================================
+
+-- After applying these changes:
+-- 1. The database schema will include all performance optimizations
+-- 2. RLS policies will be optimized for multi-tenant isolation
+-- 3. Only necessary indexes will be created
+-- 4. Future deployments will automatically get these improvements

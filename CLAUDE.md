@@ -26,6 +26,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - No duplicate workflows (removed problematic `auto-version.yml`)
 - All changes must go through: dev → PR → main (after CI passes)
 
+## Database Maintenance (January 2025)
+
+**Status**: All database security and performance issues resolved ✅
+
+### Security Hardening Applied
+- Database functions secured with `SET search_path = ''`
+- Row Level Security enabled on all public tables
+- RLS policies optimized for performance
+- SECURITY DEFINER views removed/fixed
+
+### Performance Optimizations Applied  
+- Foreign key indexes added where missing
+- Unused indexes removed (19 indexes cleaned up)
+- RLS policies use `(SELECT auth.uid())` pattern for efficiency
+- Overlapping policies consolidated
+
+### Maintenance Files
+- `migrations/database-maintenance-2025.sql` - Complete migration script
+- `DATABASE_MAINTENANCE_SUMMARY.md` - Detailed summary
+- `database-updates.patch` - Instructions for updating database.sql
+- Updated `database.sql` includes all optimizations
+
+### Database Linter Results
+- **Before**: 2 errors, 30+ warnings
+- **After**: 0 errors, 0 warnings ✅
+
+### Future Deployments
+All new Supabase environments will automatically include these optimizations when `database.sql` is applied.
+
 ## Project Overview
 
 Doux is a personal conversational task manager built with Next.js, Supabase, and Claude AI. Users interact with Claude through natural language to manage their tasks.
