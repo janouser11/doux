@@ -43,6 +43,7 @@
     "**/*.spec.tsx",
     "src/__tests__/**/*",
     "e2e/**/*",
-    "src/test/**/*"
+    "src/test/**/*",
+    "scripts/archive/**/*"
   ]
 }
