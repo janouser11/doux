@@ -17,16 +17,37 @@ echo "📋 Found Dependabot PRs: $(echo $dependabot_prs | tr '\n' ' ')"
 
 # Enable auto-merge for each Dependabot PR
 for pr in $dependabot_prs; do
-    echo "🔄 Enabling auto-merge for PR #$pr..."
+    echo "🔄 Processing PR #$pr..."
     
-    # Enable auto-merge with squash method
-    gh pr merge $pr --auto --squash
+    # Get PR details
+    pr_info=$(gh pr view $pr --json title,statusCheckRollup,autoMergeRequest)
+    title=$(echo $pr_info | jq -r '.title')
+    auto_merge_enabled=$(echo $pr_info | jq -r '.autoMergeRequest != null')
     
-    if [ $? -eq 0 ]; then
-        echo "✅ Auto-merge enabled for PR #$pr"
+    echo "   Title: $title"
+    
+    if [ "$auto_merge_enabled" = "true" ]; then
+        echo "   ✅ Auto-merge already enabled for PR #$pr"
     else
-        echo "❌ Failed to enable auto-merge for PR #$pr"
+        # Enable auto-merge with squash method
+        gh pr merge $pr --auto --squash
+        
+        if [ $? -eq 0 ]; then
+            echo "   ✅ Auto-merge enabled for PR #$pr"
+        else
+            echo "   ❌ Failed to enable auto-merge for PR #$pr"
+        fi
     fi
+    
+    # Auto-approve the PR if not already approved
+    if gh pr view $pr --json reviews --jq '.reviews[] | select(.state == "APPROVED")' | grep -q "APPROVED"; then
+        echo "   ✅ PR #$pr already approved"
+    else
+        gh pr review $pr --approve
+        echo "   ✅ Approved PR #$pr"
+    fi
+    
+    echo ""
 done
 
 echo ""
