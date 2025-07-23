@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 // Environment-based database configuration
 const getSupabaseConfig = () => {
   const env = process.env.NODE_ENV || 'development';
+  const isBuildTime = process.env.NEXT_PHASE === 'phase-production-build';
 
   // Validate required environment variables
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -19,12 +20,20 @@ const getSupabaseConfig = () => {
     );
   }
 
-  // Validate URL format
-  if (!supabaseUrl.startsWith('https://') || !supabaseUrl.includes('.supabase.co')) {
+  // Skip URL validation if using placeholder values during build
+  const isPlaceholder = supabaseServiceKey.includes('placeholder');
+
+  // Validate URL format (unless using placeholders during build)
+  if (
+    !isPlaceholder &&
+    (!supabaseUrl.startsWith('https://') || !supabaseUrl.includes('.supabase.co'))
+  ) {
     throw new Error(`Invalid Supabase URL format: ${supabaseUrl}`);
   }
 
-  console.log(`Connecting to database: ${supabaseUrl} (${env})`);
+  console.log(
+    `Connecting to database: ${supabaseUrl} (${env}${isPlaceholder ? ' - using placeholders' : ''})`
+  );
 
   return {
     url: supabaseUrl,

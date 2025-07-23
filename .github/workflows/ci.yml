@@ -130,10 +130,26 @@ jobs:
           
       - name: Upload coverage
         if: success() && github.event_name != 'pull_request'
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@v5
         with:
           files: ./coverage/lcov.info
           fail_ci_if_error: false
+
+  # Test Suite status check (required by branch protection)
+  test-suite:
+    name: Test Suite
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    if: always()
+    
+    steps:
+      - name: Check test results
+        run: |
+          if [ "${{ needs.unit-tests.result }}" != "success" ]; then
+            echo "❌ Unit tests failed"
+            exit 1
+          fi
+          echo "✅ All tests passed"
 
   lint-and-format:
     name: Lint & Format Check
@@ -206,7 +222,7 @@ jobs:
   build:
     name: Build Application
     runs-on: ubuntu-latest
-    needs: [typecheck, unit-tests, lint-and-format]
+    needs: [typecheck, unit-tests, lint-and-format, test-suite]
     
     steps:
       - name: Checkout code
@@ -255,7 +271,11 @@ jobs:
     name: Deploy to Staging
     runs-on: ubuntu-latest
     needs: [build, quality-gate]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Skip deployment if Vercel secrets are not available (e.g., Dependabot context)
+    if: |
+      github.ref == 'refs/heads/main' && 
+      github.event_name == 'push' && 
+      github.actor != 'dependabot[bot]'
     
     outputs:
       deployment-url: ${{ steps.deploy.outputs.url }}
@@ -288,11 +308,17 @@ jobs:
             exit 1
           fi
           
-          # Extract URL from output
-          DEPLOYMENT_URL=$(echo "$OUTPUT" | grep -o 'https://[^[:space:]]*\.vercel\.app' | tail -1)
+          # Extract URL from output - specifically look for the Preview URL
+          DEPLOYMENT_URL=$(echo "$OUTPUT" | grep "Preview:" | grep -o 'https://[^[:space:]]*\.vercel\.app' | head -1)
+          
+          # Debug: Show all URLs found in output
+          echo "🔍 All URLs found in deployment output:"
+          echo "$OUTPUT" | grep -o 'https://[^[:space:]]*\.vercel\.app' || echo "No URLs found"
           
           if [ -z "$DEPLOYMENT_URL" ]; then
-            echo "❌ Failed to extract deployment URL"
+            echo "❌ Failed to extract deployment URL from Preview line"
+            echo "Full output for debugging:"
+            echo "$OUTPUT"
             exit 1
           fi
           
@@ -378,7 +404,12 @@ jobs:
     name: Staging Health Check
     runs-on: ubuntu-latest
     needs: deploy-staging
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Only run if deployment was successful (not skipped for Dependabot)
+    if: |
+      github.ref == 'refs/heads/main' && 
+      github.event_name == 'push' && 
+      github.actor != 'dependabot[bot]' &&
+      needs.deploy-staging.result == 'success'
     
     steps:
       - name: Checkout code
@@ -424,7 +455,12 @@ jobs:
     name: Integration Tests
     runs-on: ubuntu-latest
     needs: [deploy-staging, staging-health-check]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Only run if deployment and health check were successful
+    if: |
+      github.ref == 'refs/heads/main' && 
+      github.event_name == 'push' && 
+      github.actor != 'dependabot[bot]' &&
+      needs.deploy-staging.result == 'success'
     
     steps:
       - name: Checkout code
@@ -463,7 +499,12 @@ jobs:
     name: E2E Tests (Critical Path)
     runs-on: ubuntu-latest
     needs: [deploy-staging, staging-health-check]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Only run if deployment and health check were successful
+    if: |
+      github.ref == 'refs/heads/main' && 
+      github.event_name == 'push' && 
+      github.actor != 'dependabot[bot]' &&
+      needs.deploy-staging.result == 'success'
     
     steps:
       - name: Checkout code
@@ -609,7 +650,11 @@ jobs:
     name: Production Ready Notification
     runs-on: ubuntu-latest
     needs: [staging-gate]
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Only show notification for non-Dependabot pushes
+    if: |
+      github.ref == 'refs/heads/main' && 
+      github.event_name == 'push' && 
+      github.actor != 'dependabot[bot]'
     
     steps:
       - name: Notify Production Ready
@@ -683,7 +728,11 @@ jobs:
     name: Staging Verification Gate
     runs-on: ubuntu-latest
     needs: [integration-tests, e2e-tests-critical]
-    if: always() && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # Run if on main branch, but handle both Dependabot and regular pushes
+    if: |
+      always() && 
+      github.ref == 'refs/heads/main' && 
+      github.event_name == 'push'
     
     steps:
       - name: Check staging tests
@@ -693,12 +742,29 @@ jobs:
           echo "Integration Tests: ${{ needs.integration-tests.result }}"
           echo "E2E Critical Path: ${{ needs.e2e-tests-critical.result }}"
           
+          # Handle Dependabot case where tests are skipped
+          if [[ "${{ github.actor }}" == "dependabot[bot]" ]]; then
+            echo ""
+            echo "ℹ️ Dependabot commit - staging tests skipped"
+            echo "✅ Dependency update doesn't require staging verification"
+            exit 0
+          fi
+          
+          # For regular commits, check test results
           if [[ "${{ needs.integration-tests.result }}" == "failure" || 
                 "${{ needs.e2e-tests-critical.result }}" == "failure" ]]; then
             echo ""
             echo "❌ STAGING VERIFICATION FAILED"
             echo "The staging deployment has issues that must be fixed before promoting to production."
             exit 1
+          fi
+          
+          # Handle case where tests were skipped (shouldn't happen for non-Dependabot)
+          if [[ "${{ needs.integration-tests.result }}" == "skipped" && 
+                "${{ needs.e2e-tests-critical.result }}" == "skipped" ]]; then
+            echo ""
+            echo "⚠️ WARNING: Staging tests were skipped unexpectedly"
+            echo "This may indicate a CI configuration issue."
           fi
           
           echo ""

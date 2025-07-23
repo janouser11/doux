@@ -3,8 +3,8 @@
 import { Task, ChatMessage } from '@/types';
 import { TaskList } from './TaskList';
 import { ChatInterface } from '@/components/chat/ChatInterface';
-import { format } from 'date-fns';
-import { useState, useEffect, useCallback } from 'react';
+import { format, isToday } from 'date-fns';
+import { useState, useEffect, useCallback, startTransition } from 'react';
 
 interface TodayViewProps {
   initialTasks?: Task[];
@@ -20,7 +20,10 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
   const activeTasks = tasks.filter(
     (task) => task.status !== 'completed' && task.status !== 'archived'
   );
-  const completedToday = tasks.filter((task) => task.status === 'completed');
+  const completedToday = tasks.filter(
+    (task) =>
+      task.status === 'completed' && task.completed_at && isToday(new Date(task.completed_at))
+  );
 
   const loadTasks = useCallback(async () => {
     try {
@@ -141,13 +144,8 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
           setTasks((prev) => prev.filter((task) => !deletedIds.includes(task.id)));
         }
 
-        // Verify with server after optimistic update
-        try {
-          await loadTasks();
-        } catch (verifyError) {
-          console.warn('Failed to verify optimistic update:', verifyError);
-          // Continue with optimistic state if verification fails
-        }
+        // Don't refresh - trust the optimistic update
+        // This prevents the flash after creating/updating tasks
       }
     } catch (error) {
       console.error('Error sending message:', error);
@@ -165,78 +163,43 @@ export function TodayView({ initialTasks = [] }: TodayViewProps) {
     }
   };
 
-  const handleUpdateTask = useCallback(
-    async (id: string, updates: Partial<Task>) => {
-      // Optimistic update - update UI immediately
-      setTasks((prev) =>
-        prev.map((task) =>
-          task.id === id ? { ...task, ...updates, updated_at: new Date().toISOString() } : task
-        )
-      );
+  const handleUpdateTask = useCallback(async (id: string, updates: Partial<Task>) => {
+    // The OptimisticTaskCard now handles its own optimistic updates
+    const response = await fetch(`/api/task/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(updates),
+    });
 
-      try {
-        const response = await fetch(`/api/task/${id}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(updates),
-        });
+    if (!response.ok) throw new Error('Failed to update task');
 
-        if (!response.ok) throw new Error('Failed to update task');
+    const updatedTask = await response.json();
 
-        const updatedTask = await response.json();
-        // Update with server response (in case server made additional changes)
+    // Only update state if the task is NOT being completed
+    // This prevents the flash when tasks move between sections
+    if (updates.status !== 'completed') {
+      startTransition(() => {
         setTasks((prev) => prev.map((task) => (task.id === id ? updatedTask : task)));
-      } catch (error) {
-        console.error('Error updating task:', error);
-        setError('Failed to update task');
+      });
+    }
+    // If completing a task, don't update state - let it disappear naturally
+  }, []);
 
-        // Rollback optimistic update on error
-        try {
-          await loadTasks(); // Reload to get the correct state
-        } catch (loadError) {
-          console.error('Error rolling back optimistic update:', loadError);
-        }
-      }
-    },
-    [loadTasks]
-  );
+  const handleDeleteTask = useCallback(async (id: string) => {
+    if (!confirm('Are you sure you want to delete this task?')) return;
 
-  const handleDeleteTask = useCallback(
-    async (id: string) => {
-      if (!confirm('Are you sure you want to delete this task?')) return;
+    // The OptimisticTaskCard now handles its own optimistic updates
+    const response = await fetch(`/api/task/${id}`, {
+      method: 'DELETE',
+    });
 
-      // Store the task for potential rollback
-      const taskToDelete = tasks.find((task) => task.id === id);
-      if (!taskToDelete) return;
+    if (!response.ok) throw new Error('Failed to delete task');
 
-      // Optimistic update - remove from UI immediately
-      setTasks((prev) => prev.filter((task) => task.id !== id));
-
-      try {
-        const response = await fetch(`/api/task/${id}`, {
-          method: 'DELETE',
-        });
-
-        if (!response.ok) throw new Error('Failed to delete task');
-
-        // Success - the optimistic update was correct
-      } catch (error) {
-        console.error('Error deleting task:', error);
-        setError('Failed to delete task');
-
-        // Rollback optimistic update on error
-        setTasks((prev) =>
-          [...prev, taskToDelete].sort(
-            (a, b) =>
-              new Date(a.created_at || '').getTime() - new Date(b.created_at || '').getTime()
-          )
-        );
-      }
-    },
-    [tasks]
-  );
+    // Remove from local state after successful deletion
+    setTasks((prev) => prev.filter((task) => task.id !== id));
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-50">

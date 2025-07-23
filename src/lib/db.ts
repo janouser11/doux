@@ -54,7 +54,20 @@ export class TaskService {
     } = {},
     tenantId?: string
   ): Promise<TasksResponse> {
-    const { view = 'all', status, priority, search, limit = 50, offset = 0 } = params;
+    const { view, status, priority, search, limit = 50, offset = 0 } = params;
+
+    // Diagnostic logging for production debugging
+    const diagnostics = {
+      view,
+      currentServerTime: new Date().toISOString(),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      queryLimit: limit,
+      tenantId: tenantId ? tenantId.substring(0, 8) + '...' : 'none',
+      totalTasksInDB: 0,
+      tasksAfterDateFilter: 0,
+      tasksAfterStatusFilter: 0,
+      finalTaskCount: 0,
+    };
 
     let query = supabaseAdmin.from('tasks').select('*', { count: 'exact' });
 
@@ -66,7 +79,7 @@ export class TaskService {
     // CRITICAL FIX: Default to current tasks only (inbox + active)
     // This ensures "What tasks do I have?" never shows completed tasks
     let statusFilter = status;
-    if (!statusFilter && view !== 'all') {
+    if (!statusFilter && view !== 'all' && view !== 'today') {
       statusFilter = ACTIVE_STATUSES; // Single source of truth for current tasks
     }
 
@@ -76,11 +89,13 @@ export class TaskService {
       const startOfToday = startOfDay(today).toISOString();
       const endOfToday = endOfDay(today).toISOString();
 
-      query = query.or(`due_date.gte.${startOfToday},due_date.lte.${endOfToday}`);
-      // Also filter to current tasks for today view
-      if (!statusFilter) {
-        statusFilter = ACTIVE_STATUSES;
-      }
+      // Include tasks that are either:
+      // 1. Due today (non-archived tasks)
+      // 2. Completed today (completed_at is today)
+      query = query.or(
+        `and(due_date.gte.${startOfToday},due_date.lte.${endOfToday},status.neq.archived),and(status.eq.completed,completed_at.gte.${startOfToday},completed_at.lte.${endOfToday})`
+      );
+      // Don't apply default status filter - we want to include completed tasks too
     } else if (view === 'week') {
       const today = new Date();
       const startOfWeekDate = startOfWeek(today).toISOString();
@@ -122,6 +137,15 @@ export class TaskService {
     const { data, error, count } = await query;
 
     if (error) throw new Error(`Failed to fetch tasks: ${error.message}`);
+
+    // Update diagnostics with final counts
+    diagnostics.finalTaskCount = data?.length || 0;
+    diagnostics.totalTasksInDB = count || 0;
+
+    // Log diagnostics in production for debugging
+    if (process.env.NODE_ENV === 'production' && view === 'today') {
+      console.log('[TaskService.getTasks] Diagnostics:', JSON.stringify(diagnostics, null, 2));
+    }
 
     return {
       tasks: data || [],

@@ -7,15 +7,31 @@ updates:
       interval: "weekly"
       day: "monday"
       time: "09:00"
+      timezone: "America/New_York"
+    
+    # Auto-merge configuration
     open-pull-requests-limit: 10
-    reviewers:
-      - "ajanousek"  # Replace with your GitHub username
-    assignees:
-      - "ajanousek"  # Replace with your GitHub username
+    
+    # Commit message formatting
     commit-message:
       prefix: "deps"
       prefix-development: "deps-dev"
       include: "scope"
+    
+    # Pull request settings
+    pull-request-branch-name:
+      separator: "-"
+    
+    # Auto-merge minor and patch updates
+    # Major updates will still require manual review
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    
+    # Enable auto-merge (GitHub will merge when CI passes)
+    # Note: Requires "Allow auto-merge" enabled in repository settings
+    
+    # Group configuration for better PR management
     groups:
       # Group React-related updates
       react:
@@ -53,6 +69,11 @@ updates:
       interval: "weekly"
       day: "monday"
       time: "09:00"
+      timezone: "America/New_York"
+    
+    # Auto-merge GitHub Actions updates (usually safe)
+    open-pull-requests-limit: 5
+    
     commit-message:
       prefix: "ci"
       include: "scope"

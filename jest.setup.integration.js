@@ -38,12 +38,7 @@ jest.mock('@/test/utils/api-safety', () => ({
   }))
 }))
 
-// Mock credits system to avoid real credit checks
-jest.mock('@/lib/credits', () => ({
-  checkAndDeductCredit: jest.fn().mockResolvedValue(true),
-  getUserCredits: jest.fn().mockResolvedValue({ credits: 100 }),
-  deductCredits: jest.fn().mockResolvedValue(true)
-}))
+// Note: Credits system removed - mock no longer needed
 
 // Disable logging to reduce test noise
 const originalLog = console.log

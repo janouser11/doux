@@ -38,3 +38,8 @@ dev-server.log
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# Temporary files
+*-backup-*.json
+*-manifest.json
+staging-backup-*
+production-backup-*

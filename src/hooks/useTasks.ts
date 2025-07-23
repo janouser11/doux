@@ -16,11 +16,14 @@ export function useTasks() {
       setIsLoading(true);
       setError(null);
 
-      const response = await fetch('/api/tasks', {
+      const response = await fetch('/api/tasks?limit=100', {
         credentials: 'include', // Ensure cookies are sent
         headers: {
           'Cache-Control': 'no-cache',
+          Pragma: 'no-cache',
         },
+        // Force fresh data
+        cache: 'no-store',
       });
 
       if (!response.ok) {

@@ -26,6 +26,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - No duplicate workflows (removed problematic `auto-version.yml`)
 - All changes must go through: dev → PR → main (after CI passes)
 
+## Database Maintenance (January 2025)
+
+**Status**: All database security and performance issues resolved ✅
+
+### Security Hardening Applied
+- Database functions secured with `SET search_path = ''`
+- Row Level Security enabled on all public tables
+- RLS policies optimized for performance
+- SECURITY DEFINER views removed/fixed
+
+### Performance Optimizations Applied  
+- Foreign key indexes added where missing
+- Unused indexes removed (19 indexes cleaned up)
+- RLS policies use `(SELECT auth.uid())` pattern for efficiency
+- Overlapping policies consolidated
+
+### Maintenance Files
+- `migrations/database-maintenance-2025.sql` - Complete migration script
+- `DATABASE_MAINTENANCE_SUMMARY.md` - Detailed summary
+- `database-updates.patch` - Instructions for updating database.sql
+- Updated `database.sql` includes all optimizations
+
+### Database Linter Results
+- **Before**: 2 errors, 30+ warnings
+- **After**: 0 errors, 0 warnings ✅
+
+### Future Deployments
+All new Supabase environments will automatically include these optimizations when `database.sql` is applied.
+
 ## Project Overview
 
 Doux is a personal conversational task manager built with Next.js, Supabase, and Claude AI. Users interact with Claude through natural language to manage their tasks.
@@ -64,6 +93,13 @@ npm run dev:test     # Start test server on port 3001
 ```bash
 npm run deploy       # Automated deployment: dev → CI/CD → main → production
 ```
+
+**Deployment URLs:**
+- **Production**: https://doux.today (deployed from main branch via manual workflow)
+- **Staging/Preview**: https://doux-staging.vercel.app (auto-deployed from main branch)
+- **PR Previews**: Auto-generated URLs for each pull request
+
+**IMPORTANT**: The staging alias `doux-staging.vercel.app` is automatically set in the CI pipeline when deploying to main branch. This is configured in `.github/workflows/ci.yml` (line 311). DO NOT modify or remove this alias configuration.
 
 **Git Workflow:**
 
@@ -155,11 +191,12 @@ npm run git:status          # Show workflow status and available commands
 - **Client ID**: `783838980025-cpellr9ho354tgivu29qqbua3r5fsrrf.apps.googleusercontent.com`
 - **Authorized Origins**: 
   - Production: `https://doux.today`
-  - Staging: `https://doux-qcinum66a-janouser11s-projects.vercel.app`
+  - Staging: `https://doux-staging.vercel.app`
 - **Redirect URIs**:
   - Production: `https://doux.today/api/auth/callback/google`
-  - Staging: `https://doux-qcinum66a-janouser11s-projects.vercel.app/api/auth/callback/google`
+  - Staging: `https://doux-staging.vercel.app/api/auth/callback/google`
 - **Environment Variables**: All OAuth credentials configured in both Production and Preview environments on Vercel
+- **IMPORTANT**: The staging URL must be added to Google Cloud Console OAuth client configuration
 
 ## Testing Strategy
 

@@ -6,7 +6,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { format } from 'date-fns';
+import { format, isToday } from 'date-fns';
 import { Task } from '@/types';
 import { TaskList } from './TaskList';
 import { ClipboardList } from 'lucide-react';
@@ -77,9 +77,15 @@ export function TasksView({
 
   const handleUpdate = async (id: string, updates: Partial<Task>) => {
     try {
-      // Optimistically update UI
+      // If using prop handler, just call it and return
       if (onUpdate) {
-        onUpdate(id, updates);
+        return onUpdate(id, updates);
+      }
+
+      // Otherwise, handle locally with optimistic update
+      if (!propTasks && updates.status === 'completed') {
+        // For completion, just remove the task from local state immediately
+        setLocalTasks((prev) => prev.filter((t) => t.id !== id));
       }
 
       // Make API call
@@ -95,8 +101,10 @@ export function TasksView({
         throw new Error('Failed to update task');
       }
 
-      // Refresh data to ensure consistency
-      handleRefresh();
+      // Only refresh for non-completion updates
+      if (updates.status !== 'completed') {
+        handleRefresh();
+      }
     } catch (error) {
       console.error('Error updating task:', error);
       // Revert optimistic update by refreshing
@@ -132,7 +140,10 @@ export function TasksView({
   const activeTasks = tasks.filter(
     (task) => task.status !== 'completed' && task.status !== 'archived'
   );
-  const completedToday = tasks.filter((task) => task.status === 'completed');
+  const completedToday = tasks.filter(
+    (task) =>
+      task.status === 'completed' && task.completed_at && isToday(new Date(task.completed_at))
+  );
 
   return (
     <div className={`bg-transparent h-full flex flex-col overflow-hidden ${className}`}>

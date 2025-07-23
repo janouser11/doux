@@ -98,13 +98,15 @@ describe('ChatInput', () => {
     expect(mockOnSendMessage).not.toHaveBeenCalled();
   });
 
-  test('disables input when loading', () => {
+  test('disables submit button when loading but keeps input enabled', () => {
     render(<ChatInput onSendMessage={mockOnSendMessage} isLoading={true} />);
 
     const textarea = screen.getByRole('textbox');
     const submitButton = screen.getByRole('button', { name: /send/i });
 
-    expect(textarea).toBeDisabled();
+    // Input should remain enabled when loading (to allow continued typing)
+    expect(textarea).not.toBeDisabled();
+    // Submit button should be disabled when loading
     expect(submitButton).toBeDisabled();
   });
 
@@ -118,5 +120,17 @@ describe('ChatInput', () => {
     await user.click(screen.getByRole('button', { name: /send/i }));
 
     expect(mockOnSendMessage).toHaveBeenCalledWith('Test message');
+  });
+
+  test('prevents sending messages while loading via Enter key', async () => {
+    const user = userEvent.setup();
+    render(<ChatInput onSendMessage={mockOnSendMessage} isLoading={true} />);
+
+    const textarea = screen.getByRole('textbox');
+
+    await user.type(textarea, 'Test message');
+    await user.keyboard('{Enter}');
+
+    expect(mockOnSendMessage).not.toHaveBeenCalled();
   });
 });
