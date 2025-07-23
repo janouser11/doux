@@ -54,7 +54,7 @@
     ]
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.55.1",
+    "@anthropic-ai/sdk": "^0.57.0",
     "@next-auth/supabase-adapter": "^0.2.1",
     "@supabase/supabase-js": "^2.38.0",
     "@tailwindcss/typography": "^0.5.16",
