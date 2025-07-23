@@ -64,7 +64,7 @@
     "date-fns": "^4.1.0",
     "dotenv": "^17.2.0",
     "lucide-react": "^0.525.0",
-    "next": "^15.3.3",
+    "next": "^15.4.3",
     "next-auth": "^4.24.11",
     "next-pwa": "^5.6.0",
     "react": "^19",
@@ -83,13 +83,13 @@
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
     "@types/jest": "^30.0.0",
-    "@types/node": "^24.0.13",
+    "@types/node": "^24.1.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.0.1",
     "chalk": "^5.4.1",
     "eslint": "^8",
-    "eslint-config-next": "14.0.0",
+    "eslint-config-next": "14.2.30",
     "husky": "^9.1.7",
     "jest": "^30.0.5",
     "jest-environment-jsdom": "^30.0.5",
@@ -103,6 +103,6 @@
     "ts-jest": "^29.4.0",
     "tsx": "^4.20.3",
     "typescript": "^5.0.0",
-    "undici": "^7.11.0"
+    "undici": "^7.12.0"
   }
 }
