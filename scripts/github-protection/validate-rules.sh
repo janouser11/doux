@@ -57,25 +57,6 @@ fi
 
 echo ""
 
-# Check dev branch
-echo "📋 Dev branch protection:"
-DEV_PROTECTION=$(gh api repos/$REPO/branches/dev/protection 2>/dev/null || echo "{}")
-
-if [[ "$DEV_PROTECTION" == "{}" ]]; then
-    echo -e "${RED}✗ Dev branch is not protected!${NC}"
-else
-    # Check required status checks
-    REQUIRED_CHECKS=$(echo "$DEV_PROTECTION" | jq -r '.required_status_checks.contexts | join(",")')
-    echo -e "  ${GREEN}✓${NC} Required status checks: $REQUIRED_CHECKS"
-    
-    # Check force pushes
-    FORCE_PUSHES=$(echo "$DEV_PROTECTION" | jq -r '.allow_force_pushes.enabled')
-    check_protection "dev" "Allow force pushes" "false" "$FORCE_PUSHES"
-    
-    # Check deletions
-    DELETIONS=$(echo "$DEV_PROTECTION" | jq -r '.allow_deletions.enabled')
-    check_protection "dev" "Allow deletions" "false" "$DELETIONS"
-fi
 
 echo ""
 echo "💡 Tip: Run './protection-report.sh' for a detailed protection analysis."

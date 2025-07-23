@@ -110,27 +110,19 @@ class GitWorkflowSetup {
   }
 
   createBranches() {
-    console.log('🌿 Ensuring required branches exist...');
+    console.log('🌿 Verifying main branch...');
     
     try {
-      // Check if dev branch exists
-      try {
-        execSync('git show-ref --verify --quiet refs/heads/dev', { stdio: 'pipe' });
-        console.log('✅ Dev branch exists');
-      } catch {
-        // Create dev branch from main
-        execSync('git checkout -b dev main', { stdio: 'pipe' });
-        console.log('✅ Dev branch created');
-      }
-
-      // Switch back to dev if not already there
+      // Ensure we're not on main for development
       const currentBranch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim();
-      if (currentBranch !== 'dev') {
-        execSync('git checkout dev', { stdio: 'pipe' });
-        console.log('✅ Switched to dev branch');
+      if (currentBranch === 'main') {
+        console.log('⚠️  Currently on main branch');
+        console.log('💡 Tip: Create a feature branch with: git checkout -b feature/your-feature-name');
+      } else {
+        console.log(`✅ Currently on ${currentBranch} branch`);
       }
     } catch (error) {
-      console.log('⚠️  Branch setup encountered issues:', error.message);
+      console.log('⚠️  Branch check encountered issues:', error.message);
     }
   }
 
@@ -140,20 +132,18 @@ class GitWorkflowSetup {
     console.log('  ✅ Pre-push hook to block direct main pushes');
     console.log('  ✅ Pre-commit hook for quality checks (linting, types)');
     console.log('  ✅ Commit-msg hook to prevent Claude co-authorship');
-    console.log('  ✅ Git settings for proper branch behavior');
-    console.log('  ✅ Dev branch created/verified');
-    console.log('  ✅ Currently on dev branch\n');
+    console.log('  ✅ Git settings for proper branch behavior\n');
     
     console.log('🚀 Next steps:');
     console.log('  • Use npm scripts for git workflow');
-    console.log('  • Always work on dev or feature branches');
+    console.log('  • Always work on feature branches');
     console.log('  • Create PRs for main branch merges');
     console.log('  • Use npm run git:create-pr for automatic PR creation\n');
     
     console.log('🛡️  Branch Protection Active:');
     console.log('  • Direct pushes to main are now blocked');
     console.log('  • Use --no-verify only for emergency hotfixes');
-    console.log('  • All changes must go through dev → PR → main\n');
+    console.log('  • All changes must go through feature → PR → main\n');
   }
 }
 

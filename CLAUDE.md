@@ -12,11 +12,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Branch Management**:
 - **AUTOMATED PROTECTION**: Git hooks prevent direct pushes to `main` branch
-- ONLY use `dev` and `main` branches (no staging branch exists)
-- Always create feature branches from `dev`, not `main`
-- Use PRs for merging: feature → dev → main
+- Use feature branches and `main` branch only
+- Always create feature branches from `main`
+- Use PRs for merging: feature → main
 - **ENFORCED**: Direct pushes to `main` are blocked by pre-push hooks
-- **NEVER DELETE**: Do not delete `dev` or `main` branches under any circumstances
+- **NEVER DELETE**: Do not delete the `main` branch under any circumstances
 - Emergency hotfixes: Use `git push --no-verify` (NOT RECOMMENDED)
 - **AUTO-SETUP**: Run `npm run git:setup` to configure branch protection
 
@@ -24,7 +24,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Single workflow in `.github/workflows/ci.yml` enforces proper test → build → deploy order
 - Tests must pass before any deployment occurs
 - No duplicate workflows (removed problematic `auto-version.yml`)
-- All changes must go through: dev → PR → main (after CI passes)
+- All changes must go through: feature → PR → main (after CI passes)
 
 ## Database Maintenance (January 2025)
 
@@ -91,7 +91,7 @@ npm run dev:test     # Start test server on port 3001
 **Deployment:**
 
 ```bash
-npm run deploy       # Automated deployment: dev → CI/CD → main → production
+npm run deploy       # Automated deployment: feature → CI/CD → main → production
 ```
 
 **Deployment URLs:**
@@ -105,10 +105,9 @@ npm run deploy       # Automated deployment: dev → CI/CD → main → producti
 
 ```bash
 npm run git:setup           # Initial setup of branch protection and hooks
-npm run git:start-feature   # Start new feature branch from dev
-npm run git:finish-feature  # Merge feature branch to dev
-npm run git:create-pr       # Create PR from dev to main
-npm run git:sync            # Sync dev branch with main
+npm run git:start-feature   # Start new feature branch from main
+npm run git:create-pr       # Create PR from feature to main
+npm run git:sync            # Sync feature branch with main
 npm run git:status          # Show workflow status and available commands
 ```
 
@@ -372,26 +371,23 @@ GOOGLE_CLIENT_SECRET=test-google-client-secret
 
 ### Git Branch Strategy
 
-**Simplified Two-Branch Workflow:**
+**Simplified Feature Branch Workflow:**
 ```
-main ──────────► Production (doux.today) [STRICT QUALITY GATES]
+main ──────────► Production (doux.today) [ALL QUALITY GATES]
 ↑ PR + ALL CHECKS PASS
-dev ──────────► Preview Environment [BASIC QUALITY GATES]  
-↑ Feature PRs
-feature/* ────► Local Development
+feature/* ────► Local Development + PR Preview
 ```
 
 **Branches:**
-- `main` - Production branch, auto-deploys to doux.today (strict requirements)
-- `dev` - Development branch, auto-deploys to preview environment (basic requirements)  
+- `main` - Production branch, auto-deploys to doux.today (all checks must pass)
 - Feature branches: `feature/feature-name` for new features
 
 **Workflow:**
-1. Create feature branch from `dev`: `git checkout -b feature/my-feature`
+1. Create feature branch from `main`: `git checkout -b feature/my-feature`
 2. Develop and test locally with pre-commit checks
-3. Create PR to merge feature → `dev` (triggers preview deployment)
-4. Test on preview environment
-5. Create PR to merge `dev` → `main` (triggers production deployment if ALL checks pass)
+3. Create PR to merge feature → `main` (triggers PR preview deployment)
+4. Test on PR preview environment
+5. Merge PR when all checks pass (triggers production deployment)
 
 ### Automated Development Process
 
@@ -404,11 +400,11 @@ npm run test:ci    # Unit test suite
 npm run build      # Build verification
 ```
 
-**Development Branch (dev) Pipeline:**
+**Pull Request Pipeline:**
 - ✅ Test Suite must pass
 - ✅ Build Application must pass  
 - ⚠️ Security/Performance warnings allowed
-- 🚀 Auto-deploy to preview environment
+- 🚀 Auto-deploy PR preview to Vercel
 
 **Production Branch (main) Pipeline:**
 - ✅ ALL jobs must pass (no exceptions)
@@ -419,7 +415,7 @@ npm run build      # Build verification
 **Failure Handling:**
 - Build failures block ALL deployments immediately
 - Test failures prevent progression to build stage
-- Security issues generate warnings but don't block dev deployments
+- Security issues generate warnings but don't block PR deployments
 - Performance regressions trigger alerts but allow deployment
 
 ### Pipeline Monitoring & Auto-Fix
@@ -478,10 +474,10 @@ gh run view <run-id> --log-failed
 3. **Environment**: Copy `.env.example` to both `.env.local` and `.env.test`
 4. **Start Feature**: `npm run git:start-feature my-feature-name`
 5. **Development**: Make changes, commit to feature branch
-6. **Finish Feature**: `npm run git:finish-feature` (merges to dev)
+6. **Push Feature**: Push changes to origin
 7. **Testing**: Run `npm run test:ci` and `npm run test:e2e`
 8. **Type Safety**: Run `npm run typecheck` before PR
-9. **Create PR**: `npm run git:create-pr` (dev → main)
+9. **Create PR**: `npm run git:create-pr` (feature → main)
 10. **Production**: Merge PR to deploy to production
 
 ## Common Tasks
@@ -571,16 +567,15 @@ gh run view <run-id> --log-failed
 npm run git:setup
 
 # Feature development
-npm run git:start-feature my-feature    # Start new feature
+npm run git:start-feature my-feature    # Start new feature from main
 # ... make changes and commit ...
-npm run git:finish-feature              # Merge to dev
 
 # Create PR and deploy
-npm run git:create-pr                   # Create dev → main PR
+npm run git:create-pr                   # Create feature → main PR
 # ... merge PR on GitHub for production deployment ...
 
 # Maintenance
-npm run git:sync                        # Sync dev with main
+npm run git:sync                        # Sync feature branch with main
 npm run git:status                      # Check workflow status
 ```
 
@@ -610,7 +605,7 @@ npm run dev          # Start development server
 **Feature branch conflicts:**
 - Sync first: `npm run git:sync`
 - Then start feature: `npm run git:start-feature`
-- Or manually: `git checkout dev && git pull && git merge origin/main`
+- Or manually: `git checkout main && git pull origin main`
 
 ## 🚧 FUTURE FEATURE: Multi-Tenant Architecture
 
@@ -629,8 +624,8 @@ npm run dev          # Start development server
 - Uses production Supabase project
 - Real Claude API integration
 
-**Preview (`dev` branch):**  
-- Auto-deploys to: Preview URL (configured in Vercel)
+**PR Previews:**  
+- Auto-deploys to: Unique URL per PR (Vercel preview)
 - Uses same environment variables as production
 - Shared Supabase project with environment isolation
 - Real Claude API with rate limiting
@@ -653,13 +648,8 @@ Since preview and production share the same database:
 ### Deployment Commands
 
 ```bash
-# Deploy to preview (dev branch)
-git checkout dev
-git merge feature/my-feature  # or develop directly on dev
-git push
-
 # Deploy to production (via PR)
-# Create PR from dev → main
+# Create PR from feature → main
 # Review and merge PR to deploy to production
 ```
 
