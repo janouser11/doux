@@ -48,7 +48,6 @@ echo "[$(date)] Emergency override initiated by $(git config user.name || echo '
 
 # Disable protection
 disable_protection "main"
-disable_protection "dev"
 
 echo ""
 echo -e "${YELLOW}⏰ Protection disabled. Setting up auto-restore in 30 minutes...${NC}"

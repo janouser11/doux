@@ -85,10 +85,8 @@ analyze_branch() {
     echo ""
 }
 
-# Analyze main and dev branches
+# Analyze main branch
 analyze_branch "main"
-echo ""
-analyze_branch "dev"
 
 # Repository-wide settings
 echo -e "${BLUE}Repository Settings${NC}"

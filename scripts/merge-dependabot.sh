@@ -6,7 +6,7 @@
 echo "🤖 Setting up auto-merge for Dependabot PRs..."
 
 # Get all open Dependabot PRs
-dependabot_prs=$(gh pr list --author "app/dependabot" --state open --json number --jq '.[].number')
+dependabot_prs=$(gh pr list --author "dependabot[bot]" --state open --json number --jq '.[].number')
 
 if [ -z "$dependabot_prs" ]; then
     echo "✅ No open Dependabot PRs found."
@@ -32,4 +32,4 @@ done
 echo ""
 echo "🎉 Auto-merge enabled for all Dependabot PRs!"
 echo "📝 GitHub will automatically merge them when CI passes."
-echo "🔍 You can monitor progress with: gh pr list --author 'app/dependabot'"
+echo "🔍 You can monitor progress with: gh pr list --author 'dependabot[bot]'"

@@ -96,15 +96,16 @@ async function deploy() {
   console.log(`${colors.bold}${colors.blue}\n🚀 Starting automated deployment workflow...\n${colors.reset}`);
   
   try {
-    // 1. Check if we're on dev branch, if not switch to it
+    // 1. Check current branch
     const currentBranch = exec('git branch --show-current', 'Checking current branch');
     
-    if (currentBranch !== 'dev') {
-      exec('git checkout dev', 'Switching to dev branch');
+    if (currentBranch === 'main') {
+      log('Cannot deploy from main branch directly. Please use a feature branch.', 'error');
+      process.exit(1);
     }
     
-    // 2. Pull latest changes
-    exec('git pull origin dev', 'Pulling latest dev changes');
+    // 2. Pull latest main changes
+    exec('git fetch origin main', 'Fetching latest main changes');
     
     // 3. Check if there are any changes to commit
     try {
@@ -128,35 +129,26 @@ async function deploy() {
       log('No changes to commit', 'info');
     }
     
-    // 4. Push dev branch
-    exec('git push origin dev', 'Pushing dev branch');
+    // 4. Push current branch
+    exec(`git push origin ${currentBranch}`, `Pushing ${currentBranch} branch`);
     
-    // 5. Wait for dev pipeline to complete
-    if (!waitForPipeline('dev')) {
-      log('Dev pipeline failed, aborting deployment', 'error');
-      process.exit(1);
+    // 5. Create PR to main
+    log('Creating Pull Request to main...', 'info');
+    try {
+      const prUrl = exec(`gh pr create --base main --head ${currentBranch} --title "Deploy: ${currentBranch}" --body "Automated deployment from ${currentBranch} branch" --web`, 'Creating PR');
+      log(`Pull Request created: ${prUrl}`, 'success');
+    } catch (error) {
+      if (error.message.includes('already exists')) {
+        log('Pull Request already exists', 'info');
+      } else {
+        throw error;
+      }
     }
     
-    // 6. Switch to main and merge
-    exec('git checkout main', 'Switching to main branch');
-    exec('git pull origin main', 'Pulling latest main changes');
-    exec('git merge dev', 'Merging dev into main');
-    
-    // 7. Push main branch
-    exec('git push origin main', 'Pushing main branch');
-    
-    // 8. Wait for main pipeline to complete
-    if (!waitForPipeline('main')) {
-      log('Main pipeline failed, deployment incomplete', 'error');
-      process.exit(1);
-    }
-    
-    // 9. Success!
-    log('🎉 Deployment completed successfully!', 'success');
-    log('Production is now updated with latest changes', 'success');
-    
-    // Switch back to dev for continued development
-    exec('git checkout dev', 'Switching back to dev branch for continued development');
+    // 6. Open PR in browser
+    log('🎉 Pull Request ready for review!', 'success');
+    log('Please review and merge the PR to deploy to production', 'info');
+    log('The CI/CD pipeline will automatically deploy after merge', 'info');
     
   } catch (error) {
     log(`Deployment failed: ${error.message}`, 'error');
