@@ -11,6 +11,8 @@ import {
   ArrowLeft,
   Receipt,
   X,
+  RefreshCw,
+  Stethoscope,
 } from 'lucide-react';
 import { useCreditStore } from '@/stores/creditStore';
 
@@ -55,6 +57,12 @@ function BillingPageContent() {
   const [upgradeCompleted, setUpgradeCompleted] = useState(false);
   const [upgradeError, setUpgradeError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [showErrorModal, setShowErrorModal] = useState<{
+    show: boolean;
+    title: string;
+    message: string;
+    action: { label: string; onClick: () => void } | null;
+  }>({ show: false, title: '', message: '', action: null });
 
   const { fetchCreditStatus } = useCreditStore();
 
@@ -198,6 +206,116 @@ function BillingPageContent() {
     }
   };
 
+  const handleDiagnoseSubscription = async () => {
+    try {
+      const response = await fetch('/api/subscription/diagnose');
+      const data = await response.json();
+
+      if (response.ok) {
+        console.log('Subscription diagnosis:', data);
+
+        // Show detailed diagnostic info
+        let message = 'Subscription Diagnosis:\n\n';
+
+        if (data.localSubscription.subscription_id) {
+          message += `Local Subscription ID: ${data.localSubscription.subscription_id}\n`;
+          message += `Status: ${data.localSubscription.subscription_status || 'unknown'}\n`;
+          message += `Type: ${data.localSubscription.subscription_id?.includes('test') ? 'TEST' : 'LIVE'}\n\n`;
+        } else {
+          message += 'No subscription found in database.\n\n';
+        }
+
+        message += `API Key Type: ${data.apiKey.type}\n`;
+        message += `Store ID: ${data.environment.storeId}\n`;
+
+        if (data.remoteSubscription?.found) {
+          message += `\nRemote Status: ${data.remoteSubscription.status}\n`;
+        } else if (data.remoteSubscription?.apiKeyMismatch) {
+          message += '\n⚠️  API KEY MISMATCH DETECTED!\n';
+          message += data.diagnosis.recommendations.join('\n');
+        }
+
+        // Show all subscriptions if found
+        if (data.allSubscriptions?.found) {
+          message += `\n\nAll Subscriptions (${data.allSubscriptions.count} found):\n`;
+          data.allSubscriptions.subscriptions.forEach((sub, idx) => {
+            message += `${idx + 1}. ID: ${sub.id}\n`;
+            message += `   Status: ${sub.status}\n`;
+            message += `   Product: ${sub.product_name}\n`;
+            message += `   Created: ${new Date(sub.created_at).toLocaleDateString()}\n`;
+            message += `   Test Mode: ${sub.test_mode ? 'Yes' : 'No'}\n\n`;
+          });
+        }
+
+        if (data.diagnosis.issues.length > 0) {
+          message += '\nIssues Found:\n';
+          message += data.diagnosis.issues.map((issue) => `• ${issue}`).join('\n');
+        }
+
+        if (data.diagnosis.recommendations.length > 0) {
+          message += '\n\nRecommendations:\n';
+          message += data.diagnosis.recommendations.map((rec) => `• ${rec}`).join('\n');
+        }
+
+        message += '\n\n' + data.diagnosis.multipleSubscriptionWarning;
+
+        setShowErrorModal({
+          show: true,
+          title: 'Subscription Diagnosis',
+          message,
+          action: null,
+        });
+      }
+    } catch (error) {
+      console.error('Diagnosis error:', error);
+    }
+  };
+
+  const handleSyncSubscription = async () => {
+    try {
+      const response = await fetch('/api/subscription/sync', {
+        method: 'POST',
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        // Show success message
+        setShowErrorModal({
+          show: true,
+          title: 'Subscription Status Synced',
+          message: data.message || 'Your subscription status has been synchronized.',
+          action: null,
+        });
+
+        // Refresh the page data after sync
+        fetchSubscriptionInfo();
+
+        // If status changed, refresh credit status too
+        if (data.statusChanged) {
+          const creditStore = useCreditStore.getState();
+          creditStore.fetchCreditStatus();
+        }
+      } else {
+        // Show error
+        setShowErrorModal({
+          show: true,
+          title: 'Sync Failed',
+          message: data.message || 'Unable to sync subscription status. Please try again later.',
+          action: null,
+        });
+      }
+    } catch (error) {
+      console.error('Sync error:', error);
+      setShowErrorModal({
+        show: true,
+        title: 'Sync Error',
+        message: 'An error occurred while syncing. Please try again.',
+        action: null,
+      });
+    }
+  };
+
   const handleCancelSubscription = async () => {
     setCancelling(true);
     try {
@@ -210,21 +328,58 @@ function BillingPageContent() {
 
       if (response.ok && data.success) {
         // Cancellation succeeded
-        alert(
-          'Your subscription has been cancelled. You will retain access until the end of your billing period.'
-        );
         setShowCancelModal(false);
+
+        // Show success message with end date
+        const endDate = data.endsAt || subscriptionInfo?.subscription.expiresAt;
+        let endDateFormatted = 'the end of your billing period';
+
+        if (endDate) {
+          try {
+            const date = new Date(endDate);
+            if (!isNaN(date.getTime())) {
+              endDateFormatted = date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              });
+            }
+          } catch {}
+        }
+
+        setShowErrorModal({
+          show: true,
+          title: 'Subscription Cancelled',
+          message: `Your Pro subscription has been cancelled successfully. You'll keep Pro access until ${endDateFormatted}, after which you'll return to the free plan.`,
+          action: null,
+        });
 
         // Refresh subscription info
         await fetchSubscriptionInfo();
         await fetchCreditStatus();
       } else if (data.portalUrl) {
-        // Fallback to portal
-        console.log('Redirecting to portal:', data.message);
-        window.location.href = data.portalUrl;
+        // Show error in modal - user can click to go to portal
+        setShowCancelModal(false);
+        setShowErrorModal({
+          show: true,
+          title: 'Unable to Cancel Directly',
+          message:
+            data.message ||
+            'Unable to cancel directly. You can manage your subscription at Lemon Squeezy.',
+          action: {
+            label: 'Go to Lemon Squeezy',
+            onClick: () => (window.location.href = data.portalUrl),
+          },
+        });
       } else {
-        // Show error
-        alert(data.message || 'Failed to cancel subscription. Please try again.');
+        // Show error in modal
+        setShowCancelModal(false);
+        setShowErrorModal({
+          show: true,
+          title: 'Cancellation Failed',
+          message: data.message || 'Failed to cancel subscription. Please try again later.',
+          action: null,
+        });
       }
     } catch (error) {
       console.error('Error cancelling subscription:', error);
@@ -343,18 +498,25 @@ function BillingPageContent() {
                     {willCancel ? 'Access Until' : 'Next Billing Date'}
                   </p>
                   <p className="text-lg font-medium text-gray-900 dark:text-gray-100">
-                    {subscriptionInfo.subscription.expiresAt ||
-                    subscriptionInfo.subscription.renewsAt
-                      ? new Date(
-                          subscriptionInfo.subscription.expiresAt ||
-                            subscriptionInfo.subscription.renewsAt ||
-                            ''
-                        ).toLocaleDateString('en-US', {
+                    {(() => {
+                      const dateStr =
+                        subscriptionInfo.subscription.expiresAt ||
+                        subscriptionInfo.subscription.renewsAt;
+                      if (!dateStr) return 'End of billing period';
+
+                      try {
+                        const date = new Date(dateStr);
+                        if (isNaN(date.getTime())) return 'End of billing period';
+
+                        return date.toLocaleDateString('en-US', {
                           year: 'numeric',
                           month: 'long',
                           day: 'numeric',
-                        })
-                      : 'End of billing period'}
+                        });
+                      } catch {
+                        return 'End of billing period';
+                      }
+                    })()}
                   </p>
                 </div>
               )}
@@ -404,6 +566,14 @@ function BillingPageContent() {
                   Manage Subscription
                 </button>
                 <button
+                  onClick={handleSyncSubscription}
+                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-lg transition-colors flex items-center gap-2"
+                  title="Sync subscription status with payment provider"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Sync Status
+                </button>
+                <button
                   onClick={() => setShowCancelModal(true)}
                   className="px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 font-medium rounded-lg transition-colors"
                 >
@@ -413,12 +583,38 @@ function BillingPageContent() {
             )}
 
             {willCancel && (
-              <div className="flex items-center gap-2 text-yellow-600 dark:text-yellow-400">
-                <AlertCircle className="w-4 h-4" />
-                <span className="text-sm">
-                  Your subscription will end on{' '}
-                  {new Date(subscriptionInfo?.subscription.expiresAt || '').toLocaleDateString()}
-                </span>
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-yellow-600 dark:text-yellow-400">
+                  <AlertCircle className="w-4 h-4" />
+                  <span className="text-sm">
+                    Your subscription will end on{' '}
+                    {(() => {
+                      const dateStr = subscriptionInfo?.subscription.expiresAt;
+                      if (!dateStr) return 'the end of your billing period';
+
+                      try {
+                        const date = new Date(dateStr);
+                        if (isNaN(date.getTime())) return 'the end of your billing period';
+
+                        return date.toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                        });
+                      } catch {
+                        return 'the end of your billing period';
+                      }
+                    })()}
+                  </span>
+                </div>
+                <button
+                  onClick={handleSyncSubscription}
+                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-lg transition-colors flex items-center gap-2 text-sm"
+                  title="Check if subscription is still cancelled at payment provider"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Verify Cancellation Status
+                </button>
               </div>
             )}
           </div>
@@ -462,6 +658,30 @@ function BillingPageContent() {
             </div>
           </div>
         )}
+
+        {/* Troubleshooting Section */}
+        <div className="mb-8 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Stethoscope className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+              <h3 className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Subscription Troubleshooting
+              </h3>
+            </div>
+            <button
+              onClick={handleDiagnoseSubscription}
+              className="px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-lg transition-colors flex items-center gap-2"
+              title="Diagnose subscription issues"
+            >
+              <Stethoscope className="w-4 h-4" />
+              Run Diagnosis
+            </button>
+          </div>
+          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+            Having issues with your subscription? Run diagnosis to check for API key mismatches or
+            multiple subscriptions.
+          </p>
+        </div>
 
         {/* Invoice History */}
         {isPro && invoices.length > 0 && (
@@ -539,7 +759,28 @@ function BillingPageContent() {
                     <div className="text-sm text-blue-800 dark:text-blue-200">
                       <p className="font-medium mb-1">What happens when you cancel:</p>
                       <ul className="list-disc list-inside space-y-1 mt-2">
-                        <li>You&apos;ll keep Pro access until the end of your billing period</li>
+                        <li>
+                          You&apos;ll keep Pro access until{' '}
+                          {(() => {
+                            const dateStr =
+                              subscriptionInfo?.subscription.expiresAt ||
+                              subscriptionInfo?.subscription.renewsAt;
+                            if (!dateStr) return 'the end of your billing period';
+
+                            try {
+                              const date = new Date(dateStr);
+                              if (isNaN(date.getTime())) return 'the end of your billing period';
+
+                              return date.toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                              });
+                            } catch {
+                              return 'the end of your billing period';
+                            }
+                          })()}
+                        </li>
                         <li>No more charges after your current period ends</li>
                         <li>You&apos;ll return to the free plan (10 daily operations)</li>
                         <li>You can resubscribe anytime</li>
@@ -563,6 +804,53 @@ function BillingPageContent() {
                 >
                   {cancelling ? 'Processing...' : 'Cancel Subscription'}
                 </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Error/Success Modal */}
+        {showErrorModal.show && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-semibold text-gray-900 dark:text-gray-100">
+                  {showErrorModal.title}
+                </h3>
+                <button
+                  onClick={() =>
+                    setShowErrorModal({ show: false, title: '', message: '', action: null })
+                  }
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="mb-6">
+                <p className="text-gray-600 dark:text-gray-400">{showErrorModal.message}</p>
+              </div>
+
+              <div className="flex gap-3">
+                <button
+                  onClick={() =>
+                    setShowErrorModal({ show: false, title: '', message: '', action: null })
+                  }
+                  className="flex-1 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-lg transition-colors"
+                >
+                  Close
+                </button>
+                {showErrorModal.action && (
+                  <button
+                    onClick={() => {
+                      showErrorModal.action?.onClick();
+                      setShowErrorModal({ show: false, title: '', message: '', action: null });
+                    }}
+                    className="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
+                  >
+                    {showErrorModal.action.label}
+                  </button>
+                )}
               </div>
             </div>
           </div>
