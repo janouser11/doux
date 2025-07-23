@@ -10,7 +10,6 @@ import {
   Check,
   ArrowLeft,
   Receipt,
-  RefreshCw,
   X,
 } from 'lucide-react';
 import { useCreditStore } from '@/stores/creditStore';
@@ -50,35 +49,135 @@ function BillingPageContent() {
   const [subscriptionInfo, setSubscriptionInfo] = useState<SubscriptionInfo | null>(null);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
-  const [cancelling, setCancelling] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [isProcessingUpgrade, setIsProcessingUpgrade] = useState(false);
+  const [upgradeCompleted, setUpgradeCompleted] = useState(false);
+  const [upgradeError, setUpgradeError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   const { fetchCreditStatus } = useCreditStore();
 
+  // Initial data fetch
   useEffect(() => {
     fetchSubscriptionInfo();
     fetchInvoices();
+  }, []);
 
-    // Check if user just upgraded
-    if (searchParams.get('upgraded') === 'true') {
-      // Show success message and refresh immediately
-      fetchCreditStatus();
-      // Also refresh after a delay to catch any webhook updates
-      setTimeout(() => {
-        fetchCreditStatus();
-        fetchSubscriptionInfo();
-      }, 3000);
+  // Payment detection - runs only once on mount
+  useEffect(() => {
+    const upgraded = searchParams.get('upgraded');
+    const token = searchParams.get('token');
+
+    if (upgraded === 'true' && !isProcessingUpgrade && !upgradeCompleted && retryCount === 0) {
+      if (!token) {
+        console.error('[Payment Detection] No verification token found in URL');
+        setUpgradeError(
+          'Invalid payment verification. Please complete payment through the proper checkout flow.'
+        );
+        return;
+      }
+
+      console.log('[Payment Detection] Initial trigger - starting upgrade process with token');
+      handlePaymentDetection(token);
     }
-  }, [searchParams, fetchCreditStatus]);
+  }, []); // Empty dependency array - runs only once on mount
+
+  const handlePaymentDetection = async (token: string) => {
+    // Prevent multiple simultaneous attempts
+    if (isProcessingUpgrade || upgradeCompleted) {
+      console.log('[Payment Detection] Already processing or completed, skipping...');
+      return;
+    }
+
+    const MAX_RETRIES = 3;
+
+    console.log(
+      `[Payment Detection] Starting upgrade sync (attempt ${retryCount + 1}/${MAX_RETRIES})`
+    );
+    console.log('[Payment Detection] Using token:', token.substring(0, 8) + '...');
+    setIsProcessingUpgrade(true);
+    setUpgradeError(null);
+
+    try {
+      // Call the verify-upgrade endpoint with token
+      const response = await fetch('/api/subscription/verify-upgrade', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ token }),
+      });
+
+      const data = await response.json();
+      console.log(`[Payment Detection] API Response - Status: ${response.status}, Data:`, data);
+
+      if (response.ok && data.success) {
+        console.log('[Payment Detection] ✅ Upgrade verified successfully:', data);
+        setUpgradeCompleted(true);
+
+        // Refresh all subscription data
+        await Promise.all([fetchCreditStatus(), fetchSubscriptionInfo(), fetchInvoices()]);
+
+        // Clean URL to prevent re-processing on refresh
+        setTimeout(() => {
+          const newUrl = new URL(window.location.href);
+          newUrl.searchParams.delete('upgraded');
+          newUrl.searchParams.delete('token');
+          router.replace(newUrl.pathname + newUrl.search);
+        }, 1000);
+      } else {
+        const errorMsg = data.error || data.message || 'Unknown error';
+        console.error('[Payment Detection] ❌ Upgrade verification failed:', errorMsg, data);
+
+        // Retry if under limit
+        if (retryCount < MAX_RETRIES - 1) {
+          setRetryCount((prev) => prev + 1);
+          console.log(`[Payment Detection] Will retry in 2 seconds...`);
+          setTimeout(() => {
+            handlePaymentDetection(token);
+          }, 2000);
+        } else {
+          setUpgradeError(`Failed to verify upgrade: ${errorMsg}`);
+          console.error('[Payment Detection] Max retries reached. Stopping.');
+        }
+      }
+    } catch (error) {
+      const errorMsg = error instanceof Error ? error.message : 'Network error';
+      console.error('[Payment Detection] ❌ Exception during upgrade:', errorMsg, error);
+
+      // Retry if under limit
+      if (retryCount < MAX_RETRIES - 1) {
+        setRetryCount((prev) => prev + 1);
+        console.log(`[Payment Detection] Will retry in 2 seconds...`);
+        setTimeout(() => {
+          handlePaymentDetection(token);
+        }, 2000);
+      } else {
+        setUpgradeError(`Network error: ${errorMsg}`);
+        console.error('[Payment Detection] Max retries reached. Stopping.');
+      }
+    } finally {
+      setIsProcessingUpgrade(false);
+    }
+  };
 
   const fetchSubscriptionInfo = async () => {
     try {
       const response = await fetch('/api/subscription/status');
       if (response.ok) {
         const data = await response.json();
-        console.log('Subscription info:', data);
+        console.log('Subscription info fetched:', {
+          tier: data.subscription?.tier,
+          status: data.subscription?.status,
+          dailyLimit: data.subscription?.dailyLimit,
+          creditsUsed: data.subscription?.creditsUsed,
+          subscriptionId: data.subscription?.subscriptionId,
+          customerId: data.subscription?.customerId,
+        });
         setSubscriptionInfo(data);
+      } else {
+        console.error('Failed to fetch subscription info, status:', response.status);
       }
     } catch (error) {
       console.error('Failed to fetch subscription info:', error);
@@ -102,48 +201,43 @@ function BillingPageContent() {
   const handleCancelSubscription = async () => {
     setCancelling(true);
     try {
-      const response = await fetch('/api/subscription/cancel', {
+      // Try direct cancellation first
+      const response = await fetch('/api/subscription/cancel-direct', {
         method: 'POST',
       });
 
-      if (response.ok) {
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        // Cancellation succeeded
+        alert(
+          'Your subscription has been cancelled. You will retain access until the end of your billing period.'
+        );
+        setShowCancelModal(false);
+
         // Refresh subscription info
         await fetchSubscriptionInfo();
         await fetchCreditStatus();
-        setShowCancelModal(false);
+      } else if (data.portalUrl) {
+        // Fallback to portal
+        console.log('Redirecting to portal:', data.message);
+        window.location.href = data.portalUrl;
       } else {
-        console.error('Failed to cancel subscription');
+        // Show error
+        alert(data.message || 'Failed to cancel subscription. Please try again.');
       }
     } catch (error) {
       console.error('Error cancelling subscription:', error);
+      // Fallback to portal
+      window.location.href = '/api/subscription/portal';
     } finally {
       setCancelling(false);
     }
   };
 
-  const handleUpdatePaymentMethod = async () => {
-    try {
-      const response = await fetch('/api/subscription/update-payment', {
-        method: 'POST',
-      });
-
-      if (response.ok) {
-        const { updateUrl } = await response.json();
-        window.location.href = updateUrl;
-      }
-    } catch (error) {
-      console.error('Failed to get payment update URL:', error);
-    }
-  };
-
-  const handleRefreshSubscription = async () => {
-    setRefreshing(true);
-    try {
-      await fetchSubscriptionInfo();
-      await fetchCreditStatus();
-    } finally {
-      setRefreshing(false);
-    }
+  const handleUpdatePaymentMethod = () => {
+    // Simple redirect to Lemon Squeezy customer portal
+    window.location.href = '/api/subscription/portal';
   };
 
   if (loading) {
@@ -171,27 +265,46 @@ function BillingPageContent() {
             Back to Tasks
           </button>
 
-          <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
-              Billing & Subscription
-            </h1>
-            <button
-              onClick={handleRefreshSubscription}
-              disabled={refreshing}
-              className="p-2 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
-            >
-              <RefreshCw className={`w-5 h-5 ${refreshing ? 'animate-spin' : ''}`} />
-            </button>
-          </div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+            Billing & Subscription
+          </h1>
         </div>
 
         {/* Success Message */}
-        {searchParams.get('upgraded') === 'true' && (
+        {upgradeCompleted && isPro && (
           <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg flex items-center gap-3">
             <Check className="w-5 h-5 text-green-600 dark:text-green-400" />
             <p className="text-green-800 dark:text-green-200">
               Successfully upgraded to Doux Pro! Your new limits are now active.
             </p>
+          </div>
+        )}
+
+        {/* Upgrade Processing */}
+        {isProcessingUpgrade && !upgradeError && (
+          <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg flex items-center gap-3">
+            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+            <p className="text-blue-800 dark:text-blue-200">
+              Processing your upgrade to Doux Pro... (Attempt {retryCount + 1}/3)
+            </p>
+          </div>
+        )}
+
+        {/* Error Message */}
+        {upgradeError && (
+          <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
+              <div>
+                <p className="text-red-800 dark:text-red-200 font-medium">
+                  Upgrade verification failed
+                </p>
+                <p className="text-red-700 dark:text-red-300 text-sm mt-1">{upgradeError}</p>
+                <p className="text-red-600 dark:text-red-400 text-sm mt-2">
+                  Please try refreshing the page or contact support if the issue persists.
+                </p>
+              </div>
+            </div>
           </div>
         )}
 
@@ -230,11 +343,18 @@ function BillingPageContent() {
                     {willCancel ? 'Access Until' : 'Next Billing Date'}
                   </p>
                   <p className="text-lg font-medium text-gray-900 dark:text-gray-100">
-                    {new Date(
-                      subscriptionInfo.subscription.expiresAt ||
-                        subscriptionInfo.subscription.renewsAt ||
-                        ''
-                    ).toLocaleDateString()}
+                    {subscriptionInfo.subscription.expiresAt ||
+                    subscriptionInfo.subscription.renewsAt
+                      ? new Date(
+                          subscriptionInfo.subscription.expiresAt ||
+                            subscriptionInfo.subscription.renewsAt ||
+                            ''
+                        ).toLocaleDateString('en-US', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                        })
+                      : 'End of billing period'}
                   </p>
                 </div>
               )}
@@ -278,9 +398,10 @@ function BillingPageContent() {
                 <button
                   onClick={handleUpdatePaymentMethod}
                   className="px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-lg transition-colors flex items-center gap-2"
+                  title="Manage your subscription at Lemon Squeezy"
                 >
                   <CreditCard className="w-4 h-4" />
-                  Update Payment Method
+                  Manage Subscription
                 </button>
                 <button
                   onClick={() => setShowCancelModal(true)}
@@ -412,19 +533,17 @@ function BillingPageContent() {
                   Are you sure you want to cancel your Pro subscription?
                 </p>
 
-                <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
                   <div className="flex gap-3">
-                    <AlertCircle className="w-5 h-5 text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
-                    <div className="text-sm text-yellow-800 dark:text-yellow-200">
-                      <p className="font-medium mb-1">You&apos;ll keep Pro benefits until:</p>
-                      <p>
-                        {new Date(
-                          subscriptionInfo?.subscription.expiresAt || ''
-                        ).toLocaleDateString()}
-                      </p>
-                      <p className="mt-2">
-                        After that, you&apos;ll return to the free plan with 10 daily operations.
-                      </p>
+                    <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+                    <div className="text-sm text-blue-800 dark:text-blue-200">
+                      <p className="font-medium mb-1">What happens when you cancel:</p>
+                      <ul className="list-disc list-inside space-y-1 mt-2">
+                        <li>You&apos;ll keep Pro access until the end of your billing period</li>
+                        <li>No more charges after your current period ends</li>
+                        <li>You&apos;ll return to the free plan (10 daily operations)</li>
+                        <li>You can resubscribe anytime</li>
+                      </ul>
                     </div>
                   </div>
                 </div>
@@ -442,7 +561,7 @@ function BillingPageContent() {
                   disabled={cancelling}
                   className="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors disabled:opacity-50"
                 >
-                  {cancelling ? 'Cancelling...' : 'Yes, Cancel'}
+                  {cancelling ? 'Processing...' : 'Cancel Subscription'}
                 </button>
               </div>
             </div>

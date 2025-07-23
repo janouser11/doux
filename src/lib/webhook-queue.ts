@@ -121,12 +121,66 @@ class WebhookQueue {
       const { meta, data } = job.payload;
       const { customer_id, status, user_email, renews_at, ends_at } = data.attributes;
 
+      console.log(`Processing webhook for email: ${user_email}, status: ${status}`);
+
+      // Find user by email - check both users and tenants tables
+      console.log(`Looking up user by email: ${user_email}`);
+
+      // First try users table (for multi-tenant setup)
+      let userId: string | null = null;
+
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('tenant_id')
+        .eq('email', user_email)
+        .single();
+
+      if (userData?.tenant_id) {
+        userId = userData.tenant_id;
+        console.log(`Found user via users table - tenant_id: ${userId}`);
+      } else {
+        // Try tenants table directly
+        const { data: tenantData, error: tenantError } = await supabase
+          .from('tenants')
+          .select('id')
+          .eq('email', user_email)
+          .single();
+
+        if (tenantData?.id) {
+          userId = tenantData.id;
+          console.log(`Found user via tenants table - id: ${userId}`);
+        } else {
+          // Last resort - check if user already has a credit record
+          const { data: creditData } = await supabase
+            .from('user_credits')
+            .select('user_id')
+            .not('user_id', 'is', null)
+            .limit(1)
+            .single();
+
+          if (creditData?.user_id) {
+            // In development/testing, use the existing user
+            userId = creditData.user_id;
+            console.warn(
+              `Using existing user_id from credits: ${userId} (email mismatch: ${user_email})`
+            );
+          }
+        }
+      }
+
+      if (!userId) {
+        console.error(`User not found for email: ${user_email} in any table`);
+        throw new Error(`User not found for email: ${user_email}`);
+      }
+
+      console.log(`Processing webhook for user ID: ${userId}`);
+
       // Map status
       const mappedStatus = this.mapSubscriptionStatus(status);
 
       // Update subscription status
       const { error } = await supabase.rpc('update_subscription_status', {
-        p_user_id: null, // Single-user mode
+        p_user_id: userId,
         p_subscription_id: data.id,
         p_customer_id: customer_id.toString(),
         p_status: mappedStatus,
@@ -145,7 +199,8 @@ class WebhookQueue {
       this.processed.add(job.eventId);
 
       // Clear cache for affected user
-      invalidateCreditCache(null);
+      invalidateCreditCache(userId);
+      console.log(`Subscription updated for user ${userId}: ${mappedStatus}`);
 
       // Clean up old processed entries
       this.cleanupProcessed();
@@ -155,6 +210,7 @@ class WebhookQueue {
     } catch (error) {
       const duration = Date.now() - startTime;
       paymentLogger.logWebhookError(job.eventType, error);
+      console.error(`Webhook processing failed:`, error);
 
       // Retry logic
       if (job.attempts < this.maxRetries) {
