@@ -43,7 +43,8 @@
     "oauth:health": "curl -s https://doux.today/api/oauth-health | jq",
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css}\" --config .prettierrc.json",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,css,md}\" --config .prettierrc.json",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "merge-dependabot": "chmod +x scripts/merge-dependabot.sh && ./scripts/merge-dependabot.sh"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx,js,jsx,json,css}": [
