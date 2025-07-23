@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
       searchParams = new URLSearchParams();
     }
 
-    const view = (searchParams.get('view') as 'today' | 'week' | 'inbox' | 'all') || 'all';
+    const view = (searchParams.get('view') as 'today' | 'week' | 'inbox' | 'all') || undefined;
     const status = searchParams.get('status') || undefined;
     const priority = searchParams.get('priority') || undefined;
     const search = searchParams.get('search') || undefined;

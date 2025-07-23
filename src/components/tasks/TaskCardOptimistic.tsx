@@ -5,7 +5,6 @@ import { Task, Priority, Status } from '@/types';
 import { format, isToday, isPast } from 'date-fns';
 import { Button } from '@/components/ui/Button';
 import { parseLocalDate } from '@/lib/date-utils';
-import { useDailyStats } from '@/contexts/DailyStatsContext';
 
 interface TaskCardProps {
   task: Task;
@@ -39,7 +38,6 @@ export const TaskCardOptimistic = memo(
     // Local optimistic state for immediate UI updates
     const [optimisticStatus, setOptimisticStatus] = useState<Status | null>(null);
     const [isUpdating, setIsUpdating] = useState(false);
-    const { incrementCompleted, decrementCompleted } = useDailyStats();
 
     // Use optimistic status if available, otherwise use actual task status
     const displayStatus = optimisticStatus ?? task.status;
@@ -52,13 +50,6 @@ export const TaskCardOptimistic = memo(
       setOptimisticStatus(newStatus);
       setIsUpdating(true);
 
-      // Update daily stats optimistically
-      if (wasCompleted) {
-        decrementCompleted();
-      } else {
-        incrementCompleted();
-      }
-
       try {
         // Call the update function immediately
         await Promise.resolve(onUpdate(task.id!, { status: newStatus }));
@@ -69,17 +60,10 @@ export const TaskCardOptimistic = memo(
         // Revert on error
         console.error('Failed to update task:', error);
         setOptimisticStatus(null);
-
-        // Revert daily stats
-        if (wasCompleted) {
-          incrementCompleted();
-        } else {
-          decrementCompleted();
-        }
       } finally {
         setIsUpdating(false);
       }
-    }, [displayStatus, task.id, onUpdate, incrementCompleted, decrementCompleted]);
+    }, [displayStatus, task.id, onUpdate]);
 
     const formatDueDate = (dateString: string) => {
       const date = parseLocalDate(dateString);

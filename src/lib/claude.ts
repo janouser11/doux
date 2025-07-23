@@ -2,7 +2,6 @@ import Anthropic from '@anthropic-ai/sdk';
 import { format } from 'date-fns';
 import { Task, TaskOperation } from '@/types';
 import { recordTestAPICall } from '@/test/utils/api-safety';
-import { checkAndDeductCredit } from './credits';
 import { getCurrentTasksParams, QUERY_LIMITS } from './constants';
 import { checkCredits, useCredit } from './payment-credits';
 import { paymentLogger } from './payment-logger';
@@ -346,7 +345,6 @@ export async function processMessage(
         }
       }
     }
-
     // Track API calls in test environment
     recordTestAPICall('Claude Messages API');
 

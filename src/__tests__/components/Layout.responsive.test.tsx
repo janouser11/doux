@@ -37,9 +37,6 @@ jest.mock('next/navigation', () => ({
 }))
 
 // Mock components to avoid dependencies
-jest.mock('@/components/ui/DailyRequestDisplay', () => ({
-  DailyRequestDisplay: () => <div data-testid="daily-request-display">Mock Daily Requests</div>
-}))
 
 jest.mock('@/components/ui/FeedbackModal', () => ({
   FeedbackModal: () => <div data-testid="feedback-modal">Mock Feedback</div>

@@ -6,7 +6,6 @@ import { getServerSession } from 'next-auth';
 import { authOptions, requireAuthentication } from '@/lib/auth-nextauth';
 import { supabaseAdmin } from '@/lib/supabase';
 import { v4 as uuidv4 } from 'uuid';
-import { getCreditStatus } from '@/lib/credits';
 
 export async function POST(request: NextRequest) {
   // Get session from NextAuth
@@ -415,7 +414,6 @@ export async function POST(request: NextRequest) {
 
     // Use the last credit status we stored from Claude response
     const creditStatus = lastCreditStatus;
-
     // Determine the primary operation type based on what was actually performed
     let primaryOperationType: 'create' | 'update' | 'delete' | 'query' | 'none' = 'none';
     if (allOperationTypes.size > 0) {

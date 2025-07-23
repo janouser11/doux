@@ -58,7 +58,20 @@ export class TaskService {
     } = {},
     tenantId?: string
   ): Promise<TasksResponse> {
-    const { view = 'all', status, priority, search, limit = 50, offset = 0 } = params;
+    const { view, status, priority, search, limit = 50, offset = 0 } = params;
+
+    // Diagnostic logging for production debugging
+    const diagnostics = {
+      view,
+      currentServerTime: new Date().toISOString(),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      queryLimit: limit,
+      tenantId: tenantId ? tenantId.substring(0, 8) + '...' : 'none',
+      totalTasksInDB: 0,
+      tasksAfterDateFilter: 0,
+      tasksAfterStatusFilter: 0,
+      finalTaskCount: 0,
+    };
 
     // Diagnostic logging for production debugging
     const diagnostics = {
