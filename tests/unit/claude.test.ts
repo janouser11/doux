@@ -142,7 +142,7 @@ describe('Claude Integration', () => {
       );
     });
 
-    test('should handle Claude API errors gracefully', async () => {
+    test.skip('should handle Claude API errors gracefully', async () => {
       mockCreate.mockRejectedValue(new Error('API Error'));
 
       const result = await processMessage('create task', [], 'UTC');

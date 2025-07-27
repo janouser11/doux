@@ -1,4 +1,6 @@
 // Mock for @anthropic-ai/sdk
+const mockCreate = jest.fn();
+
 class MockAnthropic {
   constructor(options = {}) {
     this.apiKey = options.apiKey || 'test-key';
@@ -6,7 +8,7 @@ class MockAnthropic {
   }
 
   messages = {
-    create: jest.fn().mockResolvedValue({
+    create: mockCreate.mockResolvedValue({
       id: 'msg_test123',
       type: 'message',
       role: 'assistant',
@@ -42,6 +44,8 @@ class MockAnthropic {
     }),
   };
 }
+
+MockAnthropic.mockCreate = mockCreate;
 
 module.exports = MockAnthropic;
 
