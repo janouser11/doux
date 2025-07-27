@@ -14,14 +14,16 @@ async function main() {
 
   try {
     const report = await cleanupAllOrphaned();
-    
+
     // Pretty print the report
     console.log('\n📊 Cleanup Report');
     console.log('================');
     console.log(JSON.stringify(report, null, 2));
-    
+
     if (report.summary.orphaned_removed > 0) {
-      console.log(`\n✅ Successfully cleaned up ${report.summary.orphaned_removed} orphaned records`);
+      console.log(
+        `\n✅ Successfully cleaned up ${report.summary.orphaned_removed} orphaned records`
+      );
       console.log(`📁 Backup saved: ${report.summary.backup_created}`);
     } else {
       console.log('\n✅ No orphaned records to clean up');
@@ -29,7 +31,7 @@ async function main() {
 
     if (report.summary.errors?.length) {
       console.log('\n⚠️  Some errors occurred:');
-      report.summary.errors.forEach(err => console.log(`  - ${err}`));
+      report.summary.errors.forEach((err) => console.log(`  - ${err}`));
     }
 
     process.exit(0);

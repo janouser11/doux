@@ -8,11 +8,11 @@ import path from 'path';
 function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_KEY;
-  
+
   if (!url || !key) {
     throw new Error('Supabase credentials not configured');
   }
-  
+
   return createClient(url, key);
 }
 
@@ -36,14 +36,12 @@ export async function createBackup() {
 
   try {
     // Get all user_credits data
-    const { data, error } = await supabase
-      .from('user_credits')
-      .select('*');
+    const { data, error } = await supabase.from('user_credits').select('*');
 
     if (error) {
       return {
         success: false,
-        error: `Failed to create backup: ${error.message}`
+        error: `Failed to create backup: ${error.message}`,
       };
     }
 
@@ -55,7 +53,7 @@ export async function createBackup() {
       timestamp: new Date().toISOString(),
       environment,
       count: data?.length || 0,
-      data: data || []
+      data: data || [],
     };
 
     await fs.writeFile(filepath, JSON.stringify(backupData, null, 2), 'utf-8');
@@ -66,12 +64,12 @@ export async function createBackup() {
       filepath,
       timestamp: backupData.timestamp,
       count: backupData.count,
-      data: backupData.data
+      data: backupData.data,
     };
   } catch (error) {
     return {
       success: false,
-      error: `Failed to save backup file: ${error instanceof Error ? error.message : 'Unknown error'}`
+      error: `Failed to save backup file: ${error instanceof Error ? error.message : 'Unknown error'}`,
     };
   }
 }
@@ -92,7 +90,7 @@ export async function restoreFromBackup(filename: string) {
     if (!backup.timestamp || !backup.data || !Array.isArray(backup.data)) {
       return {
         success: false,
-        error: 'Invalid backup file format: missing required fields'
+        error: 'Invalid backup file format: missing required fields',
       };
     }
 
@@ -105,20 +103,18 @@ export async function restoreFromBackup(filename: string) {
     if (deleteError) {
       return {
         success: false,
-        error: `Failed to clear existing data: ${deleteError.message}`
+        error: `Failed to clear existing data: ${deleteError.message}`,
       };
     }
 
     // Restore data
     if (backup.data.length > 0) {
-      const { error: insertError } = await supabase
-        .from('user_credits')
-        .insert(backup.data);
+      const { error: insertError } = await supabase.from('user_credits').insert(backup.data);
 
       if (insertError) {
         return {
           success: false,
-          error: `Failed to restore data: ${insertError.message}`
+          error: `Failed to restore data: ${insertError.message}`,
         };
       }
     }
@@ -126,24 +122,24 @@ export async function restoreFromBackup(filename: string) {
     return {
       success: true,
       restored_count: backup.data.length,
-      timestamp: backup.timestamp
+      timestamp: backup.timestamp,
     };
   } catch (error) {
     if (error instanceof Error && error.message.includes('ENOENT')) {
       return {
         success: false,
-        error: `Failed to read backup file: ${error.message}`
+        error: `Failed to read backup file: ${error.message}`,
       };
     }
     if (error instanceof SyntaxError) {
       return {
         success: false,
-        error: `Invalid backup file format: ${error.message}`
+        error: `Invalid backup file format: ${error.message}`,
       };
     }
     return {
       success: false,
-      error: `Failed to restore backup: ${error instanceof Error ? error.message : 'Unknown error'}`
+      error: `Failed to restore backup: ${error instanceof Error ? error.message : 'Unknown error'}`,
     };
   }
 }
@@ -181,7 +177,7 @@ export async function auditSubscriptions(): Promise<AuditReport> {
 
     for (const record of localSubscriptions || []) {
       const subscriptionId = record.subscription_id;
-      
+
       // Check format
       if (!isValidSubscriptionFormat(subscriptionId)) {
         formatMismatches.push({
@@ -192,15 +188,15 @@ export async function auditSubscriptions(): Promise<AuditReport> {
             customer_id: record.customer_id,
             status: record.subscription_status,
             created_at: record.created_at,
-            updated_at: record.updated_at
-          }
+            updated_at: record.updated_at,
+          },
         });
         continue;
       }
 
       // Check if exists in Lemon Squeezy
       const lookupResult = await findSubscription(subscriptionId);
-      
+
       if (!lookupResult.found) {
         orphanedRecords.push({
           id: subscriptionId,
@@ -210,15 +206,15 @@ export async function auditSubscriptions(): Promise<AuditReport> {
             customer_id: record.customer_id,
             status: record.subscription_status,
             created_at: record.created_at,
-            updated_at: record.updated_at
-          }
+            updated_at: record.updated_at,
+          },
         });
       } else {
         syncedRecords.push({
           id: subscriptionId,
           local_status: record.subscription_status,
           remote_status: lookupResult.details?.attributes?.status,
-          last_sync: record.updated_at
+          last_sync: record.updated_at,
         });
       }
     }
@@ -242,11 +238,11 @@ export async function auditSubscriptions(): Promise<AuditReport> {
       status_breakdown: {
         synced: syncedRecords.length,
         orphaned: orphanedRecords.length,
-        format_mismatches: formatMismatches.length
+        format_mismatches: formatMismatches.length,
       },
       orphaned_details: allOrphaned,
       synced_details: syncedRecords,
-      recommendations
+      recommendations,
     };
 
     return report;
@@ -305,20 +301,22 @@ export async function cleanupSingleSubscription(subscriptionId: string): Promise
         total_remote_subscriptions: 0,
         orphaned_found: 1,
         orphaned_removed: 1,
-        backup_created: backup.filename
+        backup_created: backup.filename,
       },
-      orphaned_records: [{
-        id: subscriptionId,
-        reason: 'not_found_in_lemon_squeezy',
-        localData: {
-          user_id: localRecord.user_id,
-          customer_id: localRecord.customer_id,
-          status: localRecord.subscription_status,
-          created_at: localRecord.created_at,
-          updated_at: localRecord.updated_at
+      orphaned_records: [
+        {
+          id: subscriptionId,
+          reason: 'not_found_in_lemon_squeezy',
+          localData: {
+            user_id: localRecord.user_id,
+            customer_id: localRecord.customer_id,
+            status: localRecord.subscription_status,
+            created_at: localRecord.created_at,
+            updated_at: localRecord.updated_at,
+          },
+          action: 'removed',
         },
-        action: 'removed'
-      }]
+      ],
     };
   } catch (error) {
     console.error('Cleanup failed:', error);
@@ -355,9 +353,9 @@ export async function cleanupAllOrphaned(): Promise<CleanupReport> {
           total_remote_subscriptions: audit.remote_subscriptions,
           orphaned_found: 0,
           orphaned_removed: 0,
-          backup_created: backup.filename
+          backup_created: backup.filename,
         },
-        orphaned_records: []
+        orphaned_records: [],
       };
     }
 
@@ -389,10 +387,7 @@ export async function cleanupAllOrphaned(): Promise<CleanupReport> {
     }
 
     // Add prevention measures
-    const preventionMeasures = [
-      'id_format_validation',
-      'api_verification_before_insert'
-    ];
+    const preventionMeasures = ['id_format_validation', 'api_verification_before_insert'];
 
     return {
       timestamp,
@@ -404,12 +399,13 @@ export async function cleanupAllOrphaned(): Promise<CleanupReport> {
         orphaned_found: orphanedRecords.length,
         orphaned_removed: removedCount,
         backup_created: backup.filename,
-        errors: removedCount < orphanedRecords.length 
-          ? [`Failed to remove ${orphanedRecords.length - removedCount} records`]
-          : undefined
+        errors:
+          removedCount < orphanedRecords.length
+            ? [`Failed to remove ${orphanedRecords.length - removedCount} records`]
+            : undefined,
       },
       orphaned_records: results,
-      prevention_measures_added: preventionMeasures
+      prevention_measures_added: preventionMeasures,
     };
   } catch (error) {
     console.error('Bulk cleanup failed:', error);

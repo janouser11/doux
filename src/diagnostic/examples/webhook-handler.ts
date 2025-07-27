@@ -13,7 +13,7 @@ export async function handleSubscriptionDeleted(webhookData: any) {
   );
 
   const subscriptionId = webhookData.data?.id;
-  
+
   if (!subscriptionId) {
     console.error('No subscription ID in webhook data');
     return;
@@ -40,17 +40,17 @@ export async function handleSubscriptionDeleted(webhookData: any) {
 
 /**
  * Add this to your existing webhook handler:
- * 
+ *
  * app.post('/api/webhooks/lemonsqueezy', async (req, res) => {
  *   const event = req.body;
- *   
+ *
  *   switch (event.meta.event_name) {
  *     case 'subscription_deleted':
  *       await handleSubscriptionDeleted(event);
  *       break;
  *     // ... other cases
  *   }
- *   
+ *
  *   res.status(200).send('OK');
  * });
  */

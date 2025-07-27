@@ -9,7 +9,7 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
 
 async function main() {
   const subscriptionId = process.argv[2];
-  
+
   if (!subscriptionId) {
     console.error('❌ Error: Please provide a subscription ID');
     console.error('Usage: npm run cleanup:single <subscription_id>');
@@ -22,12 +22,12 @@ async function main() {
 
   try {
     const report = await cleanupSingleSubscription(subscriptionId);
-    
+
     // Pretty print the report
     console.log('\n📊 Cleanup Report');
     console.log('================');
     console.log(JSON.stringify(report, null, 2));
-    
+
     console.log(`\n✅ Successfully deleted orphaned subscription: ${subscriptionId}`);
     console.log(`📁 Backup saved: ${report.summary.backup_created}`);
 

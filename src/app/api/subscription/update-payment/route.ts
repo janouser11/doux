@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   try {
     // Get session from NextAuth
     const session = await getServerSession(authOptions);
-    
+
     // Check authentication
     let authenticatedSession;
     try {
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     } catch (error) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-    
+
     const userId = authenticatedSession.user.tenant_id;
 
     // Get user's subscription

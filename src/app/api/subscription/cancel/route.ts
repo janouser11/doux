@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   try {
     // Get session from NextAuth
     const session = await getServerSession(authOptions);
-    
+
     // Check authentication
     let authenticatedSession;
     try {

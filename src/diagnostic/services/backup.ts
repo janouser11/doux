@@ -7,11 +7,11 @@ import { BackupMetadata } from '../types/cleanup';
 function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_KEY;
-  
+
   if (!url || !key) {
     throw new Error('Supabase credentials not configured');
   }
-  
+
   return createClient(url, key);
 }
 
@@ -44,11 +44,11 @@ export async function createBackup(): Promise<BackupMetadata> {
       metadata: {
         timestamp: new Date().toISOString(),
         version: '1.0',
-        tables: ['user_credits']
+        tables: ['user_credits'],
       },
       data: {
-        user_credits: userCredits || []
-      }
+        user_credits: userCredits || [],
+      },
     };
 
     // Write backup to file
@@ -60,7 +60,7 @@ export async function createBackup(): Promise<BackupMetadata> {
       timestamp: new Date().toISOString(),
       filename,
       records_backed_up: userCredits?.length || 0,
-      backup_type: 'subscriptions'
+      backup_type: 'subscriptions',
     };
   } catch (error) {
     console.error('Backup creation failed:', error);
@@ -88,9 +88,7 @@ export async function restoreFromBackup(filename: string): Promise<void> {
 
     // Restore user_credits records
     for (const record of backupData.data.user_credits) {
-      const { error } = await supabase
-        .from('user_credits')
-        .upsert(record, { onConflict: 'id' });
+      const { error } = await supabase.from('user_credits').upsert(record, { onConflict: 'id' });
 
       if (error) {
         console.error(`Failed to restore record ${record.id}:`, error);
@@ -109,11 +107,11 @@ export async function restoreFromBackup(filename: string): Promise<void> {
  */
 export async function listBackups(): Promise<string[]> {
   const backupDir = path.join(process.cwd(), 'backups');
-  
+
   try {
     await fs.mkdir(backupDir, { recursive: true });
     const files = await fs.readdir(backupDir);
-    return files.filter(f => f.startsWith('subscription_backup_') && f.endsWith('.json'));
+    return files.filter((f) => f.startsWith('subscription_backup_') && f.endsWith('.json'));
   } catch (error) {
     console.error('Failed to list backups:', error);
     return [];

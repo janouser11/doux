@@ -3,6 +3,7 @@ const baseConfig = require('./jest.config.js')
 module.exports = {
   ...baseConfig,
   testMatch: [
+    '<rootDir>/tests/integration/**/*.test.{ts,tsx,js,jsx}',
     '<rootDir>/src/__tests__/integration/**/*.test.{ts,tsx,js,jsx}',
     '<rootDir>/src/__tests__/api/billing-e2e.test.ts'
   ],

@@ -14,9 +14,9 @@ export function validateSubscriptionIdFormat(subscriptionId: string): {
 
   // Check if it's numeric (Lemon Squeezy format)
   if (!/^\d+$/.test(subscriptionId)) {
-    return { 
-      valid: false, 
-      error: `Invalid subscription ID format. Expected numeric ID but got: ${subscriptionId}` 
+    return {
+      valid: false,
+      error: `Invalid subscription ID format. Expected numeric ID but got: ${subscriptionId}`,
     };
   }
 
@@ -39,19 +39,19 @@ export async function verifySubscriptionExists(subscriptionId: string): Promise<
 
     // Check if exists in Lemon Squeezy
     const result = await findSubscription(subscriptionId);
-    
+
     if (!result.found) {
-      return { 
-        exists: false, 
-        error: `Subscription ${subscriptionId} not found in Lemon Squeezy` 
+      return {
+        exists: false,
+        error: `Subscription ${subscriptionId} not found in Lemon Squeezy`,
       };
     }
 
     return { exists: true };
   } catch (error) {
-    return { 
-      exists: false, 
-      error: `Failed to verify subscription: ${error instanceof Error ? error.message : 'Unknown error'}` 
+    return {
+      exists: false,
+      error: `Failed to verify subscription: ${error instanceof Error ? error.message : 'Unknown error'}`,
     };
   }
 }
@@ -62,7 +62,7 @@ export async function verifySubscriptionExists(subscriptionId: string): Promise<
  */
 export async function guardSubscriptionCreation(subscriptionId: string): Promise<void> {
   const verification = await verifySubscriptionExists(subscriptionId);
-  
+
   if (!verification.exists) {
     throw new Error(`Cannot store subscription: ${verification.error}`);
   }
@@ -70,7 +70,7 @@ export async function guardSubscriptionCreation(subscriptionId: string): Promise
 
 /**
  * Example usage in your subscription creation flow:
- * 
+ *
  * try {
  *   await guardSubscriptionCreation(subscriptionId);
  *   // Safe to store in database now

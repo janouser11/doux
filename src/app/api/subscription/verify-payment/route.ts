@@ -18,12 +18,12 @@ const supabase = createClient(
 
 export async function POST(req: NextRequest) {
   console.log('[verify-payment] === Starting payment verification ===');
-  
+
   try {
     // Get session from NextAuth
     const session = await getServerSession(authOptions);
     const authenticatedSession = requireAuthentication(session);
-    
+
     const tenantId = authenticatedSession.user.tenant_id;
     const userEmail = authenticatedSession.user.email;
 
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     // Get optional parameters from request
     const body = await req.json();
     const { checkoutId, orderId, subscriptionId } = body;
-    
+
     console.log('[verify-payment] Request parameters:', {
       checkoutId,
       orderId,
@@ -46,20 +46,17 @@ export async function POST(req: NextRequest) {
     if (subscriptionId) {
       try {
         const config = getLemonSqueezyConfig();
-        const response = await fetch(
-          `${config.apiUrl}/subscriptions/${subscriptionId}`,
-          {
-            headers: {
-              Accept: 'application/vnd.api+json',
-              Authorization: `Bearer ${config.apiKey}`,
-            },
-          }
-        );
+        const response = await fetch(`${config.apiUrl}/subscriptions/${subscriptionId}`, {
+          headers: {
+            Accept: 'application/vnd.api+json',
+            Authorization: `Bearer ${config.apiKey}`,
+          },
+        });
 
         if (response.ok) {
           const data = await response.json();
           const subscription = data.data;
-          
+
           console.log('[verify-payment] Found subscription in Lemon Squeezy:', {
             id: subscription.id,
             status: subscription.attributes.status,
@@ -83,7 +80,7 @@ export async function POST(req: NextRequest) {
 
             if (!updateError) {
               console.log('[verify-payment] Successfully updated subscription');
-              
+
               paymentLogger.logSubscriptionEvent({
                 type: 'subscription_verified',
                 userId: tenantId,
@@ -123,15 +120,15 @@ export async function POST(req: NextRequest) {
     // Payment not yet processed
     return NextResponse.json({
       success: false,
-      message: 'Payment verification pending. Please wait for confirmation email or try again in a few moments.',
+      message:
+        'Payment verification pending. Please wait for confirmation email or try again in a few moments.',
     });
-
   } catch (error) {
     console.error('[verify-payment] Unexpected error:', error);
     paymentLogger.logSystemError(error as Error, 'verify_payment');
-    
+
     return NextResponse.json(
-      { 
+      {
         error: 'internal_error',
         message: 'An error occurred during verification',
       },

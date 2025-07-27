@@ -10,7 +10,7 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
 async function main() {
   // Get subscription ID from command line arguments
   const subscriptionId = process.argv[2];
-  
+
   if (!subscriptionId) {
     console.error('❌ Error: Please provide a subscription ID');
     console.error('Usage: npm run diagnose:subscription <subscription_id>');
@@ -18,12 +18,16 @@ async function main() {
   }
 
   // Validate environment variables
-  const requiredEnvVars = ['LEMONSQUEEZY_API_KEY', 'NEXT_PUBLIC_SUPABASE_URL', 'SUPABASE_SERVICE_KEY'];
-  const missingVars = requiredEnvVars.filter(v => !process.env[v]);
-  
+  const requiredEnvVars = [
+    'LEMONSQUEEZY_API_KEY',
+    'NEXT_PUBLIC_SUPABASE_URL',
+    'SUPABASE_SERVICE_KEY',
+  ];
+  const missingVars = requiredEnvVars.filter((v) => !process.env[v]);
+
   if (missingVars.length > 0) {
     console.error('❌ Missing required environment variables:');
-    missingVars.forEach(v => console.error(`  - ${v}`));
+    missingVars.forEach((v) => console.error(`  - ${v}`));
     console.error('\nPlease ensure these are set in your .env.local file');
     process.exit(1);
   }

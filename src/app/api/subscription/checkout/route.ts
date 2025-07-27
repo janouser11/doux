@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     // Verify user is authenticated using NextAuth
     const session = await getServerSession(authOptions);
     const authenticatedSession = requireAuthentication(session);
-    
+
     const userId = authenticatedSession.user.id;
     const userEmail = authenticatedSession.user.email;
 
@@ -31,13 +31,13 @@ export async function POST(req: NextRequest) {
     }
 
     const config = getLemonSqueezyConfig();
-    
+
     // Create checkout using LemonSqueezy API v1
     // Include {order_id} placeholder in redirect URL for order verification
-    const redirectUrlWithOrderId = returnUrl.includes('?') 
+    const redirectUrlWithOrderId = returnUrl.includes('?')
       ? `${returnUrl}&order_id={order_id}`
       : `${returnUrl}?order_id={order_id}`;
-    
+
     const checkoutData = {
       data: {
         type: 'checkouts',
@@ -110,7 +110,7 @@ export async function POST(req: NextRequest) {
       checkoutUrl,
       checkoutId,
       userId,
-      userEmail
+      userEmail,
     });
 
     // Debug: Log exact data being stored
@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
       user_id: userId,
       checkout_id: checkoutId,
       checkout_created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
+      updated_at: new Date().toISOString(),
     };
 
     console.log('[subscription-checkout] Attempting to store checkout_id in database:');
@@ -130,7 +130,7 @@ export async function POST(req: NextRequest) {
     const { data: upsertResult, error: upsertError } = await supabase
       .from('user_credits')
       .upsert(storageData, {
-        onConflict: 'user_id'
+        onConflict: 'user_id',
       })
       .select();
 
@@ -140,7 +140,7 @@ export async function POST(req: NextRequest) {
         code: upsertError.code,
         message: upsertError.message,
         details: upsertError.details,
-        hint: upsertError.hint
+        hint: upsertError.hint,
       });
     } else {
       console.log('[subscription-checkout] ✅ SUCCESS: Checkout_id stored in database');

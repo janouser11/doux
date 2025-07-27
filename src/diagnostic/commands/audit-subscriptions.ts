@@ -14,12 +14,12 @@ async function main() {
 
   try {
     const report = await auditSubscriptions();
-    
+
     // Pretty print the report
     console.log('\n📊 Audit Report');
     console.log('==============');
     console.log(JSON.stringify(report, null, 2));
-    
+
     // Summary
     console.log('\n📈 Summary:');
     console.log(`  - Local subscriptions: ${report.local_subscriptions}`);
@@ -31,7 +31,7 @@ async function main() {
     // List orphaned records
     if (report.orphaned_details.length > 0) {
       console.log('\n⚠️  Orphaned Records:');
-      report.orphaned_details.forEach(record => {
+      report.orphaned_details.forEach((record) => {
         console.log(`  - ${record.id} (${record.reason})`);
       });
     }
@@ -39,7 +39,7 @@ async function main() {
     // Recommendations
     if (report.recommendations.length > 0) {
       console.log('\n💡 Recommendations:');
-      report.recommendations.forEach(rec => {
+      report.recommendations.forEach((rec) => {
         console.log(`  - ${rec}`);
       });
     }
