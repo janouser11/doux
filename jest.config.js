@@ -38,10 +38,11 @@ const customJestConfig = {
     '^next/server$': '<rootDir>/tests/fixtures/mocks/next-server-mock.js',
     '^next-auth$': '<rootDir>/tests/fixtures/mocks/next-auth-mock.js',
     '^next-auth/(.*)$': '<rootDir>/tests/fixtures/mocks/next-auth-mock.js',
-    '^@anthropic-ai/sdk$': '<rootDir>/tests/fixtures/mocks/anthropic-mock.js'
+    '^@anthropic-ai/sdk$': '<rootDir>/tests/fixtures/mocks/anthropic-mock.js',
+    '^isows$': '<rootDir>/tests/fixtures/mocks/isows-mock.js'
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(@anthropic-ai|jose|openid-client|oidc-token-hash|@panva|next-auth|@next|uuid)/)'
+    'node_modules/(?!(@anthropic-ai|jose|openid-client|oidc-token-hash|@panva|next-auth|@next|uuid|isows)/)'
   ],
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
   globals: {
