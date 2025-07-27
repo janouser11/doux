@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSessionFromCookie } from '@/lib/auth';
+import { getServerSession } from 'next-auth';
+import { authOptions, requireAuthentication } from '@/lib/auth-nextauth';
 import { createClient } from '@supabase/supabase-js';
 import { getCustomerPortalUrl } from '@/lib/lemonsqueezy';
 
@@ -16,13 +17,18 @@ const supabase = createClient(
 
 export async function POST(req: NextRequest) {
   try {
-    // Verify user is authenticated
-    const session = await getSessionFromCookie();
-    if (!session || !session.authenticated) {
+    // Get session from NextAuth
+    const session = await getServerSession(authOptions);
+    
+    // Check authentication
+    let authenticatedSession;
+    try {
+      authenticatedSession = requireAuthentication(session);
+    } catch (error) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-
-    const userId = session.userId || null;
+    
+    const userId = authenticatedSession.user.tenant_id;
 
     // Get user's subscription
     const { data: subscription, error } = await supabase

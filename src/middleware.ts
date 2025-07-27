@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
+import { checkRateLimit } from '@/lib/auth';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -68,6 +69,7 @@ export async function middleware(request: NextRequest) {
       'https://*.googleusercontent.com',
       'https://www.google-analytics.com',
       'https://www.googletagmanager.com',
+      'https://api.lemonsqueezy.com',
     ],
   };
 
@@ -81,7 +83,7 @@ export async function middleware(request: NextRequest) {
   console.log('CSP header set in middleware:', response.headers.get('Content-Security-Policy'));
 
   // Public routes that don't require authentication
-  const publicPaths = ['/auth/signin', '/auth/error', '/api/auth'];
+  const publicPaths = ['/auth/signin', '/auth/error', '/api/auth', '/api/webhooks'];
 
   // Check if this is a public path
   const isPublicPath = publicPaths.some((path) => pathname.startsWith(path));
@@ -102,6 +104,57 @@ export async function middleware(request: NextRequest) {
     req: request,
     secret: process.env.NEXTAUTH_SECRET,
   });
+
+  // Apply rate limiting for billing endpoints
+  if (pathname.startsWith('/api/billing/')) {
+    const clientIP = request.headers.get('x-forwarded-for') || 
+                    request.headers.get('x-real-ip') || 
+                    'unknown';
+    
+    // Different rate limits for different billing endpoints
+    let maxRequests = 100; // default
+    let windowMs = 60000; // 1 minute
+    
+    if (pathname === '/api/billing/checkout') {
+      maxRequests = 5;
+      windowMs = 60 * 60 * 1000; // 1 hour
+    } else if (pathname === '/api/billing/cancel') {
+      maxRequests = 5;
+      windowMs = 24 * 60 * 60 * 1000; // 1 day
+    } else if (pathname === '/api/billing/verify-checkout') {
+      maxRequests = 10;
+      windowMs = 5 * 60 * 1000; // 5 minutes (allow retries)
+    } else if (pathname === '/api/billing/status') {
+      maxRequests = 60;
+      windowMs = 60000; // 1 minute
+    }
+    
+    const rateLimitResult = checkRateLimit(
+      `billing:${pathname}:${clientIP}`,
+      maxRequests,
+      windowMs
+    );
+    
+    if (!rateLimitResult.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.' },
+        { 
+          status: 429,
+          headers: {
+            'Retry-After': Math.ceil((rateLimitResult.resetTime - Date.now()) / 1000).toString(),
+            'X-RateLimit-Limit': maxRequests.toString(),
+            'X-RateLimit-Remaining': '0',
+            'X-RateLimit-Reset': new Date(rateLimitResult.resetTime).toISOString()
+          }
+        }
+      );
+    }
+    
+    // Add rate limit headers to response
+    response.headers.set('X-RateLimit-Limit', maxRequests.toString());
+    response.headers.set('X-RateLimit-Remaining', rateLimitResult.remaining.toString());
+    response.headers.set('X-RateLimit-Reset', new Date(rateLimitResult.resetTime).toISOString());
+  }
 
   // If no token and trying to access protected route, redirect to sign in
   if (!token) {

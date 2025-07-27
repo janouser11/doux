@@ -158,7 +158,11 @@ export async function GET(req: NextRequest) {
     }
 
     // 4. Diagnosis and recommendations
-    const diagnosis = {
+    const diagnosis: {
+      issues: string[];
+      recommendations: string[];
+      multipleSubscriptionWarning?: string;
+    } = {
       issues: [],
       recommendations: [],
     };

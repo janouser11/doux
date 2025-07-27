@@ -23,7 +23,7 @@ export function CreditProvider({ children }: { children: React.ReactNode }) {
     );
 
     return () => clearInterval(interval);
-  }, [fetchCreditStatus]);
+  }, []); // Only run once on mount
 
   return (
     <>

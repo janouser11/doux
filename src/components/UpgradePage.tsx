@@ -27,7 +27,7 @@ export function UpgradePage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          returnUrl: window.location.origin + '/billing?upgraded=true',
+          returnUrl: window.location.origin + '/api/verify-payment',
         }),
       });
 

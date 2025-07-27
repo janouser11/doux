@@ -12,7 +12,8 @@ export type LogCategory =
   | 'subscription_change'
   | 'webhook_processing'
   | 'payment_failure'
-  | 'system_error';
+  | 'system_error'
+  | 'order_verification';
 
 interface PaymentLog {
   level: LogLevel;
@@ -200,6 +201,15 @@ class PaymentLogger {
     });
   }
 
+  logOrderVerification(order_id: string, metadata?: Record<string, any>): void {
+    this.log({
+      level: 'info',
+      category: 'order_verification',
+      message: `Order verification attempted: ${order_id}`,
+      metadata: { order_id, ...metadata },
+    });
+  }
+
   logSystemError(error: Error | unknown, context: string): void {
     this.log({
       level: 'critical',
@@ -207,6 +217,24 @@ class PaymentLogger {
       message: `System error in ${context}`,
       error,
       metadata: { context },
+    });
+  }
+
+  logSubscriptionEvent(params: {
+    type: string;
+    userId: string | null;
+    email?: string;
+    tier?: string;
+    subscriptionId?: string;
+    source?: string;
+    timestamp?: string;
+  }): void {
+    this.log({
+      level: 'info',
+      category: 'subscription_change',
+      message: `Subscription event: ${params.type}`,
+      user_id: params.userId,
+      metadata: params,
     });
   }
 }

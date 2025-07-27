@@ -15,6 +15,12 @@ interface BeforeInstallPromptEvent extends Event {
 export function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstallPrompt, setShowInstallPrompt] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  // Set client flag after hydration
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     // Listen for service worker ready event
@@ -76,12 +82,17 @@ export function PWAInstallPrompt() {
 
   const handleDismiss = () => {
     setShowInstallPrompt(false);
-    sessionStorage.setItem('pwa-install-dismissed', 'true');
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('pwa-install-dismissed', 'true');
+    }
   };
 
-  // Don't show if dismissed or already installed
-  if (sessionStorage.getItem('pwa-install-dismissed') || localStorage.getItem('pwa-installed')) {
-    return null;
+  // Only check storage after component has mounted on client
+  if (isClient) {
+    // Don't show if dismissed or already installed
+    if (sessionStorage.getItem('pwa-install-dismissed') || localStorage.getItem('pwa-installed')) {
+      return null;
+    }
   }
 
   if (!showInstallPrompt || !deferredPrompt) {

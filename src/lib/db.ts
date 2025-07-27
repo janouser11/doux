@@ -73,19 +73,6 @@ export class TaskService {
       finalTaskCount: 0,
     };
 
-    // Diagnostic logging for production debugging
-    const diagnostics = {
-      view,
-      currentServerTime: new Date().toISOString(),
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      queryLimit: limit,
-      tenantId: tenantId ? tenantId.substring(0, 8) + '...' : 'none',
-      totalTasksInDB: 0,
-      tasksAfterDateFilter: 0,
-      tasksAfterStatusFilter: 0,
-      finalTaskCount: 0,
-    };
-
     let query = supabaseAdmin.from('tasks').select('*', { count: 'exact' });
 
     // Add tenant isolation if tenantId provided

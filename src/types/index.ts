@@ -112,3 +112,43 @@ export interface SummaryStats {
   };
   productivity_score: number;
 }
+
+// Subscription types
+export type SubscriptionStatus = 'free' | 'active' | 'cancelled' | 'expired' | 'past_due';
+
+export interface Subscription {
+  id: number;
+  user_id: string;
+  lemon_squeezy_subscription_id?: string | null;
+  checkout_id?: string | null;
+  status: SubscriptionStatus;
+  customer_portal_url?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BillingStatusResponse {
+  status: SubscriptionStatus;
+  subscriptionId?: string | null;
+  customerPortalUrl?: string | null;
+  canCancel: boolean;
+  creditsUsed?: number;
+  dailyLimit?: number;
+  creditsRemaining?: number;
+  resetAt?: string;
+}
+
+export interface CheckoutSessionResponse {
+  checkoutUrl: string;
+}
+
+export interface VerifyCheckoutRequest {
+  checkoutId: string;
+}
+
+export interface VerifyCheckoutResponse {
+  success: boolean;
+  subscriptionId?: string;
+  status: 'active' | 'failed' | 'pending';
+  message: string;
+}
