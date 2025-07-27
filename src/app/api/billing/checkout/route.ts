@@ -12,29 +12,40 @@ const supabase = createClient(
 
 export async function POST(request: NextRequest) {
   try {
-    // For single-user mode, we'll use null as the user_id
-    // In multi-tenant mode, this would use session.user.tenant_id
-    const userId = null;
-    
+    // Get the actual user session
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.tenant_id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const userId = session.user.tenant_id;
+
     // Check if user already has a subscription
     const { data: userCredit } = await supabase
       .from('user_credits')
       .select('subscription_tier, subscription_status')
-      .is('user_id', null)
+      .eq('user_id', userId)
       .single();
-    
-    if (userCredit && userCredit.subscription_tier === 'pro' && userCredit.subscription_status === 'active') {
-      return NextResponse.json({ 
-        error: 'User already has an active subscription' 
-      }, { status: 400 });
+
+    if (
+      userCredit &&
+      userCredit.subscription_tier === 'pro' &&
+      userCredit.subscription_status === 'active'
+    ) {
+      return NextResponse.json(
+        {
+          error: 'User already has an active subscription',
+        },
+        { status: 400 }
+      );
     }
-    
+
     const config = getLemonSqueezyConfig();
-    
+
     // Create checkout using LemonSqueezy API v1
     // Redirect to billing success page after payment
     const baseRedirectUrl = `${process.env.NEXTAUTH_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/billing/success`;
-    
+
     const checkoutData = {
       data: {
         type: 'checkouts',
@@ -44,9 +55,9 @@ export async function POST(request: NextRequest) {
           },
           checkout_data: {
             custom: {
-              user_id: userId || 'single-user', // Pass user_id for webhook identification
+              user_id: userId, // Pass user_id for webhook identification
               app_environment: process.env.NODE_ENV,
-            }
+            },
           },
           test_mode: config.isTestMode,
         },
@@ -116,11 +127,10 @@ export async function POST(request: NextRequest) {
 
     // Return checkout URL - webhooks will handle payment confirmation
     const checkoutResponse: CheckoutSessionResponse = {
-      checkoutUrl: checkoutUrl
+      checkoutUrl: checkoutUrl,
     };
-    
+
     return NextResponse.json(checkoutResponse);
-    
   } catch (error) {
     console.error('Error in checkout endpoint:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

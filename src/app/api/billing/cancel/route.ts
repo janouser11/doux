@@ -29,11 +29,10 @@ export async function POST(request: NextRequest) {
     const tenantId = session.user.tenant_id;
 
     // Get user's subscription from user_credits table
-    // Using null for single-user mode (same as billing status endpoint)
     const { data: userCredit, error } = await supabase
       .from('user_credits')
       .select('*')
-      .is('user_id', null)
+      .eq('user_id', tenantId)
       .single();
 
     if (error || !userCredit) {
@@ -69,13 +68,15 @@ export async function POST(request: NextRequest) {
     }
 
     // Update database immediately (no webhook needed)
+    // Keep Pro benefits until the subscription actually expires
     const { error: updateError } = await supabase
       .from('user_credits')
       .update({
         subscription_status: 'cancelled',
+        // Keep Pro tier and limits - will be downgraded by webhook when subscription expires
         updated_at: new Date().toISOString(),
       })
-      .is('user_id', null);
+      .eq('user_id', tenantId);
 
     if (updateError) {
       console.error('Failed to update subscription status:', updateError);

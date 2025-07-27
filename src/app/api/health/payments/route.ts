@@ -61,9 +61,9 @@ export async function GET(req: NextRequest) {
 
     // 3. Check credit system functioning
     try {
-      // Test the credit check function
+      // Test the credit check function with admin's tenant_id
       const { data, error } = await supabaseAdmin.rpc('can_use_ai_operation', {
-        p_user_id: null,
+        p_user_id: session.user.tenant_id,
       });
 
       healthStatus.credits = !error && data !== null;

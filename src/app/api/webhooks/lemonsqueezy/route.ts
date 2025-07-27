@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { supabaseAdmin } from '@/lib/supabase';
+import { getCustomerPortalUrl } from '@/lib/lemonsqueezy';
 
 // Event types we handle
 type WebhookEventType =
@@ -91,13 +92,12 @@ export async function POST(request: NextRequest) {
     console.log('Full payload:', JSON.stringify(payload, null, 2));
 
     // Extract user_id from custom data
-    let userId = customData?.user_id;
+    const userId = customData?.user_id;
 
-    // Handle single-user mode
-    if (!userId || userId === 'single-user') {
-      // For single-user mode, we'll need to get the single user
-      // This is a simplified approach - you may want to adjust based on your needs
-      userId = undefined;
+    // Validate userId exists
+    if (!userId) {
+      console.error('No user_id found in webhook custom data');
+      return NextResponse.json({ error: 'Missing user_id in custom data' }, { status: 400 });
     }
 
     // Log webhook event
@@ -115,20 +115,23 @@ export async function POST(request: NextRequest) {
     switch (eventType) {
       case 'order_created':
       case 'subscription_created':
-        await handleNewPurchase(payload, userId || null);
+        await handleNewPurchase(payload, userId);
         break;
 
       case 'subscription_payment_success':
-        await handleRenewal(payload, userId || null);
+        await handleRenewal(payload, userId);
         break;
 
       case 'subscription_updated':
-        await handleSubscriptionUpdate(payload, userId || null);
+        await handleSubscriptionUpdate(payload, userId);
         break;
 
       case 'subscription_cancelled':
+        await handleCancellation(payload, userId);
+        break;
+
       case 'subscription_expired':
-        await handleCancellation(payload, userId || null);
+        await handleExpiration(payload, userId);
         break;
 
       default:
@@ -146,11 +149,18 @@ export async function POST(request: NextRequest) {
   }
 }
 
-async function handleNewPurchase(payload: WebhookPayload, userId: string | null) {
+async function handleNewPurchase(payload: WebhookPayload, userId: string) {
   const { data } = payload;
   const attributes = data.attributes;
 
-  const updateData = {
+  // Fetch customer portal URL if we have a customer ID
+  let customerPortalUrl = null;
+  if (attributes.customer_id) {
+    customerPortalUrl = await getCustomerPortalUrl(attributes.customer_id.toString());
+    console.log('Fetched customer portal URL:', customerPortalUrl);
+  }
+
+  const updateData: any = {
     subscription_tier: 'pro',
     daily_limit: 100,
     subscription_status: 'active',
@@ -160,41 +170,31 @@ async function handleNewPurchase(payload: WebhookPayload, userId: string | null)
     updated_at: new Date().toISOString(),
   };
 
-  // Update user_credits table
-  if (userId) {
-    const { error } = await supabaseAdmin
-      .from('user_credits')
-      .update(updateData)
-      .eq('user_id', userId);
-
-    if (error) {
-      console.error('Error updating user credits:', error);
-      throw error;
-    }
-  } else {
-    // Single-user mode - update the single record
-    const { error } = await supabaseAdmin
-      .from('user_credits')
-      .update(updateData)
-      .is('user_id', null);
-
-    if (error) {
-      console.error('Error updating single user credits:', error);
-      throw error;
-    }
+  // Add customer portal URL if we got one
+  if (customerPortalUrl) {
+    updateData.customer_portal_url = customerPortalUrl;
   }
 
-  console.log(
-    `Successfully processed ${payload.meta.event_name} for user ${userId || 'single-user'}`
-  );
+  // Update user_credits table
+  const { error } = await supabaseAdmin
+    .from('user_credits')
+    .update(updateData)
+    .eq('user_id', userId);
+
+  if (error) {
+    console.error('Error updating user credits:', error);
+    throw error;
+  }
+
+  console.log(`Successfully processed ${payload.meta.event_name} for user ${userId}`);
 }
 
-async function handleRenewal(payload: WebhookPayload, userId: string | null) {
+async function handleRenewal(payload: WebhookPayload, userId: string) {
   // Similar to new purchase, ensures subscription stays active
   await handleNewPurchase(payload, userId);
 }
 
-async function handleSubscriptionUpdate(payload: WebhookPayload, userId: string | null) {
+async function handleSubscriptionUpdate(payload: WebhookPayload, userId: string) {
   const { data } = payload;
   const status = data.attributes.status;
 
@@ -204,59 +204,57 @@ async function handleSubscriptionUpdate(payload: WebhookPayload, userId: string 
     updated_at: new Date().toISOString(),
   };
 
-  if (userId) {
-    const { error } = await supabaseAdmin
-      .from('user_credits')
-      .update(updateData)
-      .eq('user_id', userId);
+  const { error } = await supabaseAdmin
+    .from('user_credits')
+    .update(updateData)
+    .eq('user_id', userId);
 
-    if (error) {
-      console.error('Error updating subscription status:', error);
-      throw error;
-    }
-  } else {
-    const { error } = await supabaseAdmin
-      .from('user_credits')
-      .update(updateData)
-      .is('user_id', null);
-
-    if (error) {
-      console.error('Error updating single user subscription status:', error);
-      throw error;
-    }
+  if (error) {
+    console.error('Error updating subscription status:', error);
+    throw error;
   }
 }
 
-async function handleCancellation(payload: WebhookPayload, userId: string | null) {
+async function handleCancellation(payload: WebhookPayload, userId: string) {
+  // When cancelled, just update status but keep Pro benefits until expiration
   const updateData = {
-    subscription_tier: 'free',
-    daily_limit: 10,
     subscription_status: 'cancelled',
     last_webhook_event: payload.meta.event_name,
     updated_at: new Date().toISOString(),
   };
 
-  if (userId) {
-    const { error } = await supabaseAdmin
-      .from('user_credits')
-      .update(updateData)
-      .eq('user_id', userId);
+  const { error } = await supabaseAdmin
+    .from('user_credits')
+    .update(updateData)
+    .eq('user_id', userId);
 
-    if (error) {
-      console.error('Error cancelling subscription:', error);
-      throw error;
-    }
-  } else {
-    const { error } = await supabaseAdmin
-      .from('user_credits')
-      .update(updateData)
-      .is('user_id', null);
-
-    if (error) {
-      console.error('Error cancelling single user subscription:', error);
-      throw error;
-    }
+  if (error) {
+    console.error('Error updating cancelled subscription:', error);
+    throw error;
   }
 
-  console.log(`Subscription cancelled for user ${userId || 'single-user'}`);
+  console.log(`Subscription cancelled for user ${userId} - retains Pro access until expiration`);
+}
+
+async function handleExpiration(payload: WebhookPayload, userId: string) {
+  // When expired, downgrade to free tier
+  const updateData = {
+    subscription_tier: 'free',
+    daily_limit: 10,
+    subscription_status: 'expired',
+    last_webhook_event: payload.meta.event_name,
+    updated_at: new Date().toISOString(),
+  };
+
+  const { error } = await supabaseAdmin
+    .from('user_credits')
+    .update(updateData)
+    .eq('user_id', userId);
+
+  if (error) {
+    console.error('Error expiring subscription:', error);
+    throw error;
+  }
+
+  console.log(`Subscription expired for user ${userId} - downgraded to free tier`);
 }

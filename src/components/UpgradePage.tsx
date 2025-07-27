@@ -23,12 +23,10 @@ export function UpgradePage() {
   const handleUpgrade = async () => {
     setLoading(true);
     try {
-      const response = await fetch('/api/subscription/checkout', {
+      const response = await fetch('/api/billing/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          returnUrl: window.location.origin + '/api/verify-payment',
-        }),
+        body: JSON.stringify({}),
       });
 
       if (response.ok) {

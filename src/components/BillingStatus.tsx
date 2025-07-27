@@ -25,6 +25,15 @@ export function BillingStatus() {
         throw new Error(errorData.error || 'Failed to fetch billing status');
       }
       const data = await response.json();
+
+      // Debug logging
+      console.log('BillingStatus API Response:', data);
+      console.log('status:', data.status);
+      console.log('canCancel:', data.canCancel);
+      console.log('customerPortalUrl:', data.customerPortalUrl);
+      console.log('subscriptionId:', data.subscriptionId);
+      console.log('Full response object:', JSON.stringify(data, null, 2));
+
       setStatus(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
