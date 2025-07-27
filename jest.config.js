@@ -47,7 +47,8 @@ const customJestConfig = {
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
   globals: {
     'ts-jest': {
-      useESM: true
+      useESM: true,
+      tsconfig: 'tsconfig.test.json'
     }
   }
 }
