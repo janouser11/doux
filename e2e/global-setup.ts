@@ -12,7 +12,7 @@ async function globalSetup(config: FullConfig) {
     return;
   }
 
-  const baseURL = config.use?.baseURL || 'http://localhost:3001';
+  const baseURL = (config as any).use?.baseURL || 'http://localhost:3001';
   
   // Create a test tenant ID that will be used for all tests
   const testTenantId = `test-tenant-${randomUUID()}`;
