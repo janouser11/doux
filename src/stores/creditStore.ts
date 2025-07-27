@@ -34,19 +34,32 @@ export const useCreditStore = create<CreditStore>()(
       fetchCreditStatus: async () => {
         set({ loading: true, error: null });
         try {
-          const response = await fetch('/api/user/credits');
+          const response = await fetch('/api/billing/status');
           console.log('Credit API response:', response.status);
           if (response.ok) {
             const data = await response.json();
             console.log('Credit status data:', data);
-            set({ creditStatus: data, loading: false });
+
+            // Transform billing status response to credit status format
+            // Check daily limit to determine tier (100 = pro, 10 = free)
+            // This handles cancelled subscriptions that still have pro benefits
+            const creditStatus = {
+              credits_used: data.creditsUsed || 0,
+              daily_limit: data.dailyLimit || 10,
+              subscription_tier: data.dailyLimit === 100 ? 'pro' : 'free',
+              reset_at: data.resetAt,
+              can_use_ai: (data.creditsRemaining || 0) > 0,
+              remaining: data.creditsRemaining || 0,
+            };
+
+            set({ creditStatus, loading: false });
 
             // Check if we should show upgrade prompt
             // Don't show on upgrade or billing pages
             const pathname = window.location.pathname;
             if (
-              !data.can_use_ai &&
-              data.subscription_tier === 'free' &&
+              !creditStatus.can_use_ai &&
+              creditStatus.subscription_tier === 'free' &&
               pathname !== '/upgrade' &&
               pathname !== '/billing'
             ) {

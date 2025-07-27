@@ -1,143 +1,262 @@
 import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
-import { paymentLogger } from '@/lib/payment-logger';
-import { webhookQueue } from '@/lib/webhook-queue';
+import { createHmac, timingSafeEqual } from 'crypto';
+import { supabaseAdmin } from '@/lib/supabase';
 
-// Webhook event types we handle
-const HANDLED_EVENTS = [
-  'subscription_created',
-  'subscription_updated',
-  'subscription_cancelled',
-  'subscription_resumed',
-  'subscription_expired',
-  'subscription_payment_success',
-  'subscription_payment_failed',
-] as const;
+// Event types we handle
+type WebhookEventType =
+  | 'order_created'
+  | 'subscription_created'
+  | 'subscription_payment_success'
+  | 'subscription_updated'
+  | 'subscription_cancelled'
+  | 'subscription_expired';
 
-type WebhookEvent = (typeof HANDLED_EVENTS)[number];
-
-interface LemonSqueezyWebhookPayload {
+interface WebhookPayload {
   meta: {
-    event_name: WebhookEvent;
-    webhook_id: string;
-    test_mode: boolean;
+    event_name: WebhookEventType;
+    custom_data?: {
+      user_id?: string;
+    };
   };
   data: {
-    type: string;
     id: string;
     attributes: {
-      store_id: number;
-      customer_id: number;
-      order_id: number;
-      product_id: number;
-      variant_id: number;
-      product_name: string;
-      variant_name: string;
-      user_email: string;
-      user_name: string;
-      status: 'on_trial' | 'active' | 'paused' | 'past_due' | 'unpaid' | 'cancelled' | 'expired';
-      status_formatted: string;
-      card_brand: string;
-      card_last_four: string;
-      pause: null | any;
-      cancelled: boolean;
-      trial_ends_at: string | null;
-      billing_anchor: number;
-      first_subscription_item: {
-        id: number;
-        subscription_id: number;
-        price_id: number;
-        quantity: number;
-        created_at: string;
-        updated_at: string;
-      };
-      urls: {
-        update_payment_method: string;
-        customer_portal: string;
-      };
-      renews_at: string | null;
-      ends_at: string | null;
-      created_at: string;
-      updated_at: string;
-      test_mode: boolean;
+      status?: string;
+      customer_id?: number;
+      identifier?: string;
+      user_email?: string;
+      variant_id?: number;
+      order_id?: number;
+      subscription_id?: string;
     };
   };
 }
 
-// Verify webhook signature
-function verifyWebhookSignature(payload: string, signature: string, secret: string): boolean {
-  const hmac = crypto.createHmac('sha256', secret);
-  const digest = hmac.update(payload).digest('hex');
-  return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(digest));
-}
+export async function POST(request: NextRequest) {
+  console.log('🪝 WEBHOOK RECEIVED!');
+  console.log('Headers:', Object.fromEntries(request.headers.entries()));
+  console.log('URL:', request.url);
 
-// Queue statistics endpoint (for monitoring)
-export async function GET(req: NextRequest) {
-  // This endpoint can be used to monitor webhook queue health
-  const stats = webhookQueue.getStats();
-
-  return NextResponse.json({
-    queue: stats,
-    timestamp: new Date().toISOString(),
-  });
-}
-
-export async function POST(req: NextRequest) {
   try {
-    // Get the raw body for signature verification
-    const rawBody = await req.text();
-
-    // Get signature from headers
-    const signature = req.headers.get('x-signature');
-    if (!signature) {
-      console.error('Webhook error: No signature provided');
-      return NextResponse.json({ error: 'No signature provided' }, { status: 401 });
-    }
+    // Get raw body text for signature verification
+    const rawBody = await request.text();
+    console.log('Raw body length:', rawBody.length);
+    console.log('Raw body preview:', rawBody.substring(0, 200));
 
     // Verify webhook signature
+    const signature = request.headers.get('X-Signature');
     const secret = process.env.LEMONSQUEEZY_WEBHOOK_SECRET;
-    if (!secret) {
-      console.error('Webhook error: No webhook secret configured');
-      return NextResponse.json({ error: 'Webhook secret not configured' }, { status: 500 });
+    console.log('Signature present:', !!signature);
+    console.log('Secret configured:', !!secret);
+
+    if (!signature || !secret) {
+      console.error('Missing signature or webhook secret');
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const isValid = verifyWebhookSignature(rawBody, signature, secret);
-    if (!isValid) {
-      console.error('Webhook error: Invalid signature');
+    // Create HMAC with hex encoding
+    const hmac = createHmac('sha256', secret);
+    hmac.update(rawBody);
+    const digest = Buffer.from(hmac.digest('hex'), 'utf8');
+
+    // Convert signature to buffer
+    const signatureBuffer = Buffer.from(signature, 'utf8');
+
+    console.log('Signature verification debug:');
+    console.log('Digest length:', digest.length);
+    console.log('Signature length:', signatureBuffer.length);
+    console.log('Digest (first 20 chars):', digest.toString('utf8').substring(0, 20));
+    console.log('Signature (first 20 chars):', signature.substring(0, 20));
+
+    // Check if buffers are same length before comparison
+    if (digest.length !== signatureBuffer.length) {
+      console.error('Invalid webhook signature - length mismatch');
       return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
     }
 
-    // Parse the webhook payload
-    const payload = JSON.parse(rawBody) as LemonSqueezyWebhookPayload;
-    const { meta, data } = payload;
-
-    // Check if this is a handled event
-    if (!HANDLED_EVENTS.includes(meta.event_name)) {
-      console.log(`Unhandled webhook event: ${meta.event_name}`);
-      return NextResponse.json({ message: 'Event not handled' });
+    // Use timing-safe comparison
+    if (!timingSafeEqual(digest, signatureBuffer)) {
+      console.error('Invalid webhook signature');
+      return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
     }
 
-    // Log webhook receipt
-    paymentLogger.logWebhookReceived(meta.event_name, data.id);
+    // Parse JSON payload after signature verification
+    const payload: WebhookPayload = JSON.parse(rawBody);
+    const eventType = payload.meta.event_name;
+    const customData = payload.meta.custom_data;
 
-    // Queue webhook for processing with deduplication
-    const queued = await webhookQueue.enqueue(data.id, meta.event_name, payload);
+    console.log('✅ SIGNATURE VERIFIED!');
+    console.log('Event type:', eventType);
+    console.log('Custom data:', customData);
+    console.log('Full payload:', JSON.stringify(payload, null, 2));
 
-    if (!queued) {
-      // Already processed or in queue
-      return NextResponse.json({
-        message: 'Webhook already processed or queued',
-        event: meta.event_name,
-        duplicate: true,
-      });
+    // Extract user_id from custom data
+    let userId = customData?.user_id;
+
+    // Handle single-user mode
+    if (!userId || userId === 'single-user') {
+      // For single-user mode, we'll need to get the single user
+      // This is a simplified approach - you may want to adjust based on your needs
+      userId = null;
     }
 
-    return NextResponse.json({
-      message: 'Webhook processed successfully',
-      event: meta.event_name,
+    // Log webhook event
+    const { error: logError } = await supabaseAdmin.from('subscription_events').insert({
+      event_type: eventType,
+      event_data: payload,
+      processed_at: new Date().toISOString(),
     });
+
+    if (logError) {
+      console.error('Error logging webhook event:', logError);
+    }
+
+    // Process event based on type
+    switch (eventType) {
+      case 'order_created':
+      case 'subscription_created':
+        await handleNewPurchase(payload, userId);
+        break;
+
+      case 'subscription_payment_success':
+        await handleRenewal(payload, userId);
+        break;
+
+      case 'subscription_updated':
+        await handleSubscriptionUpdate(payload, userId);
+        break;
+
+      case 'subscription_cancelled':
+      case 'subscription_expired':
+        await handleCancellation(payload, userId);
+        break;
+
+      default:
+        console.log(`Unhandled event type: ${eventType}`);
+    }
+
+    return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
-    paymentLogger.logSystemError(error, 'webhook_processing');
+    console.error('❌ WEBHOOK ERROR:', error);
+    console.error('Error details:', {
+      message: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined,
+    });
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
+}
+
+async function handleNewPurchase(payload: WebhookPayload, userId: string | null) {
+  const { data } = payload;
+  const attributes = data.attributes;
+
+  const updateData = {
+    subscription_tier: 'pro',
+    daily_limit: 100,
+    subscription_status: 'active',
+    subscription_id: attributes.subscription_id || data.id,
+    customer_id: attributes.customer_id?.toString() || null,
+    last_webhook_event: payload.meta.event_name,
+    updated_at: new Date().toISOString(),
+  };
+
+  // Update user_credits table
+  if (userId) {
+    const { error } = await supabaseAdmin
+      .from('user_credits')
+      .update(updateData)
+      .eq('user_id', userId);
+
+    if (error) {
+      console.error('Error updating user credits:', error);
+      throw error;
+    }
+  } else {
+    // Single-user mode - update the single record
+    const { error } = await supabaseAdmin
+      .from('user_credits')
+      .update(updateData)
+      .is('user_id', null);
+
+    if (error) {
+      console.error('Error updating single user credits:', error);
+      throw error;
+    }
+  }
+
+  console.log(
+    `Successfully processed ${payload.meta.event_name} for user ${userId || 'single-user'}`
+  );
+}
+
+async function handleRenewal(payload: WebhookPayload, userId: string | null) {
+  // Similar to new purchase, ensures subscription stays active
+  await handleNewPurchase(payload, userId);
+}
+
+async function handleSubscriptionUpdate(payload: WebhookPayload, userId: string | null) {
+  const { data } = payload;
+  const status = data.attributes.status;
+
+  const updateData = {
+    subscription_status: status || 'active',
+    last_webhook_event: payload.meta.event_name,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (userId) {
+    const { error } = await supabaseAdmin
+      .from('user_credits')
+      .update(updateData)
+      .eq('user_id', userId);
+
+    if (error) {
+      console.error('Error updating subscription status:', error);
+      throw error;
+    }
+  } else {
+    const { error } = await supabaseAdmin
+      .from('user_credits')
+      .update(updateData)
+      .is('user_id', null);
+
+    if (error) {
+      console.error('Error updating single user subscription status:', error);
+      throw error;
+    }
+  }
+}
+
+async function handleCancellation(payload: WebhookPayload, userId: string | null) {
+  const updateData = {
+    subscription_tier: 'free',
+    daily_limit: 10,
+    subscription_status: 'cancelled',
+    last_webhook_event: payload.meta.event_name,
+    updated_at: new Date().toISOString(),
+  };
+
+  if (userId) {
+    const { error } = await supabaseAdmin
+      .from('user_credits')
+      .update(updateData)
+      .eq('user_id', userId);
+
+    if (error) {
+      console.error('Error cancelling subscription:', error);
+      throw error;
+    }
+  } else {
+    const { error } = await supabaseAdmin
+      .from('user_credits')
+      .update(updateData)
+      .is('user_id', null);
+
+    if (error) {
+      console.error('Error cancelling single user subscription:', error);
+      throw error;
+    }
+  }
+
+  console.log(`Subscription cancelled for user ${userId || 'single-user'}`);
 }

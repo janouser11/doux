@@ -1,48 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Zap, TrendingUp } from 'lucide-react';
-
-interface CreditStatus {
-  credits_used: number;
-  daily_limit: number;
-  subscription_tier: 'free' | 'pro';
-  reset_at: string;
-  can_use_ai: boolean;
-  remaining: number;
-}
+import { useCreditStore } from '@/stores/creditStore';
 
 export function CreditIndicator() {
-  const [creditStatus, setCreditStatus] = useState<CreditStatus | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { creditStatus, loading } = useCreditStore();
   const [hovering, setHovering] = useState(false);
-
-  useEffect(() => {
-    fetchCreditStatus();
-
-    // Refresh credit status every 30 seconds when near limit
-    const interval = setInterval(() => {
-      if (creditStatus && creditStatus.remaining <= 3) {
-        fetchCreditStatus();
-      }
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, [creditStatus, creditStatus?.remaining]);
-
-  const fetchCreditStatus = async () => {
-    try {
-      const response = await fetch('/api/user/credits');
-      if (response.ok) {
-        const data = await response.json();
-        setCreditStatus(data);
-      }
-    } catch (error) {
-      console.error('Failed to fetch credit status:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   if (loading || !creditStatus) {
     return (
@@ -94,7 +58,7 @@ export function CreditIndicator() {
 
   return (
     <div className="relative">
-      <button
+      <div
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
         onClick={() => {
@@ -105,20 +69,20 @@ export function CreditIndicator() {
         className={`
           flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all
           ${getBgColor()} ${getColor()}
-          ${creditStatus.subscription_tier === 'free' ? 'hover:scale-105 cursor-pointer' : ''}
+          ${creditStatus.subscription_tier === 'free' ? 'hover:scale-105 cursor-pointer' : 'cursor-default'}
           ${isNearLimit ? 'animate-pulse' : ''}
         `}
       >
         <Zap className="w-4 h-4" />
         <span className="text-sm font-medium">
-          {creditStatus.remaining}/{creditStatus.daily_limit}
+          {creditStatus.credits_used}/{creditStatus.daily_limit}
         </span>
         {creditStatus.subscription_tier === 'pro' && (
           <span className="text-xs font-medium bg-gradient-to-r from-purple-600 to-blue-600 text-white px-1.5 py-0.5 rounded">
             PRO
           </span>
         )}
-      </button>
+      </div>
 
       {/* Tooltip */}
       {hovering && (
@@ -140,13 +104,18 @@ export function CreditIndicator() {
             </div>
 
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              {isAtLimit ? 'Daily limit reached' : `${creditStatus.remaining} operations remaining`}
+              {isAtLimit
+                ? 'Daily limit reached'
+                : `${creditStatus.credits_used} of ${creditStatus.daily_limit} operations used`}
             </p>
 
             <p className="text-xs text-gray-500 dark:text-gray-400">{formatResetTime()}</p>
 
             {creditStatus.subscription_tier === 'free' && (
-              <button className="w-full mt-2 flex items-center justify-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">
+              <button
+                onClick={() => (window.location.href = '/upgrade')}
+                className="w-full mt-2 flex items-center justify-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
+              >
                 <TrendingUp className="w-3 h-3" />
                 Upgrade to Pro for 100 daily operations
               </button>
