@@ -1,6 +1,6 @@
 {
   "name": "doux",
-  "version": "21.1.0-beta.1",
+  "version": "44.0.0-beta.1",
   "private": true,
   "scripts": {
     "dev": "next dev -H 0.0.0.0",
@@ -37,6 +37,11 @@
     "protection:validate": "cd scripts/github-protection && ./validate-rules.sh",
     "protection:report": "cd scripts/github-protection && ./protection-report.sh",
     "protection:update": "cd scripts/github-protection && ./update-checks.sh",
+    "diagnose:subscription": "tsx src/diagnostic/commands/diagnose-subscription.ts",
+    "list:subscriptions": "tsx src/diagnostic/commands/list-subscriptions.ts",
+    "audit:subscriptions": "tsx src/diagnostic/commands/audit-subscriptions.ts",
+    "cleanup:orphaned": "tsx src/diagnostic/commands/cleanup-orphaned.ts",
+    "cleanup:single": "tsx src/diagnostic/commands/cleanup-single.ts",
     "oauth:doctor": "node scripts/oauth-doctor.js",
     "oauth:verify": "node scripts/verify-oauth-deployment.js",
     "oauth:config": "node scripts/oauth-config-generator.js",
@@ -44,7 +49,16 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,json,css}\" --config .prettierrc.json",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,css,md}\" --config .prettierrc.json",
     "prepare": "husky install",
-    "merge-dependabot": "chmod +x scripts/merge-dependabot.sh && ./scripts/merge-dependabot.sh"
+    "merge-dependabot": "chmod +x scripts/merge-dependabot.sh && ./scripts/merge-dependabot.sh",
+    "test:webhooks": "node test-webhook-locally.js",
+    "test:webhooks:enhanced": "node test/webhook-test-enhanced.js",
+    "test:payments:local": "npm run dev:test & sleep 5 && npm run test:webhooks:enhanced && kill $!",
+    "test:payments:setup": "node test/setup-local-payment-test.js",
+    "test:payments:reset": "node test/reset-payment-test-data.js",
+    "webhook:test": "node test-webhook-locally.js",
+    "webhook:simulate": "node test/simulate-payment-flow.js",
+    "ngrok:start": "ngrok http 3000 --subdomain=doux-dev",
+    "ngrok:setup": "node scripts/setup-ngrok.js"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx,js,jsx,json,css}": [
@@ -56,6 +70,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.57.0",
+    "@lemonsqueezy/lemonsqueezy.js": "^2.2.0",
     "@next-auth/supabase-adapter": "^0.2.1",
     "@supabase/supabase-js": "^2.52.0",
     "@tailwindcss/typography": "^0.5.16",

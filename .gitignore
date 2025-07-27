@@ -38,8 +38,16 @@ dev-server.log
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# backups
+/backups/
 # Temporary files
 *-backup-*.json
 *-manifest.json
 staging-backup-*
 production-backup-*
+
+# Test state files
+test/.test-state.json
+.ngrok-config.json
+start-ngrok.sh

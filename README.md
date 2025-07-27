@@ -1,6 +1,26 @@
 # Doux - AI Task Manager
 
-A conversational task manager built with Next.js, Supabase, and Claude AI. Users manage tasks through natural language conversations with Claude.
+A personal task management application powered by Claude AI that allows you to manage your tasks through natural language conversations.
+
+## Features
+
+- **Conversational Interface**: Interact with Claude AI to create, update, and manage tasks using natural language
+- **Smart Task Management**: Automatic priority detection, date parsing, and context awareness
+- **Today View**: Focus on today's tasks with intelligent grouping by priority and due dates
+- **Real-time Updates**: Live updates when tasks change
+- **Secure**: Password-protected with session management
+- **Responsive**: Works great on desktop and mobile devices
+- **Credit System**: Daily AI operation limits with optional Pro subscription for power users
+
+## Tech Stack
+
+- **Frontend**: Next.js 14, TypeScript, Tailwind CSS
+- **Backend**: Next.js API Routes
+- **Database**: Supabase (PostgreSQL)
+- **AI**: Claude AI (Anthropic)
+- **Authentication**: Custom session-based auth
+- **Payments**: LemonSqueezy integration for subscriptions
+- **Deployment**: Vercel (recommended)
 
 ## Quick Start
 
@@ -153,6 +173,21 @@ src/
 
 See `CLAUDE.md` for detailed development guidelines and Claude Code instructions.
 
+## Payment System
+
+Doux includes a credit-based payment system:
+
+- **Free Tier**: 10 AI operations per day
+- **Pro Tier**: 100 AI operations per day ($9.99/month)
+- **Credit Reset**: Daily at midnight UTC
+- **Secure Payments**: Powered by LemonSqueezy
+
+### Payment Documentation
+
+- [User Guide](/docs/PAYMENT_USER_GUIDE.md) - How credits work, upgrading, and managing subscriptions
+- [Developer Guide](/docs/PAYMENT_DEVELOPER_GUIDE.md) - Technical implementation and API reference
+- [Operations Guide](/docs/PAYMENT_OPERATIONS.md) - System monitoring and maintenance procedures
+
 ## License
 
 MIT License
@@ -166,4 +201,8 @@ For issues and questions:
 
 ---
 
+<<<<<<< HEAD
+Built with ❤️ using Claude AI
+=======
 Built with Claude AI
+>>>>>>> origin/main

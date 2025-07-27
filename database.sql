@@ -316,3 +316,36 @@ CREATE POLICY "service_role_full_access" ON daily_usage_metrics
 CREATE POLICY "authenticated_users_read_metrics" ON daily_usage_metrics
     FOR SELECT 
     USING (auth.role() = 'authenticated');
+
+-- Subscriptions table for Lemon Squeezy integration
+CREATE TABLE IF NOT EXISTS subscriptions (
+    id SERIAL PRIMARY KEY,
+    user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE,
+    lemon_squeezy_subscription_id VARCHAR(255) UNIQUE,
+    checkout_id VARCHAR(255) UNIQUE,
+    status VARCHAR(50) NOT NULL DEFAULT 'free' CHECK (status IN ('free', 'active', 'cancelled', 'expired', 'past_due')),
+    customer_portal_url TEXT,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+-- Indexes for subscriptions table
+CREATE INDEX idx_subscriptions_user_id ON subscriptions(user_id);
+CREATE INDEX idx_subscriptions_ls_subscription_id ON subscriptions(lemon_squeezy_subscription_id);
+CREATE INDEX idx_subscriptions_checkout_id ON subscriptions(checkout_id);
+CREATE INDEX idx_subscriptions_status ON subscriptions(status);
+
+-- Enable Row Level Security for subscriptions
+ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
+
+-- RLS Policy: Users can only read their own subscription
+CREATE POLICY "Users can read own subscription" ON subscriptions
+    FOR SELECT USING (auth.uid() = user_id);
+
+-- RLS Policy: Only service role can insert/update/delete
+CREATE POLICY "Service role can manage subscriptions" ON subscriptions
+    FOR ALL USING (auth.role() = 'service_role');
+
+-- Trigger to update the updated_at column for subscriptions
+CREATE TRIGGER update_subscriptions_updated_at BEFORE UPDATE ON subscriptions
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

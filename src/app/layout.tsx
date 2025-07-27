@@ -3,6 +3,7 @@ import Script from 'next/script';
 import './globals.css';
 import AuthSessionProvider from '@/providers/session-provider';
 import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration';
+import { CreditProvider } from '@/components/providers/CreditProvider';
 
 export const metadata: Metadata = {
   title: 'Doux - Personal Task Manager',
@@ -60,7 +61,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Script>
 
         <ServiceWorkerRegistration />
-        <AuthSessionProvider>{children}</AuthSessionProvider>
+        <AuthSessionProvider>
+          <CreditProvider>{children}</CreditProvider>
+        </AuthSessionProvider>
       </body>
     </html>
   );
