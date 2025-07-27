@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { CheckCircle, ArrowRight, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
@@ -8,7 +8,7 @@ import { VerifyCheckoutResponse } from '@/types';
 
 type VerificationStatus = 'verifying' | 'success' | 'error' | 'pending';
 
-export default function BillingSuccessPage() {
+function BillingSuccessContent() {
   const [status, setStatus] = useState<VerificationStatus>('verifying');
   const [message, setMessage] = useState<string>('Verifying your payment...');
   const [subscriptionId, setSubscriptionId] = useState<string | null>(null);
@@ -216,5 +216,27 @@ export default function BillingSuccessPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function BillingSuccessPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
+          <div className="w-full max-w-md space-y-8 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
+              <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight text-gray-900">Loading...</h2>
+              <p className="mt-2 text-sm text-gray-600">Please wait while we load the page...</p>
+            </div>
+          </div>
+        </div>
+      }
+    >
+      <BillingSuccessContent />
+    </Suspense>
   );
 }
