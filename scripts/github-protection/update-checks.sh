@@ -68,8 +68,8 @@ shift
 CHECKS=("$@")
 
 # Validate branch
-if [[ "$BRANCH" != "main" && "$BRANCH" != "dev" ]]; then
-    echo -e "${RED}Error: Only 'main' and 'dev' branches can be updated${NC}"
+if [[ "$BRANCH" != "main" ]]; then
+    echo -e "${RED}Error: Only 'main' branch can be updated${NC}"
     exit 1
 fi
 

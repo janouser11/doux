@@ -32,20 +32,6 @@ gh api repos/$REPO/branches/main/protection \
 
 echo -e "${GREEN}✓ Main branch protection configured${NC}"
 
-# Dev branch protection
-echo "📌 Configuring dev branch protection..."
-gh api repos/$REPO/branches/dev/protection \
-  --method PUT \
-  --field enforce_admins=false \
-  --field required_status_checks='{"strict":false,"contexts":["test-suite"]}' \
-  --field required_pull_request_reviews=null \
-  --field restrictions=null \
-  --field allow_force_pushes=false \
-  --field allow_deletions=false \
-  --field required_linear_history=false \
-  >/dev/null 2>&1
-
-echo -e "${GREEN}✓ Dev branch protection configured${NC}"
 
 echo -e "\n${GREEN}✅ Branch protection setup complete!${NC}"
 echo "Run './validate-rules.sh' to verify the protection rules."
