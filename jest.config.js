@@ -10,8 +10,8 @@ const customJestConfig = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   testEnvironment: 'jsdom',
   testMatch: [
-    '**/__tests__/**/*.test.{ts,tsx,js,jsx}',
-    '**/?(*.)+(spec|test).{ts,tsx,js,jsx}'
+    '<rootDir>/tests/**/*.test.{ts,tsx,js,jsx}',
+    '<rootDir>/tests/**/*.spec.{ts,tsx,js,jsx}'
   ],
   testPathIgnorePatterns: [
     '<rootDir>/e2e/',
@@ -20,7 +20,7 @@ const customJestConfig = {
     'src/**/*.{js,jsx,ts,tsx}',
     '!src/**/*.d.ts',
     '!src/**/*.stories.{js,jsx,ts,tsx}',
-    '!src/test/**/*',
+    '!tests/**/*',
   ],
   coverageThreshold: {
     global: {
@@ -33,12 +33,12 @@ const customJestConfig = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
-    '^jose': '<rootDir>/src/test/mocks/jose-mock.js',
-    '^openid-client': '<rootDir>/src/test/mocks/openid-client-mock.js',
-    '^next/server$': '<rootDir>/src/test/mocks/next-server-mock.js',
-    '^next-auth$': '<rootDir>/src/test/mocks/next-auth-mock.js',
-    '^next-auth/(.*)$': '<rootDir>/src/test/mocks/next-auth-mock.js',
-    '^@anthropic-ai/sdk$': '<rootDir>/src/test/mocks/anthropic-mock.js'
+    '^jose': '<rootDir>/tests/fixtures/mocks/jose-mock.js',
+    '^openid-client': '<rootDir>/tests/fixtures/mocks/openid-client-mock.js',
+    '^next/server$': '<rootDir>/tests/fixtures/mocks/next-server-mock.js',
+    '^next-auth$': '<rootDir>/tests/fixtures/mocks/next-auth-mock.js',
+    '^next-auth/(.*)$': '<rootDir>/tests/fixtures/mocks/next-auth-mock.js',
+    '^@anthropic-ai/sdk$': '<rootDir>/tests/fixtures/mocks/anthropic-mock.js'
   },
   transformIgnorePatterns: [
     'node_modules/(?!(@anthropic-ai|jose|openid-client|oidc-token-hash|@panva|next-auth|@next|uuid)/)'

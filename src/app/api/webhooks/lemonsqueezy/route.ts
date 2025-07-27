@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
     if (!userId || userId === 'single-user') {
       // For single-user mode, we'll need to get the single user
       // This is a simplified approach - you may want to adjust based on your needs
-      userId = null;
+      userId = undefined;
     }
 
     // Log webhook event
@@ -115,20 +115,20 @@ export async function POST(request: NextRequest) {
     switch (eventType) {
       case 'order_created':
       case 'subscription_created':
-        await handleNewPurchase(payload, userId);
+        await handleNewPurchase(payload, userId || null);
         break;
 
       case 'subscription_payment_success':
-        await handleRenewal(payload, userId);
+        await handleRenewal(payload, userId || null);
         break;
 
       case 'subscription_updated':
-        await handleSubscriptionUpdate(payload, userId);
+        await handleSubscriptionUpdate(payload, userId || null);
         break;
 
       case 'subscription_cancelled':
       case 'subscription_expired':
-        await handleCancellation(payload, userId);
+        await handleCancellation(payload, userId || null);
         break;
 
       default:

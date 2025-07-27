@@ -15,7 +15,6 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
-import { apiCallEvent, API_CALL_EVENT } from '@/contexts/ApiCountContext';
 import { useCredits } from '@/hooks/useCredits';
 import { UpgradePrompt } from '@/components/ui/UpgradePrompt';
 import { useCreditStore } from '@/stores/creditStore';

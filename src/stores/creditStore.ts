@@ -43,10 +43,10 @@ export const useCreditStore = create<CreditStore>()(
             // Transform billing status response to credit status format
             // Check daily limit to determine tier (100 = pro, 10 = free)
             // This handles cancelled subscriptions that still have pro benefits
-            const creditStatus = {
+            const creditStatus: CreditStatus = {
               credits_used: data.creditsUsed || 0,
               daily_limit: data.dailyLimit || 10,
-              subscription_tier: data.dailyLimit === 100 ? 'pro' : 'free',
+              subscription_tier: (data.dailyLimit === 100 ? 'pro' : 'free') as 'free' | 'pro',
               reset_at: data.resetAt,
               can_use_ai: (data.creditsRemaining || 0) > 0,
               remaining: data.creditsRemaining || 0,

@@ -19,13 +19,12 @@ export default function BillingSuccessPage() {
     checkSubscriptionStatus();
   }, []);
 
-
   const checkSubscriptionStatus = async () => {
     try {
       // First check if we have a stored checkout ID
       const statusResponse = await fetch('/api/billing/status');
       const statusData = await statusResponse.json();
-      
+
       // If already has active subscription, show success
       if (statusData.status === 'active') {
         setStatus('success');
@@ -33,20 +32,20 @@ export default function BillingSuccessPage() {
         setSubscriptionId(statusData.subscriptionId);
         return;
       }
-      
+
       // Give Lemon Squeezy a moment to process the payment
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
       // Check a few times for the subscription to be activated
       let attempts = 0;
       const maxAttempts = 5;
-      
+
       const checkInterval = setInterval(async () => {
         attempts++;
-        
+
         const retryResponse = await fetch('/api/billing/status');
         const retryData = await retryResponse.json();
-        
+
         if (retryData.status === 'active') {
           clearInterval(checkInterval);
           setStatus('success');
@@ -55,7 +54,9 @@ export default function BillingSuccessPage() {
         } else if (attempts >= maxAttempts) {
           clearInterval(checkInterval);
           setStatus('pending');
-          setMessage('Your payment is being processed. This may take a few minutes. Please check back later or contact support if the issue persists.');
+          setMessage(
+            'Your payment is being processed. This may take a few minutes. Please check back later or contact support if the issue persists.'
+          );
         }
       }, 3000); // Check every 3 seconds
     } catch (error) {
@@ -78,11 +79,9 @@ export default function BillingSuccessPage() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
             <Loader2 className="h-10 w-10 animate-spin text-blue-600" />
           </div>
-          
+
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-gray-900">
-              Verifying Payment
-            </h2>
+            <h2 className="text-2xl font-bold tracking-tight text-gray-900">Verifying Payment</h2>
             <p className="mt-2 text-sm text-gray-600">
               Please wait while we confirm your subscription...
             </p>
@@ -100,19 +99,17 @@ export default function BillingSuccessPage() {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
               <CheckCircle className="h-10 w-10 text-green-600" />
             </div>
-            
+
             <h2 className="mt-6 text-3xl font-bold tracking-tight text-gray-900">
               Welcome to Doux Pro!
             </h2>
-            
-            <p className="mt-2 text-sm text-gray-600">
-              {message}
-            </p>
+
+            <p className="mt-2 text-sm text-gray-600">{message}</p>
           </div>
 
           <div className="rounded-lg bg-white p-6 shadow">
-            <h3 className="text-lg font-medium text-gray-900">What's next?</h3>
-            
+            <h3 className="text-lg font-medium text-gray-900">What&apos;s next?</h3>
+
             <ul className="mt-4 space-y-3 text-sm text-gray-600">
               <li className="flex items-start">
                 <CheckCircle className="mr-2 h-5 w-5 flex-shrink-0 text-green-500" />
@@ -142,9 +139,7 @@ export default function BillingSuccessPage() {
           {subscriptionId && (
             <div className="rounded-lg bg-gray-50 p-4">
               <h4 className="text-sm font-medium text-gray-700">Subscription Details</h4>
-              <p className="mt-1 text-xs text-gray-500">
-                ID: {subscriptionId}
-              </p>
+              <p className="mt-1 text-xs text-gray-500">ID: {subscriptionId}</p>
             </div>
           )}
 
@@ -163,14 +158,10 @@ export default function BillingSuccessPage() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-yellow-100">
             <RefreshCw className="h-10 w-10 text-yellow-600" />
           </div>
-          
+
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-gray-900">
-              Payment Pending
-            </h2>
-            <p className="mt-2 text-sm text-gray-600">
-              {message}
-            </p>
+            <h2 className="text-2xl font-bold tracking-tight text-gray-900">Payment Pending</h2>
+            <p className="mt-2 text-sm text-gray-600">{message}</p>
           </div>
 
           <div className="space-y-4">
@@ -181,12 +172,9 @@ export default function BillingSuccessPage() {
               <RefreshCw className="mr-2 h-4 w-4" />
               Check Again
             </button>
-            
+
             <div className="text-center">
-              <Link
-                href="/"
-                className="text-sm text-gray-500 hover:text-gray-700"
-              >
+              <Link href="/" className="text-sm text-gray-500 hover:text-gray-700">
                 Return to Dashboard
               </Link>
             </div>
@@ -203,14 +191,12 @@ export default function BillingSuccessPage() {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
           <AlertCircle className="h-10 w-10 text-red-600" />
         </div>
-        
+
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-gray-900">
             Payment Verification Failed
           </h2>
-          <p className="mt-2 text-sm text-gray-600">
-            {message}
-          </p>
+          <p className="mt-2 text-sm text-gray-600">{message}</p>
         </div>
 
         <div className="space-y-4">
@@ -221,12 +207,9 @@ export default function BillingSuccessPage() {
             <RefreshCw className="mr-2 h-4 w-4" />
             Try Again
           </button>
-          
+
           <div className="text-center">
-            <Link
-              href="/billing"
-              className="text-sm text-blue-600 hover:text-blue-500"
-            >
+            <Link href="/billing" className="text-sm text-blue-600 hover:text-blue-500">
               Back to Billing
             </Link>
           </div>

@@ -93,7 +93,6 @@ export async function middleware(request: NextRequest) {
     isPublicPath ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api/health') ||
-    pathname.startsWith('/api/oauth-health') ||
     pathname === '/favicon.ico'
   ) {
     return response;
@@ -107,49 +106,45 @@ export async function middleware(request: NextRequest) {
 
   // Apply rate limiting for billing endpoints
   if (pathname.startsWith('/api/billing/')) {
-    const clientIP = request.headers.get('x-forwarded-for') || 
-                    request.headers.get('x-real-ip') || 
-                    'unknown';
-    
+    const clientIP =
+      request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
+
     // Different rate limits for different billing endpoints
     let maxRequests = 100; // default
     let windowMs = 60000; // 1 minute
-    
+
     if (pathname === '/api/billing/checkout') {
       maxRequests = 5;
       windowMs = 60 * 60 * 1000; // 1 hour
     } else if (pathname === '/api/billing/cancel') {
       maxRequests = 5;
       windowMs = 24 * 60 * 60 * 1000; // 1 day
-    } else if (pathname === '/api/billing/verify-checkout') {
-      maxRequests = 10;
-      windowMs = 5 * 60 * 1000; // 5 minutes (allow retries)
     } else if (pathname === '/api/billing/status') {
       maxRequests = 60;
       windowMs = 60000; // 1 minute
     }
-    
+
     const rateLimitResult = checkRateLimit(
       `billing:${pathname}:${clientIP}`,
       maxRequests,
       windowMs
     );
-    
+
     if (!rateLimitResult.allowed) {
       return NextResponse.json(
         { error: 'Too many requests. Please try again later.' },
-        { 
+        {
           status: 429,
           headers: {
             'Retry-After': Math.ceil((rateLimitResult.resetTime - Date.now()) / 1000).toString(),
             'X-RateLimit-Limit': maxRequests.toString(),
             'X-RateLimit-Remaining': '0',
-            'X-RateLimit-Reset': new Date(rateLimitResult.resetTime).toISOString()
-          }
+            'X-RateLimit-Reset': new Date(rateLimitResult.resetTime).toISOString(),
+          },
         }
       );
     }
-    
+
     // Add rate limit headers to response
     response.headers.set('X-RateLimit-Limit', maxRequests.toString());
     response.headers.set('X-RateLimit-Remaining', rateLimitResult.remaining.toString());

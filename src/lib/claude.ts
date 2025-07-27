@@ -1,7 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { format } from 'date-fns';
 import { Task, TaskOperation } from '@/types';
-import { recordTestAPICall } from '@/test/utils/api-safety';
+import { recordTestAPICall } from '../../tests/fixtures/utils/api-safety';
 import { getCurrentTasksParams, QUERY_LIMITS } from './constants';
 import { checkCredits, useCredit } from './payment-credits';
 import { paymentLogger } from './payment-logger';
@@ -326,23 +326,9 @@ export async function processMessage(
           };
         }
       } catch (paymentError) {
-        // Fallback to old credit system if payment system fails
-        console.error('Payment credit check failed, falling back to old system:', paymentError);
-        try {
-          const creditResult = await checkAndDeductCredit(tenantId, 'claude_api_call');
-          if (!creditResult.allowed) {
-            return {
-              message: `${creditResult.message} You have used ${creditResult.current_usage}/${creditResult.limit} daily credits. Please try again tomorrow or upgrade your plan.`,
-            };
-          }
-        } catch (error) {
-          console.error('Daily request limit check failed:', error);
-          paymentLogger.logSystemError(error, 'credit_check_fallback');
-          return {
-            message:
-              'Sorry, there was an issue checking your daily credit usage. Please try again later.',
-          };
-        }
+        // Log error but continue - don't block users if credit system fails
+        console.error('Payment credit check failed:', paymentError);
+        paymentLogger.logSystemError(paymentError, 'credit_check_failed');
       }
     }
     // Track API calls in test environment
