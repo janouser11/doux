@@ -39,7 +39,8 @@ const customJestConfig = {
     '^next-auth$': '<rootDir>/tests/fixtures/mocks/next-auth-mock.js',
     '^next-auth/(.*)$': '<rootDir>/tests/fixtures/mocks/next-auth-mock.js',
     '^@anthropic-ai/sdk$': '<rootDir>/tests/fixtures/mocks/anthropic-mock.js',
-    '^isows$': '<rootDir>/tests/fixtures/mocks/isows-mock.js'
+    '^isows$': '<rootDir>/tests/fixtures/mocks/isows-mock.js',
+    '^@/lib/db$': '<rootDir>/tests/fixtures/mocks/db-mock.js'
   },
   transformIgnorePatterns: [
     'node_modules/(?!(@anthropic-ai|jose|openid-client|oidc-token-hash|@panva|next-auth|@next|uuid|isows)/)'
