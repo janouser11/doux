@@ -37,7 +37,8 @@ const customJestConfig = {
     '^openid-client': '<rootDir>/tests/fixtures/mocks/openid-client-mock.js',
     '^next/server$': '<rootDir>/tests/fixtures/mocks/next-server-mock.js',
     '^next-auth$': '<rootDir>/tests/fixtures/mocks/next-auth-mock.js',
-    '^next-auth/(.*)$': '<rootDir>/tests/fixtures/mocks/next-auth-mock.js',
+    '^next-auth/providers/google$': '<rootDir>/tests/fixtures/mocks/next-auth-providers-mock.js',
+    '^next-auth/providers/credentials$': '<rootDir>/tests/fixtures/mocks/next-auth-providers-mock.js',
     '^@anthropic-ai/sdk$': '<rootDir>/tests/fixtures/mocks/anthropic-mock.js',
     '^isows$': '<rootDir>/tests/fixtures/mocks/isows-mock.js',
     '^@/lib/db$': '<rootDir>/tests/fixtures/mocks/db-mock.js'
