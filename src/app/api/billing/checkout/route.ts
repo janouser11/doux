@@ -12,9 +12,20 @@ const supabase = createClient(
 
 export async function POST(request: NextRequest) {
   try {
+    // Debug logging for staging authentication issues
+    console.log('🔍 BILLING CHECKOUT DEBUG START');
+    console.log('Environment:', process.env.NODE_ENV);
+    console.log('NEXTAUTH_URL:', process.env.NEXTAUTH_URL);
+    console.log('Request URL:', request.url);
+
     // Get the actual user session
     const session = await getServerSession(authOptions);
+    console.log('Session exists:', !!session);
+    console.log('Session user:', session?.user?.email || 'NO EMAIL');
+    console.log('Session tenant_id:', session?.user?.tenant_id || 'NO TENANT_ID');
+
     if (!session?.user?.tenant_id) {
+      console.log('❌ Authentication failed - no session or tenant_id');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 

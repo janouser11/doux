@@ -19,18 +19,16 @@ export function getLemonSqueezyConfig() {
   const isTestMode =
     process.env.NODE_ENV !== 'production' || process.env.LEMONSQUEEZY_TEST_MODE === 'true';
 
-  // Log environment details for debugging
-  if (process.env.NODE_ENV === 'development' || process.env.ENABLE_DEBUG_LOGS === 'true') {
-    console.log('=== LEMON SQUEEZY CONFIG ===');
-    console.log('Environment:', process.env.NODE_ENV);
-    console.log('Test Mode:', isTestMode);
-    console.log('API Key Set:', !!apiKey);
-    console.log('API Key Preview:', apiKey ? `${apiKey.substring(0, 10)}...` : 'not set');
-    console.log('Store ID:', process.env.LEMONSQUEEZY_STORE_ID);
-    console.log('Product ID:', process.env.LEMONSQUEEZY_PRODUCT_ID);
-    console.log('Variant ID:', process.env.LEMONSQUEEZY_VARIANT_ID);
-    console.log('===========================');
-  }
+  // Always log environment details for debugging deployment issues
+  console.log('=== LEMON SQUEEZY CONFIG ===');
+  console.log('Environment:', process.env.NODE_ENV);
+  console.log('Test Mode:', isTestMode);
+  console.log('API Key Set:', !!apiKey);
+  console.log('API Key Preview:', apiKey ? `${apiKey.substring(0, 10)}...` : 'not set');
+  console.log('Store ID:', process.env.LEMONSQUEEZY_STORE_ID);
+  console.log('Product ID:', process.env.LEMONSQUEEZY_PRODUCT_ID);
+  console.log('Variant ID:', process.env.LEMONSQUEEZY_VARIANT_ID);
+  console.log('===========================');
 
   // Lemon Squeezy uses the same API URL for both test and production
   // The API key determines which mode you're in
