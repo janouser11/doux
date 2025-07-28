@@ -1,22 +1,13 @@
 import { NextRequest } from 'next/server';
 import { POST } from '@/app/api/task/[id]/quick-update/route';
 import { TaskService } from '@/lib/db';
+import { setupAuthMocks } from '@/tests/helpers/setup-auth-mocks';
 
 // Mock dependencies
 jest.mock('@/lib/db');
 
-// Mock NextAuth
-jest.mock('next-auth', () => ({
-  getServerSession: jest.fn().mockResolvedValue({
-    user: {
-      id: 'test-user-id',
-      email: 'test@example.com',
-      name: 'Test User',
-      tenant_id: 'test-tenant-id',
-    },
-  }),
-}));
-
+// Setup auth mocks
+const { testTenantId } = setupAuthMocks();
 jest.mock('@/lib/auth-nextauth', () => ({
   authOptions: {},
   requireAuthentication: jest.fn((session) => session),

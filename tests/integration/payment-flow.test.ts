@@ -4,9 +4,10 @@ import { POST as checkoutPOST } from '@/app/api/billing/checkout/route';
 import { POST as webhookPOST } from '@/app/api/webhooks/lemonsqueezy/route';
 import { createClient } from '@supabase/supabase-js';
 import { getLemonSqueezyConfig } from '@/lib/lemonsqueezy-config';
+import { setupAuthMocks } from '@/tests/helpers/setup-auth-mocks';
 
 // Create mock Supabase client
-const mockSupabaseClientClient = {
+const mockSupabaseClient = {
   from: jest.fn(() => ({
     insert: jest.fn().mockReturnThis(),
     update: jest.fn().mockReturnThis(),
@@ -28,18 +29,8 @@ jest.mock('@/lib/supabase', () => ({
 
 jest.mock('@/lib/lemonsqueezy-config');
 
-// Mock NextAuth
-jest.mock('next-auth', () => ({
-  getServerSession: jest.fn().mockResolvedValue({
-    user: {
-      id: 'test-user-id',
-      email: 'test@example.com',
-      name: 'Test User',
-      tenant_id: 'test-tenant-id',
-    },
-  }),
-}));
-
+// Setup auth mocks
+const { testTenantId } = setupAuthMocks();
 jest.mock('@/lib/auth-nextauth', () => ({
   authOptions: {},
 }));

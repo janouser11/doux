@@ -2,23 +2,10 @@ import { GET, POST } from '@/app/api/tasks/route';
 import { NextRequest } from 'next/server';
 import { TaskService } from '@/lib/db';
 import { Task } from '@/types';
+import { setupAuthMocks } from '@/tests/helpers/setup-auth-mocks';
 
-// Mock NextAuth
-jest.mock('next-auth', () => ({
-  getServerSession: jest.fn().mockResolvedValue({
-    user: {
-      id: 'test-user-id',
-      email: 'test@example.com',
-      name: 'Test User',
-      tenant_id: 'test-tenant-id',
-    },
-  }),
-}));
-
-jest.mock('@/lib/auth-nextauth', () => ({
-  authOptions: {},
-  requireAuthentication: jest.fn((session) => session),
-}));
+// Setup auth mocks
+const { testTenantId } = setupAuthMocks();
 
 // Mock the db module
 jest.mock('@/lib/db', () => ({
@@ -77,7 +64,7 @@ describe('/api/tasks', () => {
           limit: 50,
           offset: 0,
         },
-        'test-tenant-id'
+        testTenantId
       );
     });
 
@@ -100,7 +87,7 @@ describe('/api/tasks', () => {
           offset: 0,
           status: 'pending',
         },
-        'test-tenant-id'
+        testTenantId
       );
     });
 
@@ -122,7 +109,7 @@ describe('/api/tasks', () => {
           offset: 0,
           priority: 'high',
         },
-        'test-tenant-id'
+        testTenantId
       );
     });
 
@@ -144,7 +131,7 @@ describe('/api/tasks', () => {
           limit: 20,
           offset: 40,
         },
-        'test-tenant-id'
+        testTenantId
       );
     });
 
@@ -176,7 +163,7 @@ describe('/api/tasks', () => {
           offset: 0,
           search: 'test',
         },
-        'test-tenant-id'
+        testTenantId
       );
     });
 
@@ -226,7 +213,7 @@ describe('/api/tasks', () => {
           priority: 'medium',
           status: 'pending',
         },
-        'test-tenant-id'
+        testTenantId
       );
     });
 
@@ -293,7 +280,7 @@ describe('/api/tasks', () => {
           status: 'pending',
           priority: 'medium',
         },
-        'test-tenant-id'
+        testTenantId
       );
     });
 

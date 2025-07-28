@@ -2,19 +2,10 @@ import { GET, PUT, DELETE } from '@/app/api/task/[id]/route';
 import { NextRequest } from 'next/server';
 import { TaskService } from '@/lib/db';
 import { Task } from '@/types';
+import { setupAuthMocks } from '@/tests/helpers/setup-auth-mocks';
 
-// Mock NextAuth
-jest.mock('next-auth', () => ({
-  getServerSession: jest.fn().mockResolvedValue({
-    user: {
-      id: 'test-user-id',
-      email: 'test@example.com',
-      name: 'Test User',
-      tenant_id: 'test-tenant-id',
-    },
-  }),
-}));
-
+// Setup auth mocks
+const { testTenantId } = setupAuthMocks();
 jest.mock('@/lib/auth-nextauth', () => ({
   authOptions: {},
   requireAuthentication: jest.fn((session) => session),
@@ -56,7 +47,7 @@ describe('/api/task/[id]', () => {
         success: true,
         task: mockTask,
       });
-      expect(TaskService.getTaskById).toHaveBeenCalledWith('123', 'test-tenant-id');
+      expect(TaskService.getTaskById).toHaveBeenCalledWith('123', testTenantId);
     });
 
     it('should return 404 when task not found', async () => {
@@ -109,7 +100,7 @@ describe('/api/task/[id]', () => {
       expect(TaskService.updateTask).toHaveBeenCalledWith('123', {
         title: 'Updated Task',
         status: 'completed',
-      }, 'test-tenant-id');
+      }, testTenantId);
     });
 
     it('should validate status values', async () => {
@@ -200,7 +191,7 @@ describe('/api/task/[id]', () => {
         success: true,
         message: 'Task deleted successfully',
       });
-      expect(TaskService.deleteTask).toHaveBeenCalledWith('123', 'test-tenant-id');
+      expect(TaskService.deleteTask).toHaveBeenCalledWith('123', testTenantId);
     });
 
     it('should return 404 when task not found', async () => {

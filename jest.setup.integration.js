@@ -8,6 +8,19 @@ import { config } from 'dotenv'
 // Load real test environment variables
 config({ path: '.env.test' })
 
+// Provide fallback values for CI environment
+if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co'
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'test-anon-key'
+  process.env.SUPABASE_SERVICE_KEY = 'test-service-key'
+  process.env.CLAUDE_API_KEY = 'test-claude-key'
+  process.env.NEXTAUTH_URL = 'http://localhost:3000'
+  process.env.NEXTAUTH_SECRET = 'test-nextauth-secret-32-chars-long'
+  process.env.GOOGLE_CLIENT_ID = 'test-google-client-id'
+  process.env.GOOGLE_CLIENT_SECRET = 'test-google-client-secret'
+  console.log('⚠️  Using fallback test environment variables for CI')
+}
+
 // Add Node.js polyfills for test environment
 global.TextEncoder = TextEncoder
 global.TextDecoder = TextDecoder

@@ -14,16 +14,16 @@ import { Task } from '@/types';
 import { v4 as uuidv4 } from 'uuid';
 
 // Mock test tenant ID
-const TEST_TENANT_ID = 'test-tenant-' + uuidv4();
+const testTenantId = 'test-tenant-' + uuidv4();
 
 describe('Critical Bug Fixes', () => {
   let testTasks: Task[] = [];
 
   beforeEach(async () => {
     // Clean up any existing test data
-    const existingTasks = await TaskService.getTasks({}, TEST_TENANT_ID);
+    const existingTasks = await TaskService.getTasks({}, testTenantId);
     for (const task of existingTasks.tasks) {
-      await TaskService.deleteTask(task.id!, TEST_TENANT_ID);
+      await TaskService.deleteTask(task.id!, testTenantId);
     }
     testTasks = [];
   });
@@ -32,7 +32,7 @@ describe('Critical Bug Fixes', () => {
     // Clean up test data
     for (const task of testTasks) {
       try {
-        await TaskService.deleteTask(task.id!, TEST_TENANT_ID);
+        await TaskService.deleteTask(task.id!, testTenantId);
       } catch (error) {
         // Task might already be deleted, ignore
       }
@@ -48,7 +48,7 @@ describe('Critical Bug Fixes', () => {
           status: 'inbox',
           priority: 'medium',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       const currentTask2 = await TaskService.createTask(
@@ -57,7 +57,7 @@ describe('Critical Bug Fixes', () => {
           status: 'active',
           priority: 'high',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       const completedTask = await TaskService.createTask(
@@ -66,7 +66,7 @@ describe('Critical Bug Fixes', () => {
           status: 'completed',
           priority: 'medium',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       const archivedTask = await TaskService.createTask(
@@ -75,13 +75,13 @@ describe('Critical Bug Fixes', () => {
           status: 'archived',
           priority: 'low',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       testTasks = [currentTask1, currentTask2, completedTask, archivedTask];
 
       // Test direct database query with default parameters
-      const defaultQuery = await TaskService.getTasks({}, TEST_TENANT_ID);
+      const defaultQuery = await TaskService.getTasks({}, testTenantId);
 
       // CRITICAL: Default query should exclude completed/archived tasks
       const hasCompletedTasks = defaultQuery.tasks.some(
@@ -103,7 +103,7 @@ describe('Critical Bug Fixes', () => {
           status: 'active',
           priority: 'medium',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       const completedTask = await TaskService.createTask(
@@ -112,13 +112,13 @@ describe('Critical Bug Fixes', () => {
           status: 'completed',
           priority: 'medium',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       testTasks = [currentTask, completedTask];
 
       // CRITICAL: getRecentTasks should only return current tasks
-      const recentTasks = await TaskService.getRecentTasks(5, TEST_TENANT_ID);
+      const recentTasks = await TaskService.getRecentTasks(5, testTenantId);
 
       expect(recentTasks).toHaveLength(1);
       expect(recentTasks[0].status).toBe('active');
@@ -142,7 +142,7 @@ describe('Critical Bug Fixes', () => {
         {
           status: ['inbox', 'active'],
         },
-        TEST_TENANT_ID
+        testTenantId
       );
       expect(currentTasks.tasks).toHaveLength(0);
 
@@ -169,7 +169,7 @@ describe('Critical Bug Fixes', () => {
       // Here we verify the system allows for varied responses by not forcing a specific message
 
       const emptyQueryParams = { status: ['inbox', 'active'], limit: 10 };
-      const emptyResult = await TaskService.getTasks(emptyQueryParams, TEST_TENANT_ID);
+      const emptyResult = await TaskService.getTasks(emptyQueryParams, testTenantId);
 
       expect(emptyResult.tasks).toHaveLength(0);
       // The key is that we don't force a specific response message
@@ -186,7 +186,7 @@ describe('Critical Bug Fixes', () => {
           status: 'inbox',
           priority: 'medium',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       // Small delay to ensure different timestamps
@@ -198,7 +198,7 @@ describe('Critical Bug Fixes', () => {
           status: 'active',
           priority: 'urgent',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       await new Promise((resolve) => setTimeout(resolve, 10));
@@ -209,7 +209,7 @@ describe('Critical Bug Fixes', () => {
           status: 'inbox',
           priority: 'high',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       testTasks = [task1, task2, task3];
@@ -219,7 +219,7 @@ describe('Critical Bug Fixes', () => {
         {
           status: ['inbox', 'active'],
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       // CRITICAL: Should be ordered by created_at ASC (oldest first)
@@ -229,7 +229,7 @@ describe('Critical Bug Fixes', () => {
       expect(dbTasks.tasks[2].title).toBe('[TEST] Third task (newest)');
 
       // Test getRecentTasks ordering
-      const recentTasks = await TaskService.getRecentTasks(5, TEST_TENANT_ID);
+      const recentTasks = await TaskService.getRecentTasks(5, testTenantId);
       expect(recentTasks[0].title).toBe('[TEST] First task (oldest)');
       expect(recentTasks[1].title).toBe('[TEST] Second task (middle)');
       expect(recentTasks[2].title).toBe('[TEST] Third task (newest)');
@@ -243,7 +243,7 @@ describe('Critical Bug Fixes', () => {
           status: 'inbox',
           priority: 'low', // Low priority but created first
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       await new Promise((resolve) => setTimeout(resolve, 10));
@@ -254,7 +254,7 @@ describe('Critical Bug Fixes', () => {
           status: 'active',
           priority: 'urgent', // Urgent but created second
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       testTasks = [oldLowPriorityTask, newUrgentTask];
@@ -263,7 +263,7 @@ describe('Critical Bug Fixes', () => {
         {
           status: ['inbox', 'active'],
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       // CRITICAL: "First task" should be the oldest by creation time, not priority
@@ -279,7 +279,7 @@ describe('Critical Bug Fixes', () => {
         {
           status: ['inbox', 'active'],
         },
-        TEST_TENANT_ID
+        testTenantId
       );
       expect(emptyResult.tasks).toHaveLength(0);
 
@@ -411,7 +411,7 @@ describe('Critical Bug Fixes', () => {
           status: 'inbox',
           priority: 'medium',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       await new Promise((resolve) => setTimeout(resolve, 10));
@@ -422,13 +422,13 @@ describe('Critical Bug Fixes', () => {
           status: 'active',
           priority: 'high',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       testTasks = [task1, task2];
 
       // 2. Query current tasks (should exclude completed)
-      const currentQuery = await TaskService.getTasks({}, TEST_TENANT_ID);
+      const currentQuery = await TaskService.getTasks({}, testTenantId);
       expect(currentQuery.tasks).toHaveLength(2);
       expect(currentQuery.tasks[0].title).toBe('[TEST] Integration task 1'); // Oldest first
 
@@ -436,12 +436,12 @@ describe('Critical Bug Fixes', () => {
       const updatedTask = await TaskService.updateTask(
         currentQuery.tasks[0].id!,
         { status: 'completed' },
-        TEST_TENANT_ID
+        testTenantId
       );
       expect(updatedTask.status).toBe('completed');
 
       // 4. Query again - should only show remaining current task
-      const afterCompletionQuery = await TaskService.getTasks({}, TEST_TENANT_ID);
+      const afterCompletionQuery = await TaskService.getTasks({}, testTenantId);
       expect(afterCompletionQuery.tasks).toHaveLength(1);
       expect(afterCompletionQuery.tasks[0].title).toBe('[TEST] Integration task 2');
 
@@ -449,11 +449,11 @@ describe('Critical Bug Fixes', () => {
       await TaskService.updateTask(
         afterCompletionQuery.tasks[0].id!,
         { status: 'completed' },
-        TEST_TENANT_ID
+        testTenantId
       );
 
       // 6. Query empty state - should return empty array (allowing natural Claude response)
-      const emptyQuery = await TaskService.getTasks({}, TEST_TENANT_ID);
+      const emptyQuery = await TaskService.getTasks({}, testTenantId);
       expect(emptyQuery.tasks).toHaveLength(0);
       expect(emptyQuery.total).toBe(0);
     });

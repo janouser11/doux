@@ -1,19 +1,10 @@
 import { GET } from '@/app/api/summary/route';
 import { NextRequest } from 'next/server';
 import { TaskService } from '@/lib/db';
+import { setupAuthMocks } from '@/tests/helpers/setup-auth-mocks';
 
-// Mock NextAuth
-jest.mock('next-auth', () => ({
-  getServerSession: jest.fn().mockResolvedValue({
-    user: {
-      id: 'test-user-id',
-      email: 'test@example.com',
-      name: 'Test User',
-      tenant_id: 'test-tenant-id'
-    }
-  }),
-}));
-
+// Setup auth mocks
+const { testTenantId } = setupAuthMocks();
 // Mock auth options
 jest.mock('@/lib/auth-nextauth', () => ({
   authOptions: {},
@@ -51,7 +42,7 @@ describe('/api/summary', () => {
 
     expect(response.status).toBe(200);
     expect(data).toEqual(mockStats);
-    expect(TaskService.getSummary).toHaveBeenCalledWith('2025-06-14', 'daily', 'test-tenant-id');
+    expect(TaskService.getSummary).toHaveBeenCalledWith('2025-06-14', 'daily', testTenantId);
   });
 
   it('should return 400 for invalid date format', async () => {
@@ -80,7 +71,7 @@ describe('/api/summary', () => {
 
     expect(response.status).toBe(200);
     expect(data).toEqual(mockStats);
-    expect(TaskService.getSummary).toHaveBeenCalledWith('2025-06-14', 'weekly', 'test-tenant-id');
+    expect(TaskService.getSummary).toHaveBeenCalledWith('2025-06-14', 'weekly', testTenantId);
   });
 
   it('should return 401 when not authenticated', async () => {
@@ -122,7 +113,7 @@ describe('/api/summary', () => {
 
     expect(response.status).toBe(200);
     expect(data.total).toBe(10);
-    expect(TaskService.getSummary).toHaveBeenCalledWith('2025-06-14', 'daily', 'test-tenant-id');
+    expect(TaskService.getSummary).toHaveBeenCalledWith('2025-06-14', 'daily', testTenantId);
 
     // Restore Date
     jest.restoreAllMocks();

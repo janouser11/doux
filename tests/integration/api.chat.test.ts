@@ -1,6 +1,12 @@
 import { jest } from '@jest/globals';
 import { POST } from '@/app/api/chat/route';
 import { NextRequest } from 'next/server';
+import { createMockSession, mockGetServerSession } from '../helpers/mock-auth';
+
+// Mock NextAuth
+jest.mock('next-auth', () => ({
+  getServerSession: jest.fn(),
+}));
 
 // Mock the dependencies
 jest.mock('@/lib/claude', () => ({
@@ -16,16 +22,36 @@ jest.mock('@/lib/db', () => ({
     deleteTask: jest.fn(),
     getTasks: jest.fn(),
   },
+  ConversationService: {
+    createConversation: jest.fn(),
+    conversationExists: jest.fn(),
+    getConversation: jest.fn(),
+    saveMessage: jest.fn(),
+  },
 }));
 
 const mockProcessMessage = require('@/lib/claude').processMessage;
 const mockParseBasicKeywords = require('@/lib/claude').parseBasicKeywords;
 const mockTaskService = require('@/lib/db').TaskService;
+const mockConversationService = require('@/lib/db').ConversationService;
+const { getServerSession } = require('next-auth');
 
 describe('/api/chat', () => {
+  let mockSession: any;
+  
   beforeEach(() => {
     jest.clearAllMocks();
+    
+    // Setup default mock session
+    mockSession = createMockSession();
+    getServerSession.mockResolvedValue(mockSession);
+    
+    // Setup default mocks
     mockTaskService.getRecentTasks.mockResolvedValue([]);
+    mockConversationService.createConversation.mockResolvedValue('conv-123');
+    mockConversationService.conversationExists.mockResolvedValue(false);
+    mockConversationService.getConversation.mockResolvedValue([]);
+    mockConversationService.saveMessage.mockResolvedValue(undefined);
   });
 
   const createRequest = (body: any) => {
@@ -91,7 +117,7 @@ describe('/api/chat', () => {
         ],
         count: 1,
       },
-      conversation_id: expect.any(String),
+      conversation_id: 'conv-123',
     });
 
     expect(mockTaskService.createTask).toHaveBeenCalledWith({
