@@ -5,25 +5,44 @@ import { POST as webhookPOST } from '@/app/api/webhooks/lemonsqueezy/route';
 import { createClient } from '@supabase/supabase-js';
 import { getLemonSqueezyConfig } from '@/lib/lemonsqueezy-config';
 
-// Mock dependencies
-jest.mock('@supabase/supabase-js');
-jest.mock('@/lib/supabase', () => ({
-  createClient: jest.fn(() => ({
-    from: jest.fn(() => ({
-      insert: jest.fn(() => ({ error: null })),
-      update: jest.fn(() => ({ error: null })),
-      select: jest.fn(() => ({
-        eq: jest.fn(() => ({
-          single: jest.fn(() => ({ data: null, error: null })),
-        })),
-        is: jest.fn(() => ({
-          single: jest.fn(() => ({ data: null, error: null })),
-        })),
-      })),
-    })),
+// Create mock Supabase client
+const mockSupabaseClientClient = {
+  from: jest.fn(() => ({
+    insert: jest.fn().mockReturnThis(),
+    update: jest.fn().mockReturnThis(),
+    select: jest.fn().mockReturnThis(),
+    eq: jest.fn().mockReturnThis(),
+    single: jest.fn().mockResolvedValue({ data: null, error: null }),
+    is: jest.fn().mockReturnThis(),
   })),
+};
+
+// Mock dependencies
+jest.mock('@supabase/supabase-js', () => ({
+  createClient: jest.fn(() => mockSupabaseClient),
 }));
+
+jest.mock('@/lib/supabase', () => ({
+  supabaseAdmin: mockSupabaseClient,
+}));
+
 jest.mock('@/lib/lemonsqueezy-config');
+
+// Mock NextAuth
+jest.mock('next-auth', () => ({
+  getServerSession: jest.fn().mockResolvedValue({
+    user: {
+      id: 'test-user-id',
+      email: 'test@example.com',
+      name: 'Test User',
+      tenant_id: 'test-tenant-id',
+    },
+  }),
+}));
+
+jest.mock('@/lib/auth-nextauth', () => ({
+  authOptions: {},
+}));
 
 // Mock fetch
 global.fetch = jest.fn();
@@ -63,11 +82,14 @@ describe('Complete Payment Flow', () => {
     const headers = new Headers();
     headers.set('X-Signature', signature);
 
-    return new NextRequest('http://localhost/api/webhooks/lemonsqueezy', {
+    const request = new NextRequest('http://localhost/api/webhooks/lemonsqueezy', {
       method: 'POST',
       headers,
       body: bodyString,
     });
+    // Mock the text() method for testing
+    (request as any).text = jest.fn().mockResolvedValue(bodyString);
+    return request;
   };
 
   test('end-to-end: checkout creation → webhook → user upgrade', async () => {
@@ -87,7 +109,7 @@ describe('Complete Payment Flow', () => {
       text: async () => JSON.stringify(mockCheckoutResponse),
     });
 
-    const mockSupabase = {
+    const mockSupabaseClient = {
       from: jest.fn((table: string) => {
         if (table === 'user_credits') {
           return {
@@ -111,7 +133,7 @@ describe('Complete Payment Flow', () => {
       }),
     };
 
-    (createClient as jest.Mock).mockReturnValue(mockSupabase);
+    (createClient as jest.Mock).mockReturnValue(mockSupabaseClient);
 
     const checkoutRequest = new NextRequest('http://localhost/api/billing/checkout', {
       method: 'POST',
@@ -150,7 +172,7 @@ describe('Complete Payment Flow', () => {
     expect(webhookResponse.status).toBe(200);
 
     // Step 3: Verify user was upgraded
-    const updateCalls = mockSupabase.from('user_credits').update.mock.calls;
+    const updateCalls = mockSupabaseClient.from('user_credits').update.mock.calls;
     expect(updateCalls.length).toBeGreaterThan(0);
     expect(updateCalls[0][0]).toMatchObject({
       subscription_tier: 'pro',
@@ -159,7 +181,7 @@ describe('Complete Payment Flow', () => {
     });
 
     // Verify event was logged
-    const insertCalls = mockSupabase.from('subscription_events').insert.mock.calls;
+    const insertCalls = mockSupabaseClient.from('subscription_events').insert.mock.calls;
     expect(insertCalls.length).toBeGreaterThan(0);
     expect(insertCalls[0][0]).toMatchObject({
       event_type: 'order_created',
@@ -182,7 +204,7 @@ describe('Complete Payment Flow', () => {
       },
     };
 
-    const mockSupabase = {
+    const mockSupabaseClient = {
       from: jest.fn((table: string) => {
         if (table === 'subscription_events') {
           return {
@@ -200,7 +222,7 @@ describe('Complete Payment Flow', () => {
       }),
     };
 
-    (createClient as jest.Mock).mockReturnValue(mockSupabase);
+    (createClient as jest.Mock).mockReturnValue(mockSupabaseClient);
 
     // Send same webhook multiple times (simulating retries)
     for (let i = 0; i < 3; i++) {
@@ -210,7 +232,7 @@ describe('Complete Payment Flow', () => {
     }
 
     // Should process each request (idempotency would be handled by checking existing state)
-    const updateCalls = mockSupabase.from('user_credits').update.mock.calls;
+    const updateCalls = mockSupabaseClient.from('user_credits').update.mock.calls;
     expect(updateCalls.length).toBe(3);
   });
 
@@ -231,7 +253,7 @@ describe('Complete Payment Flow', () => {
     };
 
     // Mock user already being Pro
-    const mockSupabase = {
+    const mockSupabaseClient = {
       from: jest.fn((table: string) => {
         if (table === 'user_credits') {
           return {
@@ -260,7 +282,7 @@ describe('Complete Payment Flow', () => {
       }),
     };
 
-    (createClient as jest.Mock).mockReturnValue(mockSupabase);
+    (createClient as jest.Mock).mockReturnValue(mockSupabaseClient);
 
     const request = createValidWebhookRequest(webhookPayload);
     const response = await webhookPOST(request);
@@ -286,7 +308,7 @@ describe('Complete Payment Flow', () => {
     };
 
     // Simulate database error during update
-    const mockSupabase = {
+    const mockSupabaseClient = {
       from: jest.fn((table: string) => {
         if (table === 'subscription_events') {
           return {
@@ -306,7 +328,7 @@ describe('Complete Payment Flow', () => {
       }),
     };
 
-    (createClient as jest.Mock).mockReturnValue(mockSupabase);
+    (createClient as jest.Mock).mockReturnValue(mockSupabaseClient);
 
     const request = createValidWebhookRequest(webhookPayload);
     const response = await webhookPOST(request);
@@ -316,7 +338,7 @@ describe('Complete Payment Flow', () => {
   });
 
   test('handles subscription lifecycle events', async () => {
-    const mockSupabase = {
+    const mockSupabaseClient = {
       from: jest.fn((table: string) => {
         if (table === 'subscription_events') {
           return { insert: jest.fn(() => ({ error: null })) };
@@ -333,7 +355,7 @@ describe('Complete Payment Flow', () => {
       }),
     };
 
-    (createClient as jest.Mock).mockReturnValue(mockSupabase);
+    (createClient as jest.Mock).mockReturnValue(mockSupabaseClient);
 
     // Test subscription created
     const createdPayload = {
@@ -384,7 +406,7 @@ describe('Complete Payment Flow', () => {
     expect(response.status).toBe(200);
 
     // Verify all lifecycle events were processed
-    const updateCalls = mockSupabase.from('user_credits').update.mock.calls;
+    const updateCalls = mockSupabaseClient.from('user_credits').update.mock.calls;
     expect(updateCalls.length).toBe(3);
 
     // Verify final state is cancelled
@@ -431,13 +453,15 @@ describe('Complete Payment Flow', () => {
       headers,
       body: JSON.stringify(modifiedPayload), // Different body, old signature
     });
+    // Mock the text() method for testing
+    (replayRequest as any).text = jest.fn().mockResolvedValue(JSON.stringify(modifiedPayload));
 
     const response = await webhookPOST(replayRequest);
     expect(response.status).toBe(401); // Should reject due to invalid signature
   });
 
   test('handles missing user identification gracefully', async () => {
-    const mockSupabase = {
+    const mockSupabaseClient = {
       from: jest.fn((table: string) => {
         if (table === 'subscription_events') {
           return { insert: jest.fn(() => ({ error: null })) };
@@ -453,7 +477,7 @@ describe('Complete Payment Flow', () => {
       }),
     };
 
-    (createClient as jest.Mock).mockReturnValue(mockSupabase);
+    (createClient as jest.Mock).mockReturnValue(mockSupabaseClient);
 
     // Webhook with no user identification
     const webhookPayload = {
@@ -473,8 +497,8 @@ describe('Complete Payment Flow', () => {
     expect(response.status).toBe(200);
 
     // Should update single-user mode (user_id = null)
-    const updateCalls = mockSupabase.from('user_credits').update.mock.calls;
+    const updateCalls = mockSupabaseClient.from('user_credits').update.mock.calls;
     expect(updateCalls.length).toBeGreaterThan(0);
-    expect(mockSupabase.from('user_credits').update().is).toHaveBeenCalledWith('user_id', null);
+    expect(mockSupabaseClient.from('user_credits').update().is).toHaveBeenCalledWith('user_id', null);
   });
 });

@@ -5,6 +5,23 @@ import { TaskService } from '@/lib/db';
 // Mock dependencies
 jest.mock('@/lib/db');
 
+// Mock NextAuth
+jest.mock('next-auth', () => ({
+  getServerSession: jest.fn().mockResolvedValue({
+    user: {
+      id: 'test-user-id',
+      email: 'test@example.com',
+      name: 'Test User',
+      tenant_id: 'test-tenant-id',
+    },
+  }),
+}));
+
+jest.mock('@/lib/auth-nextauth', () => ({
+  authOptions: {},
+  requireAuthentication: jest.fn((session) => session),
+}));
+
 const mockTaskService = TaskService as jest.Mocked<typeof TaskService>;
 
 describe('/api/task/[id]/quick-update', () => {

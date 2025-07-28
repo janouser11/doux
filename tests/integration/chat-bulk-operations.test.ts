@@ -3,8 +3,8 @@
  * Tests bulk delete functionality with isolated test data
  */
 
-import { TestEnvironment } from '@/test/setup/test-environment';
-import { TestTaskService } from '@/test/setup/test-database';
+import { TestEnvironment } from '../fixtures/setup/test-environment';
+import { TestTaskService } from '../fixtures/setup/test-database';
 
 describe('Chat Bulk Operations (Integration)', () => {
   beforeAll(async () => {
