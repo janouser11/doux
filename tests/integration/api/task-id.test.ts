@@ -56,7 +56,7 @@ describe('/api/task/[id]', () => {
         success: true,
         task: mockTask,
       });
-      expect(TaskService.getTaskById).toHaveBeenCalledWith('123');
+      expect(TaskService.getTaskById).toHaveBeenCalledWith('123', 'test-tenant-id');
     });
 
     it('should return 404 when task not found', async () => {
@@ -72,8 +72,8 @@ describe('/api/task/[id]', () => {
     });
 
     it('should return 401 when not authenticated', async () => {
-      const { getSessionFromRequest } = jest.requireMock('@/lib/auth');
-      getSessionFromRequest.mockResolvedValueOnce(null);
+      const { getServerSession } = jest.requireMock('next-auth');
+      getServerSession.mockResolvedValueOnce(null);
 
       const request = new NextRequest('http://localhost:3000/api/task/123');
       const response = await GET(request, { params: { id: '123' } });
@@ -109,7 +109,7 @@ describe('/api/task/[id]', () => {
       expect(TaskService.updateTask).toHaveBeenCalledWith('123', {
         title: 'Updated Task',
         status: 'completed',
-      });
+      }, 'test-tenant-id');
     });
 
     it('should validate status values', async () => {
@@ -165,8 +165,8 @@ describe('/api/task/[id]', () => {
     });
 
     it('should return 401 when not authenticated', async () => {
-      const { getSessionFromRequest } = jest.requireMock('@/lib/auth');
-      getSessionFromRequest.mockResolvedValueOnce(null);
+      const { getServerSession } = jest.requireMock('next-auth');
+      getServerSession.mockResolvedValueOnce(null);
 
       const request = new NextRequest('http://localhost:3000/api/task/123', {
         method: 'PUT',
@@ -200,7 +200,7 @@ describe('/api/task/[id]', () => {
         success: true,
         message: 'Task deleted successfully',
       });
-      expect(TaskService.deleteTask).toHaveBeenCalledWith('123');
+      expect(TaskService.deleteTask).toHaveBeenCalledWith('123', 'test-tenant-id');
     });
 
     it('should return 404 when task not found', async () => {
@@ -219,8 +219,8 @@ describe('/api/task/[id]', () => {
     });
 
     it('should return 401 when not authenticated', async () => {
-      const { getSessionFromRequest } = jest.requireMock('@/lib/auth');
-      getSessionFromRequest.mockResolvedValueOnce(null);
+      const { getServerSession } = jest.requireMock('next-auth');
+      getServerSession.mockResolvedValueOnce(null);
 
       const request = new NextRequest('http://localhost:3000/api/task/123', {
         method: 'DELETE',

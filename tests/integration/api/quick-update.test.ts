@@ -3,9 +3,21 @@ import { NextRequest } from 'next/server';
 import { TaskService } from '@/lib/db';
 import { Task } from '@/types';
 
-// Mock the auth module
-jest.mock('@/lib/auth', () => ({
-  getSessionFromRequest: jest.fn().mockResolvedValue('test-session-id'),
+// Mock NextAuth
+jest.mock('next-auth', () => ({
+  getServerSession: jest.fn().mockResolvedValue({
+    user: {
+      id: 'test-user-id',
+      email: 'test@example.com',
+      name: 'Test User',
+      tenant_id: 'test-tenant-id',
+    },
+  }),
+}));
+
+jest.mock('@/lib/auth-nextauth', () => ({
+  authOptions: {},
+  requireAuthentication: jest.fn((session) => session),
 }));
 
 // Mock the db module
@@ -50,7 +62,7 @@ describe('/api/task/[id]/quick-update', () => {
     });
     expect(TaskService.quickUpdateTask).toHaveBeenCalledWith('123', {
       status: 'completed',
-    });
+    }, 'test-tenant-id');
   });
 
   it('should quickly update task priority', async () => {
@@ -71,7 +83,7 @@ describe('/api/task/[id]/quick-update', () => {
     expect(data.task.priority).toBe('low');
     expect(TaskService.quickUpdateTask).toHaveBeenCalledWith('123', {
       priority: 'low',
-    });
+    }, 'test-tenant-id');
   });
 
   it('should update both status and priority', async () => {
@@ -99,7 +111,7 @@ describe('/api/task/[id]/quick-update', () => {
     expect(TaskService.quickUpdateTask).toHaveBeenCalledWith('123', {
       status: 'in_progress',
       priority: 'medium',
-    });
+    }, 'test-tenant-id');
   });
 
   it('should return 400 when no updates provided', async () => {
@@ -170,8 +182,8 @@ describe('/api/task/[id]/quick-update', () => {
   });
 
   it('should return 401 when not authenticated', async () => {
-    const { getSessionFromRequest } = jest.requireMock('@/lib/auth');
-    getSessionFromRequest.mockResolvedValueOnce(null);
+    const { getServerSession } = jest.requireMock('next-auth');
+    getServerSession.mockResolvedValueOnce(null);
 
     const request = new NextRequest('http://localhost:3000/api/task/123/quick-update', {
       method: 'PATCH',
