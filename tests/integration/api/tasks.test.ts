@@ -287,11 +287,14 @@ describe('/api/tasks', () => {
       const response = await POST(request);
 
       expect(response.status).toBe(201);
-      expect(TaskService.createTask).toHaveBeenCalledWith({
-        title: 'Simple Task',
-        status: 'pending',
-        priority: 'medium',
-      });
+      expect(TaskService.createTask).toHaveBeenCalledWith(
+        {
+          title: 'Simple Task',
+          status: 'pending',
+          priority: 'medium',
+        },
+        'test-tenant-id'
+      );
     });
 
     it('should return 401 when not authenticated', async () => {
