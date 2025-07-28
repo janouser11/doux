@@ -14,7 +14,7 @@ describe('Current Implementation Status', () => {
 
   test('should have API safety mechanisms', () => {
     // Test data isolation utilities exist
-    const { createTestTaskTitle, isTestTask } = require('@/test/utils/test-data');
+    const { createTestTaskTitle, isTestTask } = require('../fixtures/utils/test-data');
 
     const testTitle = createTestTaskTitle('sample task');
     expect(testTitle).toContain('__test__');
@@ -57,7 +57,7 @@ describe('Current Implementation Status', () => {
 
   test('should have chat functionality working', () => {
     // Verify Claude integration has API call tracking
-    const { recordTestAPICall } = require('@/test/utils/api-safety');
+    const { recordTestAPICall } = require('../fixtures/utils/api-safety');
 
     expect(() => {
       recordTestAPICall('Test API Call');

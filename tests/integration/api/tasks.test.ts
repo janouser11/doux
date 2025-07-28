@@ -3,9 +3,21 @@ import { NextRequest } from 'next/server';
 import { TaskService } from '@/lib/db';
 import { Task } from '@/types';
 
-// Mock the auth module
-jest.mock('@/lib/auth', () => ({
-  getSessionFromRequest: jest.fn().mockResolvedValue('test-session-id'),
+// Mock NextAuth
+jest.mock('next-auth', () => ({
+  getServerSession: jest.fn().mockResolvedValue({
+    user: {
+      id: 'test-user-id',
+      email: 'test@example.com',
+      name: 'Test User',
+      tenant_id: 'test-tenant-id',
+    },
+  }),
+}));
+
+jest.mock('@/lib/auth-nextauth', () => ({
+  authOptions: {},
+  requireAuthentication: jest.fn((session) => session),
 }));
 
 // Mock the db module
@@ -60,10 +72,13 @@ describe('/api/tasks', () => {
         total: 2,
         hasMore: false,
       });
-      expect(TaskService.getTasks).toHaveBeenCalledWith({
-        limit: 50,
-        offset: 0,
-      });
+      expect(TaskService.getTasks).toHaveBeenCalledWith(
+        {
+          limit: 50,
+          offset: 0,
+        },
+        'test-tenant-id'
+      );
     });
 
     it('should filter tasks by status', async () => {
@@ -79,11 +94,14 @@ describe('/api/tasks', () => {
 
       expect(response.status).toBe(200);
       expect(data.tasks).toHaveLength(1);
-      expect(TaskService.getTasks).toHaveBeenCalledWith({
-        limit: 50,
-        offset: 0,
-        status: 'pending',
-      });
+      expect(TaskService.getTasks).toHaveBeenCalledWith(
+        {
+          limit: 50,
+          offset: 0,
+          status: 'pending',
+        },
+        'test-tenant-id'
+      );
     });
 
     it('should filter tasks by priority', async () => {
@@ -98,11 +116,14 @@ describe('/api/tasks', () => {
       const data = await response.json();
 
       expect(response.status).toBe(200);
-      expect(TaskService.getTasks).toHaveBeenCalledWith({
-        limit: 50,
-        offset: 0,
-        priority: 'high',
-      });
+      expect(TaskService.getTasks).toHaveBeenCalledWith(
+        {
+          limit: 50,
+          offset: 0,
+          priority: 'high',
+        },
+        'test-tenant-id'
+      );
     });
 
     it('should handle pagination parameters', async () => {
@@ -118,10 +139,13 @@ describe('/api/tasks', () => {
 
       expect(response.status).toBe(200);
       expect(data.hasMore).toBe(true);
-      expect(TaskService.getTasks).toHaveBeenCalledWith({
-        limit: 20,
-        offset: 40,
-      });
+      expect(TaskService.getTasks).toHaveBeenCalledWith(
+        {
+          limit: 20,
+          offset: 40,
+        },
+        'test-tenant-id'
+      );
     });
 
     it('should return 400 when limit exceeds 200', async () => {
@@ -146,16 +170,19 @@ describe('/api/tasks', () => {
       const response = await GET(request);
 
       expect(response.status).toBe(200);
-      expect(TaskService.getTasks).toHaveBeenCalledWith({
-        limit: 50,
-        offset: 0,
-        search: 'test',
-      });
+      expect(TaskService.getTasks).toHaveBeenCalledWith(
+        {
+          limit: 50,
+          offset: 0,
+          search: 'test',
+        },
+        'test-tenant-id'
+      );
     });
 
     it('should return 401 when not authenticated', async () => {
-      const { getSessionFromRequest } = jest.requireMock('@/lib/auth');
-      getSessionFromRequest.mockResolvedValueOnce(null);
+      const { getServerSession } = jest.requireMock('next-auth');
+      getServerSession.mockResolvedValueOnce(null);
 
       const request = new NextRequest('http://localhost:3000/api/tasks');
       const response = await GET(request);
@@ -192,15 +219,15 @@ describe('/api/tasks', () => {
       const data = await response.json();
 
       expect(response.status).toBe(201);
-      expect(data).toEqual({
-        success: true,
-        task: newTask,
-      });
-      expect(TaskService.createTask).toHaveBeenCalledWith({
-        title: 'New Task',
-        priority: 'medium',
-        status: 'pending',
-      });
+      expect(data).toEqual(newTask);
+      expect(TaskService.createTask).toHaveBeenCalledWith(
+        {
+          title: 'New Task',
+          priority: 'medium',
+          status: 'pending',
+        },
+        'test-tenant-id'
+      );
     });
 
     it('should return 400 when title is missing', async () => {
@@ -268,8 +295,8 @@ describe('/api/tasks', () => {
     });
 
     it('should return 401 when not authenticated', async () => {
-      const { getSessionFromRequest } = jest.requireMock('@/lib/auth');
-      getSessionFromRequest.mockResolvedValueOnce(null);
+      const { getServerSession } = jest.requireMock('next-auth');
+      getServerSession.mockResolvedValueOnce(null);
 
       const request = new NextRequest('http://localhost:3000/api/tasks', {
         method: 'POST',

@@ -3,9 +3,21 @@ import { NextRequest } from 'next/server';
 import { TaskService } from '@/lib/db';
 import { Task } from '@/types';
 
-// Mock the auth module
-jest.mock('@/lib/auth', () => ({
-  getSessionFromRequest: jest.fn().mockResolvedValue('test-session-id'),
+// Mock NextAuth
+jest.mock('next-auth', () => ({
+  getServerSession: jest.fn().mockResolvedValue({
+    user: {
+      id: 'test-user-id',
+      email: 'test@example.com',
+      name: 'Test User',
+      tenant_id: 'test-tenant-id',
+    },
+  }),
+}));
+
+jest.mock('@/lib/auth-nextauth', () => ({
+  authOptions: {},
+  requireAuthentication: jest.fn((session) => session),
 }));
 
 // Mock the db module

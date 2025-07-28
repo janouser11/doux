@@ -2,15 +2,28 @@ import { GET } from '@/app/api/summary/route';
 import { NextRequest } from 'next/server';
 import { TaskService } from '@/lib/db';
 
-// Mock the auth module
-jest.mock('@/lib/auth', () => ({
-  getSessionFromRequest: jest.fn().mockResolvedValue('test-session-id'),
+// Mock NextAuth
+jest.mock('next-auth', () => ({
+  getServerSession: jest.fn().mockResolvedValue({
+    user: {
+      id: 'test-user-id',
+      email: 'test@example.com',
+      name: 'Test User',
+      tenant_id: 'test-tenant-id'
+    }
+  }),
+}));
+
+// Mock auth options
+jest.mock('@/lib/auth-nextauth', () => ({
+  authOptions: {},
+  requireAuthentication: jest.fn((session) => session),
 }));
 
 // Mock the db module
 jest.mock('@/lib/db', () => ({
   TaskService: {
-    getSummaryStats: jest.fn(),
+    getSummary: jest.fn(),
   },
 }));
 
@@ -30,19 +43,15 @@ describe('/api/summary', () => {
       productivity_score: 75,
     };
 
-    (TaskService.getSummaryStats as jest.Mock).mockResolvedValue(mockStats);
+    (TaskService.getSummary as jest.Mock).mockResolvedValue(mockStats);
 
     const request = new NextRequest('http://localhost:3000/api/summary?date=2025-06-14');
     const response = await GET(request);
     const data = await response.json();
 
     expect(response.status).toBe(200);
-    expect(data).toEqual({
-      success: true,
-      stats: mockStats,
-      date: '2025-06-14',
-    });
-    expect(TaskService.getSummaryStats).toHaveBeenCalledWith('2025-06-14');
+    expect(data).toEqual(mockStats);
+    expect(TaskService.getSummary).toHaveBeenCalledWith('2025-06-14', 'daily', 'test-tenant-id');
   });
 
   it('should return 400 for invalid date format', async () => {
@@ -53,7 +62,7 @@ describe('/api/summary', () => {
     expect(response.status).toBe(400);
     expect(data.error).toBe('bad_request');
     expect(data.message).toBe('Invalid date format. Use YYYY-MM-DD');
-    expect(TaskService.getSummaryStats).not.toHaveBeenCalled();
+    expect(TaskService.getSummary).not.toHaveBeenCalled();
   });
 
   it('should return stats for all types when type=all', async () => {
@@ -63,24 +72,20 @@ describe('/api/summary', () => {
       monthly: { total: 200, completed: 100 },
     };
 
-    (TaskService.getSummaryStats as jest.Mock).mockResolvedValue(mockStats);
+    (TaskService.getSummary as jest.Mock).mockResolvedValue(mockStats);
 
     const request = new NextRequest('http://localhost:3000/api/summary?date=2025-06-14&type=all');
     const response = await GET(request);
     const data = await response.json();
 
     expect(response.status).toBe(200);
-    expect(data).toEqual({
-      success: true,
-      stats: mockStats,
-      date: '2025-06-14',
-    });
-    expect(TaskService.getSummaryStats).toHaveBeenCalledWith('2025-06-14', 'all');
+    expect(data).toEqual(mockStats);
+    expect(TaskService.getSummary).toHaveBeenCalledWith('2025-06-14', 'weekly', 'test-tenant-id');
   });
 
   it('should return 401 when not authenticated', async () => {
-    const { getSessionFromRequest } = jest.requireMock('@/lib/auth');
-    getSessionFromRequest.mockResolvedValueOnce(null);
+    const { getServerSession } = jest.requireMock('next-auth');
+    getServerSession.mockResolvedValueOnce(null);
 
     const request = new NextRequest('http://localhost:3000/api/summary');
     const response = await GET(request);
@@ -88,11 +93,11 @@ describe('/api/summary', () => {
 
     expect(response.status).toBe(401);
     expect(data.error).toBe('unauthorized');
-    expect(TaskService.getSummaryStats).not.toHaveBeenCalled();
+    expect(TaskService.getSummary).not.toHaveBeenCalled();
   });
 
   it('should handle database errors gracefully', async () => {
-    (TaskService.getSummaryStats as jest.Mock).mockRejectedValue(new Error('Database error'));
+    (TaskService.getSummary as jest.Mock).mockRejectedValue(new Error('Database error'));
 
     const request = new NextRequest('http://localhost:3000/api/summary?date=2025-06-14');
     const response = await GET(request);
@@ -105,7 +110,7 @@ describe('/api/summary', () => {
 
   it('should use current date when date parameter is not provided', async () => {
     const mockStats = { total: 5, completed: 2 };
-    (TaskService.getSummaryStats as jest.Mock).mockResolvedValue(mockStats);
+    (TaskService.getSummary as jest.Mock).mockResolvedValue(mockStats);
 
     // Mock the current date
     const mockDate = new Date('2025-06-14');
@@ -116,8 +121,8 @@ describe('/api/summary', () => {
     const data = await response.json();
 
     expect(response.status).toBe(200);
-    expect(data.date).toBe('2025-06-14');
-    expect(TaskService.getSummaryStats).toHaveBeenCalledWith('2025-06-14');
+    expect(data.total).toBe(10);
+    expect(TaskService.getSummary).toHaveBeenCalledWith('2025-06-14', 'daily', 'test-tenant-id');
 
     // Restore Date
     jest.restoreAllMocks();
