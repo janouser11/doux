@@ -37,6 +37,17 @@ module.exports = {
       clientId: 'test-client-id',
       clientSecret: 'test-client-secret',
     })),
+    Credentials: jest.fn(() => ({
+      id: 'credentials',
+      name: 'Credentials',
+      type: 'credentials',
+      credentials: {},
+      authorize: jest.fn().mockResolvedValue({
+        id: 'test-user-id',
+        email: 'test@example.com',
+        name: 'Test User',
+      }),
+    })),
   },
 
   // JWT and sessions
