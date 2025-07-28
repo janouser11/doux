@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { POST } from '@/app/api/task/[id]/quick-update/route';
 import { TaskService } from '@/lib/db';
+import { TEST_TENANT_ID } from '@/tests/fixtures/constants/test-constants';
 
 // Mock dependencies
 jest.mock('@/lib/db');
@@ -12,7 +13,7 @@ jest.mock('next-auth', () => ({
       id: 'test-user-id',
       email: 'test@example.com',
       name: 'Test User',
-      tenant_id: 'test-tenant-id',
+      tenant_id: TEST_TENANT_ID,
     },
   }),
 }));

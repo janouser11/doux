@@ -2,6 +2,7 @@ import { GET, PUT, DELETE } from '@/app/api/task/[id]/route';
 import { NextRequest } from 'next/server';
 import { TaskService } from '@/lib/db';
 import { Task } from '@/types';
+import { TEST_TENANT_ID } from '@/tests/fixtures/constants/test-constants';
 
 // Mock NextAuth
 jest.mock('next-auth', () => ({
@@ -10,7 +11,7 @@ jest.mock('next-auth', () => ({
       id: 'test-user-id',
       email: 'test@example.com',
       name: 'Test User',
-      tenant_id: 'test-tenant-id',
+      tenant_id: TEST_TENANT_ID,
     },
   }),
 }));
@@ -56,7 +57,7 @@ describe('/api/task/[id]', () => {
         success: true,
         task: mockTask,
       });
-      expect(TaskService.getTaskById).toHaveBeenCalledWith('123', 'test-tenant-id');
+      expect(TaskService.getTaskById).toHaveBeenCalledWith('123', TEST_TENANT_ID);
     });
 
     it('should return 404 when task not found', async () => {
@@ -109,7 +110,7 @@ describe('/api/task/[id]', () => {
       expect(TaskService.updateTask).toHaveBeenCalledWith('123', {
         title: 'Updated Task',
         status: 'completed',
-      }, 'test-tenant-id');
+      }, TEST_TENANT_ID);
     });
 
     it('should validate status values', async () => {
@@ -200,7 +201,7 @@ describe('/api/task/[id]', () => {
         success: true,
         message: 'Task deleted successfully',
       });
-      expect(TaskService.deleteTask).toHaveBeenCalledWith('123', 'test-tenant-id');
+      expect(TaskService.deleteTask).toHaveBeenCalledWith('123', TEST_TENANT_ID);
     });
 
     it('should return 404 when task not found', async () => {

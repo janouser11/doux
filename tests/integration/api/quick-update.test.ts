@@ -2,6 +2,7 @@ import { PATCH } from '@/app/api/task/[id]/quick-update/route';
 import { NextRequest } from 'next/server';
 import { TaskService } from '@/lib/db';
 import { Task } from '@/types';
+import { TEST_TENANT_ID } from '@/tests/fixtures/constants/test-constants';
 
 // Mock NextAuth
 jest.mock('next-auth', () => ({
@@ -10,7 +11,7 @@ jest.mock('next-auth', () => ({
       id: 'test-user-id',
       email: 'test@example.com',
       name: 'Test User',
-      tenant_id: 'test-tenant-id',
+      tenant_id: TEST_TENANT_ID,
     },
   }),
 }));
@@ -62,7 +63,7 @@ describe('/api/task/[id]/quick-update', () => {
     });
     expect(TaskService.quickUpdateTask).toHaveBeenCalledWith('123', {
       status: 'completed',
-    }, 'test-tenant-id');
+    }, TEST_TENANT_ID);
   });
 
   it('should quickly update task priority', async () => {
@@ -83,7 +84,7 @@ describe('/api/task/[id]/quick-update', () => {
     expect(data.task.priority).toBe('low');
     expect(TaskService.quickUpdateTask).toHaveBeenCalledWith('123', {
       priority: 'low',
-    }, 'test-tenant-id');
+    }, TEST_TENANT_ID);
   });
 
   it('should update both status and priority', async () => {
@@ -111,7 +112,7 @@ describe('/api/task/[id]/quick-update', () => {
     expect(TaskService.quickUpdateTask).toHaveBeenCalledWith('123', {
       status: 'in_progress',
       priority: 'medium',
-    }, 'test-tenant-id');
+    }, TEST_TENANT_ID);
   });
 
   it('should return 400 when no updates provided', async () => {

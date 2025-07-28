@@ -2,6 +2,7 @@ import { GET, POST } from '@/app/api/tasks/route';
 import { NextRequest } from 'next/server';
 import { TaskService } from '@/lib/db';
 import { Task } from '@/types';
+import { TEST_TENANT_ID } from '@/tests/fixtures/constants/test-constants';
 
 // Mock NextAuth
 jest.mock('next-auth', () => ({
@@ -10,7 +11,7 @@ jest.mock('next-auth', () => ({
       id: 'test-user-id',
       email: 'test@example.com',
       name: 'Test User',
-      tenant_id: 'test-tenant-id',
+      tenant_id: TEST_TENANT_ID,
     },
   }),
 }));
@@ -77,7 +78,7 @@ describe('/api/tasks', () => {
           limit: 50,
           offset: 0,
         },
-        'test-tenant-id'
+        TEST_TENANT_ID
       );
     });
 
@@ -100,7 +101,7 @@ describe('/api/tasks', () => {
           offset: 0,
           status: 'pending',
         },
-        'test-tenant-id'
+        TEST_TENANT_ID
       );
     });
 
@@ -122,7 +123,7 @@ describe('/api/tasks', () => {
           offset: 0,
           priority: 'high',
         },
-        'test-tenant-id'
+        TEST_TENANT_ID
       );
     });
 
@@ -144,7 +145,7 @@ describe('/api/tasks', () => {
           limit: 20,
           offset: 40,
         },
-        'test-tenant-id'
+        TEST_TENANT_ID
       );
     });
 
@@ -176,7 +177,7 @@ describe('/api/tasks', () => {
           offset: 0,
           search: 'test',
         },
-        'test-tenant-id'
+        TEST_TENANT_ID
       );
     });
 
@@ -226,7 +227,7 @@ describe('/api/tasks', () => {
           priority: 'medium',
           status: 'pending',
         },
-        'test-tenant-id'
+        TEST_TENANT_ID
       );
     });
 
@@ -293,7 +294,7 @@ describe('/api/tasks', () => {
           status: 'pending',
           priority: 'medium',
         },
-        'test-tenant-id'
+        TEST_TENANT_ID
       );
     });
 
