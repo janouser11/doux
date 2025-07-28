@@ -2,24 +2,10 @@ import { GET, POST } from '@/app/api/tasks/route';
 import { NextRequest } from 'next/server';
 import { TaskService } from '@/lib/db';
 import { Task } from '@/types';
-import { TEST_TENANT_ID } from '@/tests/fixtures/constants/test-constants';
+import { setupAuthMocks } from '@/tests/helpers/setup-auth-mocks';
 
-// Mock NextAuth
-jest.mock('next-auth', () => ({
-  getServerSession: jest.fn().mockResolvedValue({
-    user: {
-      id: 'test-user-id',
-      email: 'test@example.com',
-      name: 'Test User',
-      tenant_id: TEST_TENANT_ID,
-    },
-  }),
-}));
-
-jest.mock('@/lib/auth-nextauth', () => ({
-  authOptions: {},
-  requireAuthentication: jest.fn((session) => session),
-}));
+// Setup auth mocks
+const { testTenantId } = setupAuthMocks();
 
 // Mock the db module
 jest.mock('@/lib/db', () => ({
@@ -78,7 +64,7 @@ describe('/api/tasks', () => {
           limit: 50,
           offset: 0,
         },
-        TEST_TENANT_ID
+        testTenantId
       );
     });
 
@@ -101,7 +87,7 @@ describe('/api/tasks', () => {
           offset: 0,
           status: 'pending',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
     });
 
@@ -123,7 +109,7 @@ describe('/api/tasks', () => {
           offset: 0,
           priority: 'high',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
     });
 
@@ -145,7 +131,7 @@ describe('/api/tasks', () => {
           limit: 20,
           offset: 40,
         },
-        TEST_TENANT_ID
+        testTenantId
       );
     });
 
@@ -177,7 +163,7 @@ describe('/api/tasks', () => {
           offset: 0,
           search: 'test',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
     });
 
@@ -227,7 +213,7 @@ describe('/api/tasks', () => {
           priority: 'medium',
           status: 'pending',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
     });
 
@@ -294,7 +280,7 @@ describe('/api/tasks', () => {
           status: 'pending',
           priority: 'medium',
         },
-        TEST_TENANT_ID
+        testTenantId
       );
     });
 
