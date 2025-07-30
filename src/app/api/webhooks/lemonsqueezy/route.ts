@@ -258,3 +258,7 @@ async function handleExpiration(payload: WebhookPayload, userId: string) {
 
   console.log(`Subscription expired for user ${userId} - downgraded to free tier`);
 }
+
+export async function GET() {
+  return NextResponse.json({ message: 'Lemon Squeezy webhook endpoint' }, { status: 200 });
+}
