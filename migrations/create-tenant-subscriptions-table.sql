@@ -1,6 +1,81 @@
 -- Create subscriptions table for multi-tenant architecture
 -- This replaces the old subscriptions table that referenced auth.users
 
+-- First, create tenants table if it doesn't exist
+CREATE TABLE IF NOT EXISTS tenants (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    google_id VARCHAR(255) UNIQUE NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    name VARCHAR(255),
+    avatar_url TEXT,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+);
+
+-- Create indexes for tenants table
+CREATE INDEX IF NOT EXISTS idx_tenants_google_id ON tenants(google_id);
+CREATE INDEX IF NOT EXISTS idx_tenants_email ON tenants(email);
+CREATE INDEX IF NOT EXISTS idx_tenants_created_at ON tenants(created_at);
+
+-- Enable RLS on tenants
+ALTER TABLE tenants ENABLE ROW LEVEL SECURITY;
+
+-- RLS Policies for tenants table
+CREATE POLICY "Tenants can read own data" ON tenants
+    FOR SELECT USING (id = (auth.jwt() ->> 'tenant_id')::uuid);
+
+CREATE POLICY "Service role can manage tenants" ON tenants
+    FOR ALL USING (auth.role() = 'service_role');
+
+-- Create get_or_create_tenant function
+CREATE OR REPLACE FUNCTION get_or_create_tenant(
+    p_google_id VARCHAR,
+    p_email VARCHAR,
+    p_name VARCHAR,
+    p_avatar_url TEXT DEFAULT NULL
+) RETURNS UUID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    v_tenant_id UUID;
+BEGIN
+    -- Try to find existing tenant
+    SELECT id INTO v_tenant_id
+    FROM tenants
+    WHERE google_id = p_google_id OR email = p_email
+    LIMIT 1;
+    
+    -- If not found, create new tenant
+    IF v_tenant_id IS NULL THEN
+        INSERT INTO tenants (google_id, email, name, avatar_url)
+        VALUES (p_google_id, p_email, p_name, p_avatar_url)
+        ON CONFLICT (google_id) DO UPDATE
+        SET email = EXCLUDED.email,
+            name = EXCLUDED.name,
+            avatar_url = EXCLUDED.avatar_url,
+            updated_at = NOW()
+        RETURNING id INTO v_tenant_id;
+    ELSE
+        -- Update existing tenant info
+        UPDATE tenants
+        SET name = p_name,
+            avatar_url = COALESCE(p_avatar_url, avatar_url),
+            updated_at = NOW()
+        WHERE id = v_tenant_id;
+    END IF;
+    
+    RETURN v_tenant_id;
+END;
+$$;
+
+-- Create trigger for tenants updated_at (function may already exist)
+DROP TRIGGER IF EXISTS update_tenants_updated_at ON tenants;
+CREATE TRIGGER update_tenants_updated_at BEFORE UPDATE ON tenants
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Now handle the subscriptions table
 -- First, rename the old table if it exists (to preserve any existing data)
 ALTER TABLE IF EXISTS subscriptions RENAME TO subscriptions_old;
 
@@ -34,7 +109,7 @@ ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policy: Tenants can only read their own subscription
 CREATE POLICY "Tenants can read own subscription" ON subscriptions
-    FOR SELECT USING (tenant_id = auth.jwt() ->> 'tenant_id'::uuid);
+    FOR SELECT USING (tenant_id = (auth.jwt() ->> 'tenant_id')::uuid);
 
 -- RLS Policy: Only service role can insert/update/delete
 CREATE POLICY "Service role can manage subscriptions" ON subscriptions

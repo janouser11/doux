@@ -4,13 +4,15 @@
 
 **File:** `create-tenant-subscriptions-table.sql`
 
-This migration updates the subscriptions table to work with the multi-tenant architecture.
+This migration sets up the complete multi-tenant architecture with subscriptions.
 
 ### What it does:
-1. Renames the old `subscriptions` table (that referenced auth.users) to `subscriptions_old`
-2. Creates a new `subscriptions` table that references the `tenants` table
-3. Adds proper indexes and RLS policies
-4. Creates a `subscription_events` table for webhook history
+1. **Creates the `tenants` table** with Google OAuth support
+2. **Creates the `get_or_create_tenant` function** used by NextAuth
+3. Renames the old `subscriptions` table to `subscriptions_old` (preserves data)
+4. Creates a new `subscriptions` table that references the `tenants` table
+5. Adds proper indexes and RLS policies for both tables
+6. Creates a `subscription_events` table for webhook history
 
 ### To run this migration:
 1. Go to your Supabase SQL Editor
@@ -18,6 +20,12 @@ This migration updates the subscriptions table to work with the multi-tenant arc
 3. The webhook handler will now work correctly with tenant IDs
 
 ### Important:
-- This assumes you already have a `tenants` table in your database
+- This migration creates the `tenants` table if it doesn't exist
 - The old subscriptions data is preserved in `subscriptions_old` if you need it
+- The RLS policy fix: `(auth.jwt() ->> 'tenant_id')::uuid` with proper parentheses
 - After running this migration, test a payment to ensure webhooks work correctly
+
+### Error Fixes:
+- Fixed: `invalid input syntax for type uuid: "tenant_id"` - Added parentheses in RLS policy
+- Fixed: Missing `tenants` table - Now created as part of the migration
+- Fixed: Missing `get_or_create_tenant` function - Now included
