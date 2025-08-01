@@ -3,11 +3,18 @@
 ## Multi-Tenant Subscriptions Migration
 
 **Files:** 
-- `create-tenant-subscriptions-safe.sql` - Use this one! (Safer version)
-- `create-tenant-subscriptions-table.sql` - Original version
-- `debug-tenant-migration.sql` - Debug queries to check existing tables
+- `create-tenants-no-rls.sql` - **USE THIS ONE!** (No RLS = No JWT errors)
+- `cleanup-all-tenant-policies.sql` - Run this FIRST to clean up existing policies
+- `create-tenant-subscriptions-safe.sql` - Safe version with minimal RLS
+- `create-tenant-subscriptions-table.sql` - Original version (has JWT issues)
+- `debug-tenant-migration.sql` - Debug queries to check what's causing errors
 
-**IMPORTANT:** Use `create-tenant-subscriptions-safe.sql` which handles existing policies properly.
+**IMPORTANT:** The "tenant_id does not exist" error is from existing RLS policies trying to read JWT tokens.
+
+### Step-by-Step Fix:
+1. **Run `cleanup-all-tenant-policies.sql` FIRST** - This removes ALL problematic policies
+2. **Then run `create-tenants-no-rls.sql`** - This creates tables WITHOUT any RLS policies
+3. Test your webhook - it should work now!
 
 This migration sets up the complete multi-tenant architecture with subscriptions.
 
