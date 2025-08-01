@@ -116,6 +116,10 @@ export async function POST(request: NextRequest) {
     // Extract user_id from custom data - LemonSqueezy sends custom checkout data in meta.custom_data
     let userId = customData?.user_id;
 
+    console.log('🔍 WEBHOOK TENANT LOOKUP DEBUG:');
+    console.log('Extracted user_id/tenant_id:', userId);
+    console.log('This ID should exist in the tenants table, not auth.users');
+
     // Subscriptions table requires a valid user_id (UUID)
     if (!userId) {
       console.error('No user_id in custom data');
@@ -212,16 +216,27 @@ async function handleNewPurchase(payload: WebhookPayload, userId: string) {
   */
   console.log('Customer portal URL:', customerPortalUrl);
 
-  // First verify the user exists in auth.users
-  const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.getUserById(userId);
+  // First verify the tenant exists in tenants table
+  console.log('Looking up tenant with ID:', userId);
+  const { data: tenant, error: tenantError } = await supabaseAdmin
+    .from('tenants')
+    .select('id, email, name')
+    .eq('id', userId)
+    .single();
 
-  if (authError || !authUser) {
-    console.error('User not found in auth.users:', userId);
-    console.error('Auth error:', authError);
+  if (tenantError || !tenant) {
+    console.error('Tenant not found in tenants table:', userId);
+    console.error('Tenant lookup error:', tenantError);
     // Don't throw - just log and return success to prevent webhook retries
-    console.log('Skipping subscription update for non-existent user');
+    console.log('Skipping subscription update for non-existent tenant');
     return;
   }
+
+  console.log('✅ Tenant found successfully:', {
+    id: tenant.id,
+    email: tenant.email,
+    name: tenant.name,
+  });
 
   // Check if subscription exists
   const { data: existingSub } = await supabaseAdmin
@@ -270,13 +285,21 @@ async function handleSubscriptionUpdate(payload: WebhookPayload, userId: string)
   const { data } = payload;
   const status = data.attributes.status;
 
-  // First check if user exists
-  const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.getUserById(userId);
+  // First check if tenant exists
+  console.log('Looking up tenant for subscription update:', userId);
+  const { data: tenant, error: tenantError } = await supabaseAdmin
+    .from('tenants')
+    .select('id')
+    .eq('id', userId)
+    .single();
 
-  if (authError || !authUser) {
-    console.log('User not found, skipping subscription update');
+  if (tenantError || !tenant) {
+    console.log('Tenant not found, skipping subscription update');
+    console.log('Tenant error:', tenantError);
     return;
   }
+
+  console.log('✅ Tenant found for subscription update');
 
   const updateData = {
     status: status || 'active',
@@ -295,13 +318,21 @@ async function handleSubscriptionUpdate(payload: WebhookPayload, userId: string)
 }
 
 async function handleCancellation(payload: WebhookPayload, userId: string) {
-  // First check if user exists
-  const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.getUserById(userId);
+  // First check if tenant exists
+  console.log('Looking up tenant for cancellation:', userId);
+  const { data: tenant, error: tenantError } = await supabaseAdmin
+    .from('tenants')
+    .select('id')
+    .eq('id', userId)
+    .single();
 
-  if (authError || !authUser) {
-    console.log('User not found, skipping cancellation');
+  if (tenantError || !tenant) {
+    console.log('Tenant not found, skipping cancellation');
+    console.log('Tenant error:', tenantError);
     return;
   }
+
+  console.log('✅ Tenant found for cancellation');
 
   const updateData = {
     status: 'cancelled',
@@ -322,13 +353,21 @@ async function handleCancellation(payload: WebhookPayload, userId: string) {
 }
 
 async function handleExpiration(payload: WebhookPayload, userId: string) {
-  // First check if user exists
-  const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.getUserById(userId);
+  // First check if tenant exists
+  console.log('Looking up tenant for expiration:', userId);
+  const { data: tenant, error: tenantError } = await supabaseAdmin
+    .from('tenants')
+    .select('id')
+    .eq('id', userId)
+    .single();
 
-  if (authError || !authUser) {
-    console.log('User not found, skipping expiration');
+  if (tenantError || !tenant) {
+    console.log('Tenant not found, skipping expiration');
+    console.log('Tenant error:', tenantError);
     return;
   }
+
+  console.log('✅ Tenant found for expiration');
 
   const updateData = {
     status: 'expired',
