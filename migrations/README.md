@@ -2,7 +2,12 @@
 
 ## Multi-Tenant Subscriptions Migration
 
-**File:** `create-tenant-subscriptions-table.sql`
+**Files:** 
+- `create-tenant-subscriptions-safe.sql` - Use this one! (Safer version)
+- `create-tenant-subscriptions-table.sql` - Original version
+- `debug-tenant-migration.sql` - Debug queries to check existing tables
+
+**IMPORTANT:** Use `create-tenant-subscriptions-safe.sql` which handles existing policies properly.
 
 This migration sets up the complete multi-tenant architecture with subscriptions.
 
@@ -27,11 +32,19 @@ This migration sets up the complete multi-tenant architecture with subscriptions
 
 ### Error Fixes:
 - Fixed: `invalid input syntax for type uuid: "tenant_id"` - Added parentheses in RLS policy
-- Fixed: `column "tenant_id" does not exist` - Changed RLS to use email-based lookup instead
+- Fixed: `column "tenant_id" does not exist` - Removed all JWT tenant_id references
 - Fixed: Missing `tenants` table - Now created as part of the migration
 - Fixed: Missing `get_or_create_tenant` function - Now included
+- Fixed: Existing RLS policies - Safe version drops conflicting policies first
 
 ### RLS Policy Notes:
-- The JWT token from NextAuth doesn't include `tenant_id` at the database level
-- RLS policies now use email-based lookup to match tenants
-- Service role (used by webhooks) has full access
+- The safe version only uses service role policies (no JWT references)
+- This avoids the "tenant_id does not exist" error completely
+- Webhooks use service role so they have full access
+- User access control is handled at the application level via NextAuth
+
+### Troubleshooting:
+If you still get errors, run `debug-tenant-migration.sql` first to see:
+- What tables already exist
+- What policies might be causing issues
+- What columns named `tenant_id` exist
