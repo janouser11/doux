@@ -136,20 +136,30 @@ export async function POST(request: NextRequest) {
       ); // Return 200 to prevent webhook retries
     }
 
-    // Log webhook event (commented out until subscription_events table is created)
-    // TODO: Uncomment after running sql/payment-system-migration.sql
-    /*
-    const { error: logError } = await supabaseAdmin.from('subscription_events').insert({
-      event_type: eventType,
-      event_data: payload,
-      processed_at: new Date().toISOString(),
-    });
+    // Log webhook event
+    console.log('Logging webhook event to subscription_events table...');
+    const { data: eventLog, error: logError } = await supabaseAdmin
+      .from('subscription_events')
+      .insert({
+        tenant_id: userId || null,
+        event_type: eventType,
+        event_data: payload,
+        processed_at: new Date().toISOString(),
+        success: true,
+      })
+      .select();
 
     if (logError) {
-      console.error('Error logging webhook event:', logError);
+      console.error('Error logging webhook event:', {
+        code: logError.code,
+        message: logError.message,
+        details: logError.details,
+        hint: logError.hint,
+      });
+      console.log('Event logging failed but continuing with webhook processing');
+    } else {
+      console.log('Webhook event logged successfully:', eventLog?.[0]?.id);
     }
-    */
-    console.log('Webhook event logging skipped - subscription_events table not yet created');
 
     // Process event based on type
     switch (eventType) {
@@ -239,38 +249,79 @@ async function handleNewPurchase(payload: WebhookPayload, userId: string) {
   });
 
   // Check if subscription exists
-  const { data: existingSub } = await supabaseAdmin
+  console.log('=== SUBSCRIPTION DATABASE OPERATION ===');
+  console.log('Checking for existing subscription for tenant:', userId);
+
+  const { data: existingSub, error: selectError } = await supabaseAdmin
     .from('subscriptions')
     .select('id')
-    .eq('user_id', userId)
+    .eq('tenant_id', userId)
     .single();
 
+  if (selectError && selectError.code !== 'PGRST116') {
+    // PGRST116 = no rows found
+    console.error('Error checking existing subscription:', {
+      code: selectError.code,
+      message: selectError.message,
+      details: selectError.details,
+      hint: selectError.hint,
+    });
+  }
+
+  console.log('Existing subscription found:', !!existingSub);
+
   const subscriptionData = {
-    user_id: userId,
+    tenant_id: userId,
     lemon_squeezy_subscription_id: attributes.subscription_id || data.id,
+    lemon_squeezy_customer_id: attributes.customer_id?.toString() || null,
     status: 'active',
+    plan_name: attributes.variant_name || attributes.product_name || 'Pro',
+    customer_portal_url: customerPortalUrl,
     updated_at: new Date().toISOString(),
   };
+
+  console.log('Subscription data to save:', subscriptionData);
 
   let error;
   if (existingSub) {
     // Update existing subscription
-    const { error: updateError } = await supabaseAdmin
+    console.log('Updating existing subscription...');
+    const { data: updateResult, error: updateError } = await supabaseAdmin
       .from('subscriptions')
       .update(subscriptionData)
-      .eq('user_id', userId);
+      .eq('tenant_id', userId)
+      .select();
+
     error = updateError;
+    if (!error) {
+      console.log('Update successful:', updateResult);
+    }
   } else {
     // Insert new subscription
-    const { error: insertError } = await supabaseAdmin
+    console.log('Creating new subscription...');
+    const { data: insertResult, error: insertError } = await supabaseAdmin
       .from('subscriptions')
-      .insert(subscriptionData);
+      .insert(subscriptionData)
+      .select();
+
     error = insertError;
+    if (!error) {
+      console.log('Insert successful:', insertResult);
+    }
   }
 
   if (error) {
-    console.error('Error updating subscription:', error);
-    throw error;
+    console.error('❌ SUBSCRIPTION DATABASE ERROR:');
+    console.error('Error type:', error.constructor.name);
+    console.error('Error code:', error.code);
+    console.error('Error message:', error.message);
+    console.error('Error details:', error.details);
+    console.error('Error hint:', error.hint);
+    console.error('Full error object:', JSON.stringify(error, null, 2));
+
+    // Don't throw - return success to prevent webhook retries
+    console.log('Returning success to prevent webhook retries despite database error');
+    return;
   }
 
   console.log(`Successfully processed ${payload.meta.event_name} for user ${userId}`);
@@ -306,14 +357,24 @@ async function handleSubscriptionUpdate(payload: WebhookPayload, userId: string)
     updated_at: new Date().toISOString(),
   };
 
-  const { error } = await supabaseAdmin
+  console.log('Updating subscription status to:', updateData.status);
+
+  const { data: updateResult, error } = await supabaseAdmin
     .from('subscriptions')
     .update(updateData)
-    .eq('user_id', userId);
+    .eq('tenant_id', userId)
+    .select();
 
   if (error) {
-    console.error('Error updating subscription status:', error);
+    console.error('❌ Error updating subscription status:', {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
     // Don't throw - just log
+  } else {
+    console.log('✅ Subscription status updated:', updateResult);
   }
 }
 
@@ -339,16 +400,24 @@ async function handleCancellation(payload: WebhookPayload, userId: string) {
     updated_at: new Date().toISOString(),
   };
 
-  const { error } = await supabaseAdmin
+  console.log('Cancelling subscription for tenant:', userId);
+
+  const { data: updateResult, error } = await supabaseAdmin
     .from('subscriptions')
     .update(updateData)
-    .eq('user_id', userId);
+    .eq('tenant_id', userId)
+    .select();
 
   if (error) {
-    console.error('Error updating cancelled subscription:', error);
+    console.error('❌ Error updating cancelled subscription:', {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
     // Don't throw - just log
   } else {
-    console.log(`Subscription cancelled for user ${userId}`);
+    console.log('✅ Subscription cancelled successfully:', updateResult);
   }
 }
 
@@ -374,16 +443,24 @@ async function handleExpiration(payload: WebhookPayload, userId: string) {
     updated_at: new Date().toISOString(),
   };
 
-  const { error } = await supabaseAdmin
+  console.log('Expiring subscription for tenant:', userId);
+
+  const { data: updateResult, error } = await supabaseAdmin
     .from('subscriptions')
     .update(updateData)
-    .eq('user_id', userId);
+    .eq('tenant_id', userId)
+    .select();
 
   if (error) {
-    console.error('Error expiring subscription:', error);
+    console.error('❌ Error expiring subscription:', {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
     // Don't throw - just log
   } else {
-    console.log(`Subscription expired for user ${userId}`);
+    console.log('✅ Subscription expired successfully:', updateResult);
   }
 }
 
