@@ -324,14 +324,8 @@ async function handleNewPurchase(payload: WebhookPayload, userId: string) {
     return;
   }
 
-  // Now sync user_credits table (app reads from this table)
-  console.log('=== SYNCING USER_CREDITS TABLE ===');
-  await syncUserCredits(
-    userId,
-    'active',
-    attributes.subscription_id || data.id,
-    attributes.customer_id?.toString() || null
-  );
+  // No longer need to sync user_credits - everything is in subscriptions table now
+  console.log('✅ Subscription data saved to single subscriptions table');
 
   console.log(`Successfully processed ${payload.meta.event_name} for user ${userId}`);
 }
@@ -386,8 +380,7 @@ async function handleSubscriptionUpdate(payload: WebhookPayload, userId: string)
     console.log('✅ Subscription status updated:', updateResult);
   }
 
-  // Sync user_credits table
-  await syncUserCredits(userId, status || 'active');
+  // No sync needed - everything is in subscriptions table
 }
 
 async function handleCancellation(payload: WebhookPayload, userId: string) {
@@ -432,8 +425,7 @@ async function handleCancellation(payload: WebhookPayload, userId: string) {
     console.log('✅ Subscription cancelled successfully:', updateResult);
   }
 
-  // Sync user_credits table to free tier
-  await syncUserCredits(userId, 'cancelled');
+  // Status already updated in subscriptions table
 }
 
 async function handleExpiration(payload: WebhookPayload, userId: string) {
@@ -478,67 +470,10 @@ async function handleExpiration(payload: WebhookPayload, userId: string) {
     console.log('✅ Subscription expired successfully:', updateResult);
   }
 
-  // Sync user_credits table to free tier
-  await syncUserCredits(userId, 'expired');
+  // Status already updated in subscriptions table
 }
 
-// Helper function to sync user_credits table
-async function syncUserCredits(
-  userId: string,
-  status: string,
-  subscriptionId?: string,
-  customerId?: string | null
-) {
-  console.log('Syncing user_credits for user:', userId);
-
-  // Determine tier and limit based on status
-  const isActive = status === 'active';
-  const tier = isActive ? 'pro' : 'free';
-  const dailyLimit = isActive ? 100 : 10;
-
-  // Check if user_credits record exists
-  const { data: existingCredit, error: selectError } = await supabaseAdmin
-    .from('user_credits')
-    .select('id')
-    .eq('user_id', userId)
-    .single();
-
-  const creditData = {
-    user_id: userId,
-    subscription_tier: tier,
-    subscription_status: status === 'active' ? 'active' : null,
-    daily_limit: dailyLimit,
-    subscription_id: subscriptionId || null,
-    customer_id: customerId || null,
-    updated_at: new Date().toISOString(),
-  };
-
-  let error;
-  if (existingCredit && selectError?.code !== 'PGRST116') {
-    // Update existing record
-    console.log('Updating user_credits...');
-    const { error: updateError } = await supabaseAdmin
-      .from('user_credits')
-      .update(creditData)
-      .eq('user_id', userId);
-    error = updateError;
-  } else {
-    // Insert new record
-    console.log('Creating user_credits...');
-    const { error: insertError } = await supabaseAdmin.from('user_credits').insert({
-      ...creditData,
-      credits_used: 0,
-      credits_reset_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-    });
-    error = insertError;
-  }
-
-  if (error) {
-    console.error('Error syncing user_credits:', error);
-  } else {
-    console.log(`✅ User credits synced: tier=${tier}, limit=${dailyLimit}`);
-  }
-}
+// Helper function removed - no longer needed with single subscriptions table
 
 export async function GET() {
   return NextResponse.json({ message: 'Lemon Squeezy webhook endpoint' }, { status: 200 });

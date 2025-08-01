@@ -101,9 +101,9 @@ export async function useCredit(userId?: string | null): Promise<CreditCheckResu
 export async function getSubscriptionStatus(userId?: string | null) {
   try {
     const { data, error } = await supabase
-      .from('user_credits')
+      .from('subscriptions')
       .select('*')
-      .eq('user_id', userId || null)
+      .eq('tenant_id', userId || null)
       .single();
 
     if (error && error.code !== 'PGRST116') {

@@ -23,18 +23,18 @@ export async function GET(request: NextRequest) {
 
     const userId = session.user.tenant_id;
 
-    // Fetch subscription status from user_credits table
-    const { data: userCredit, error } = await supabase
-      .from('user_credits')
+    // Fetch subscription status from subscriptions table
+    const { data: subscription, error } = await supabase
+      .from('subscriptions')
       .select('*')
-      .eq('user_id', userId)
+      .eq('tenant_id', userId)
       .single();
 
     console.log('Database query result:', {
-      hasData: !!userCredit,
-      tier: userCredit?.subscription_tier,
-      status: userCredit?.subscription_status,
-      subId: userCredit?.subscription_id,
+      hasData: !!subscription,
+      tier: subscription?.subscription_tier,
+      status: subscription?.status,
+      subId: subscription?.lemon_squeezy_subscription_id,
     });
 
     if (error && error.code !== 'PGRST116') {
@@ -42,11 +42,12 @@ export async function GET(request: NextRequest) {
       throw createBillingError('DATABASE_ERROR', error.message);
     }
 
-    // If no user_credits record exists, create one as free
-    if (!userCredit) {
-      const { error: createError } = await supabase.from('user_credits').insert({
-        user_id: userId,
+    // If no subscription record exists, create one as free
+    if (!subscription) {
+      const { error: createError } = await supabase.from('subscriptions').insert({
+        tenant_id: userId,
         subscription_tier: 'free',
+        status: 'free',
         daily_limit: 10,
         credits_used: 0,
         credits_reset_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
@@ -67,27 +68,22 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(response);
     }
 
-    // Map subscription_tier and subscription_status to status
-    let status: SubscriptionStatus = 'free';
-    if (userCredit.subscription_status) {
-      status = userCredit.subscription_status as SubscriptionStatus;
-    } else if (userCredit.subscription_tier === 'pro') {
-      status = 'active';
-    }
+    // Map status from subscriptions table
+    let status: SubscriptionStatus = subscription.status || 'free';
 
     // Calculate remaining credits
-    const creditsRemaining = Math.max(0, userCredit.daily_limit - userCredit.credits_used);
+    const creditsRemaining = Math.max(0, subscription.daily_limit - subscription.credits_used);
 
     // Build response
     const response: BillingStatusResponse = {
       status: status,
-      subscriptionId: userCredit.subscription_id,
-      customerPortalUrl: userCredit.customer_portal_url || null,
-      canCancel: status === 'active' && !!userCredit.subscription_id,
-      creditsUsed: userCredit.credits_used,
-      dailyLimit: userCredit.daily_limit,
+      subscriptionId: subscription.lemon_squeezy_subscription_id,
+      customerPortalUrl: subscription.customer_portal_url || null,
+      canCancel: status === 'active' && !!subscription.lemon_squeezy_subscription_id,
+      creditsUsed: subscription.credits_used || 0,
+      dailyLimit: subscription.daily_limit || 10,
       creditsRemaining: creditsRemaining,
-      resetAt: userCredit.credits_reset_at,
+      resetAt: subscription.credits_reset_at,
     };
 
     console.log('🔍 BILLING STATUS API - Response:', {
