@@ -1,8 +1,13 @@
 -- Update Database Functions to Use Subscriptions Table
 -- This migration updates all RPC functions to use the consolidated subscriptions table
 
--- 1. Update can_use_ai_operation function
-CREATE OR REPLACE FUNCTION can_use_ai_operation(
+-- Drop existing functions first to avoid return type conflicts
+DROP FUNCTION IF EXISTS can_use_ai_operation(UUID);
+DROP FUNCTION IF EXISTS use_ai_credit(UUID);
+DROP FUNCTION IF EXISTS get_subscription_for_billing(UUID);
+
+-- 1. Create can_use_ai_operation function
+CREATE FUNCTION can_use_ai_operation(
     p_user_id UUID DEFAULT NULL
 ) RETURNS JSON AS $$
 DECLARE
@@ -58,8 +63,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- 2. Update use_ai_credit function
-CREATE OR REPLACE FUNCTION use_ai_credit(
+-- 2. Create use_ai_credit function
+CREATE FUNCTION use_ai_credit(
     p_user_id UUID DEFAULT NULL
 ) RETURNS JSON AS $$
 DECLARE
@@ -132,8 +137,10 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- 3. Update initialize_user_credits function
-CREATE OR REPLACE FUNCTION initialize_user_credits(
+-- 3. Drop and recreate initialize_user_credits function (return type change)
+DROP FUNCTION IF EXISTS initialize_user_credits(UUID);
+
+CREATE FUNCTION initialize_user_credits(
     p_user_id UUID DEFAULT NULL
 ) RETURNS VOID AS $$
 BEGIN
@@ -169,7 +176,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- 4. Create helper function to get subscription for billing endpoints
-CREATE OR REPLACE FUNCTION get_subscription_for_billing(
+CREATE FUNCTION get_subscription_for_billing(
     p_tenant_id UUID
 ) RETURNS TABLE (
     status TEXT,
