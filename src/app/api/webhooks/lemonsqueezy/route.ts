@@ -15,20 +15,35 @@ type WebhookEventType =
 interface WebhookPayload {
   meta: {
     event_name: WebhookEventType;
+    test_mode?: boolean;
     custom_data?: {
       user_id?: string;
-    };
+    } | null;
   };
   data: {
+    type: string;
     id: string;
     attributes: {
-      status?: string;
+      store_id?: number;
       customer_id?: number;
-      identifier?: string;
-      user_email?: string;
-      variant_id?: number;
       order_id?: number;
+      order_item_id?: number;
+      product_id?: number;
+      variant_id?: number;
+      product_name?: string;
+      variant_name?: string;
+      user_name?: string;
+      user_email?: string;
+      status?: string;
+      status_formatted?: string;
+      card_brand?: string;
+      card_last_four?: string;
+      identifier?: string;
       subscription_id?: string;
+      urls?: {
+        update_payment_method?: string;
+        customer_portal?: string;
+      };
     };
   };
 }
@@ -37,6 +52,8 @@ export async function POST(request: NextRequest) {
   console.log('🪝 WEBHOOK RECEIVED!');
   console.log('Headers:', Object.fromEntries(request.headers.entries()));
   console.log('URL:', request.url);
+  console.log('Method:', request.method);
+  console.log('Time:', new Date().toISOString());
 
   try {
     // Get raw body text for signature verification
@@ -44,40 +61,45 @@ export async function POST(request: NextRequest) {
     console.log('Raw body length:', rawBody.length);
     console.log('Raw body preview:', rawBody.substring(0, 200));
 
-    // Verify webhook signature
-    const signature = request.headers.get('X-Signature');
-    const secret = process.env.LEMONSQUEEZY_WEBHOOK_SECRET;
+    // Verify webhook signature - try both lowercase and uppercase
+    let signature = request.headers.get('x-signature') || request.headers.get('X-Signature');
+    const secret = process.env.LEMONSQUEEZY_WEBHOOK_SECRET?.trim(); // Trim any whitespace
+
+    console.log('All headers:', Array.from(request.headers.keys()));
     console.log('Signature present:', !!signature);
     console.log('Secret configured:', !!secret);
+    console.log('Secret length:', secret?.length); // Debug log without exposing secret
+    console.log('Signature from header:', signature?.substring(0, 20) + '...');
 
     if (!signature || !secret) {
       console.error('Missing signature or webhook secret');
+      console.error('Looked for: x-signature and X-Signature');
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Create HMAC with hex encoding
     const hmac = createHmac('sha256', secret);
     hmac.update(rawBody);
-    const digest = Buffer.from(hmac.digest('hex'), 'utf8');
-
-    // Convert signature to buffer
-    const signatureBuffer = Buffer.from(signature, 'utf8');
+    const digest = hmac.digest('hex');
 
     console.log('Signature verification debug:');
-    console.log('Digest length:', digest.length);
-    console.log('Signature length:', signatureBuffer.length);
-    console.log('Digest (first 20 chars):', digest.toString('utf8').substring(0, 20));
-    console.log('Signature (first 20 chars):', signature.substring(0, 20));
+    console.log('Expected signature (computed):', digest);
+    console.log('Received signature:', signature);
+    console.log('Signatures match:', digest === signature);
 
-    // Check if buffers are same length before comparison
-    if (digest.length !== signatureBuffer.length) {
+    // Use timing-safe comparison
+    const digestBuffer = Buffer.from(digest, 'hex');
+    const signatureBuffer = Buffer.from(signature, 'hex');
+
+    if (digestBuffer.length !== signatureBuffer.length) {
       console.error('Invalid webhook signature - length mismatch');
+      console.error('Digest length:', digestBuffer.length);
+      console.error('Signature length:', signatureBuffer.length);
       return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
     }
 
-    // Use timing-safe comparison
-    if (!timingSafeEqual(digest, signatureBuffer)) {
-      console.error('Invalid webhook signature');
+    if (!timingSafeEqual(digestBuffer, signatureBuffer)) {
+      console.error('Invalid webhook signature - comparison failed');
       return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
     }
 
@@ -91,16 +113,28 @@ export async function POST(request: NextRequest) {
     console.log('Custom data:', customData);
     console.log('Full payload:', JSON.stringify(payload, null, 2));
 
-    // Extract user_id from custom data
-    const userId = customData?.user_id;
+    // Extract user_id from custom data - LemonSqueezy sends custom checkout data in meta.custom_data
+    let userId = customData?.user_id;
 
-    // Validate userId exists
+    // Subscriptions table requires a valid user_id (UUID)
     if (!userId) {
-      console.error('No user_id found in webhook custom data');
-      return NextResponse.json({ error: 'Missing user_id in custom data' }, { status: 400 });
+      console.error('No user_id in custom data');
+      console.error('Custom data:', customData);
+      console.error('Full payload:', JSON.stringify(payload, null, 2));
+      // Can't process without user_id for subscriptions table
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Missing user_id in webhook data',
+          message: 'Webhook received but user_id is required for subscriptions table',
+        },
+        { status: 200 }
+      ); // Return 200 to prevent webhook retries
     }
 
-    // Log webhook event
+    // Log webhook event (commented out until subscription_events table is created)
+    // TODO: Uncomment after running sql/payment-system-migration.sql
+    /*
     const { error: logError } = await supabaseAdmin.from('subscription_events').insert({
       event_type: eventType,
       event_data: payload,
@@ -110,6 +144,8 @@ export async function POST(request: NextRequest) {
     if (logError) {
       console.error('Error logging webhook event:', logError);
     }
+    */
+    console.log('Webhook event logging skipped - subscription_events table not yet created');
 
     // Process event based on type
     switch (eventType) {
@@ -153,36 +189,72 @@ async function handleNewPurchase(payload: WebhookPayload, userId: string) {
   const { data } = payload;
   const attributes = data.attributes;
 
-  // Fetch customer portal URL if we have a customer ID
-  let customerPortalUrl = null;
-  if (attributes.customer_id) {
+  console.log(`Processing ${payload.meta.event_name} for user ${userId}`);
+  console.log('Subscription/Order details:', {
+    subscription_id: attributes.subscription_id || data.id,
+    order_id: attributes.order_id,
+    customer_id: attributes.customer_id,
+    status: attributes.status,
+    user_email: attributes.user_email,
+  });
+
+  // Use customer portal URL from webhook if available
+  let customerPortalUrl = attributes.urls?.customer_portal || null;
+
+  // Temporarily disable fetching customer portal URL to isolate issues
+  /*
+  if (!customerPortalUrl && attributes.customer_id) {
     customerPortalUrl = await getCustomerPortalUrl(attributes.customer_id.toString());
     console.log('Fetched customer portal URL:', customerPortalUrl);
+  } else if (customerPortalUrl) {
+    console.log('Using customer portal URL from webhook:', customerPortalUrl);
+  }
+  */
+  console.log('Customer portal URL:', customerPortalUrl);
+
+  // First verify the user exists in auth.users
+  const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.getUserById(userId);
+
+  if (authError || !authUser) {
+    console.error('User not found in auth.users:', userId);
+    console.error('Auth error:', authError);
+    // Don't throw - just log and return success to prevent webhook retries
+    console.log('Skipping subscription update for non-existent user');
+    return;
   }
 
-  const updateData: any = {
-    subscription_tier: 'pro',
-    daily_limit: 100,
-    subscription_status: 'active',
-    subscription_id: attributes.subscription_id || data.id,
-    customer_id: attributes.customer_id?.toString() || null,
-    last_webhook_event: payload.meta.event_name,
+  // Check if subscription exists
+  const { data: existingSub } = await supabaseAdmin
+    .from('subscriptions')
+    .select('id')
+    .eq('user_id', userId)
+    .single();
+
+  const subscriptionData = {
+    user_id: userId,
+    lemon_squeezy_subscription_id: attributes.subscription_id || data.id,
+    status: 'active',
     updated_at: new Date().toISOString(),
   };
 
-  // Add customer portal URL if we got one
-  if (customerPortalUrl) {
-    updateData.customer_portal_url = customerPortalUrl;
+  let error;
+  if (existingSub) {
+    // Update existing subscription
+    const { error: updateError } = await supabaseAdmin
+      .from('subscriptions')
+      .update(subscriptionData)
+      .eq('user_id', userId);
+    error = updateError;
+  } else {
+    // Insert new subscription
+    const { error: insertError } = await supabaseAdmin
+      .from('subscriptions')
+      .insert(subscriptionData);
+    error = insertError;
   }
 
-  // Update user_credits table
-  const { error } = await supabaseAdmin
-    .from('user_credits')
-    .update(updateData)
-    .eq('user_id', userId);
-
   if (error) {
-    console.error('Error updating user credits:', error);
+    console.error('Error updating subscription:', error);
     throw error;
   }
 
@@ -198,65 +270,82 @@ async function handleSubscriptionUpdate(payload: WebhookPayload, userId: string)
   const { data } = payload;
   const status = data.attributes.status;
 
+  // First check if user exists
+  const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.getUserById(userId);
+
+  if (authError || !authUser) {
+    console.log('User not found, skipping subscription update');
+    return;
+  }
+
   const updateData = {
-    subscription_status: status || 'active',
-    last_webhook_event: payload.meta.event_name,
+    status: status || 'active',
     updated_at: new Date().toISOString(),
   };
 
   const { error } = await supabaseAdmin
-    .from('user_credits')
+    .from('subscriptions')
     .update(updateData)
     .eq('user_id', userId);
 
   if (error) {
     console.error('Error updating subscription status:', error);
-    throw error;
+    // Don't throw - just log
   }
 }
 
 async function handleCancellation(payload: WebhookPayload, userId: string) {
-  // When cancelled, just update status but keep Pro benefits until expiration
+  // First check if user exists
+  const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.getUserById(userId);
+
+  if (authError || !authUser) {
+    console.log('User not found, skipping cancellation');
+    return;
+  }
+
   const updateData = {
-    subscription_status: 'cancelled',
-    last_webhook_event: payload.meta.event_name,
+    status: 'cancelled',
     updated_at: new Date().toISOString(),
   };
 
   const { error } = await supabaseAdmin
-    .from('user_credits')
+    .from('subscriptions')
     .update(updateData)
     .eq('user_id', userId);
 
   if (error) {
     console.error('Error updating cancelled subscription:', error);
-    throw error;
+    // Don't throw - just log
+  } else {
+    console.log(`Subscription cancelled for user ${userId}`);
   }
-
-  console.log(`Subscription cancelled for user ${userId} - retains Pro access until expiration`);
 }
 
 async function handleExpiration(payload: WebhookPayload, userId: string) {
-  // When expired, downgrade to free tier
+  // First check if user exists
+  const { data: authUser, error: authError } = await supabaseAdmin.auth.admin.getUserById(userId);
+
+  if (authError || !authUser) {
+    console.log('User not found, skipping expiration');
+    return;
+  }
+
   const updateData = {
-    subscription_tier: 'free',
-    daily_limit: 10,
-    subscription_status: 'expired',
-    last_webhook_event: payload.meta.event_name,
+    status: 'expired',
     updated_at: new Date().toISOString(),
   };
 
   const { error } = await supabaseAdmin
-    .from('user_credits')
+    .from('subscriptions')
     .update(updateData)
     .eq('user_id', userId);
 
   if (error) {
     console.error('Error expiring subscription:', error);
-    throw error;
+    // Don't throw - just log
+  } else {
+    console.log(`Subscription expired for user ${userId}`);
   }
-
-  console.log(`Subscription expired for user ${userId} - downgraded to free tier`);
 }
 
 export async function GET() {
