@@ -324,6 +324,9 @@ async function handleNewPurchase(payload: WebhookPayload, userId: string) {
     return;
   }
 
+  // No longer need to sync user_credits - everything is in subscriptions table now
+  console.log('✅ Subscription data saved to single subscriptions table');
+
   console.log(`Successfully processed ${payload.meta.event_name} for user ${userId}`);
 }
 
@@ -376,6 +379,8 @@ async function handleSubscriptionUpdate(payload: WebhookPayload, userId: string)
   } else {
     console.log('✅ Subscription status updated:', updateResult);
   }
+
+  // No sync needed - everything is in subscriptions table
 }
 
 async function handleCancellation(payload: WebhookPayload, userId: string) {
@@ -419,6 +424,8 @@ async function handleCancellation(payload: WebhookPayload, userId: string) {
   } else {
     console.log('✅ Subscription cancelled successfully:', updateResult);
   }
+
+  // Status already updated in subscriptions table
 }
 
 async function handleExpiration(payload: WebhookPayload, userId: string) {
@@ -462,7 +469,11 @@ async function handleExpiration(payload: WebhookPayload, userId: string) {
   } else {
     console.log('✅ Subscription expired successfully:', updateResult);
   }
+
+  // Status already updated in subscriptions table
 }
+
+// Helper function removed - no longer needed with single subscriptions table
 
 export async function GET() {
   return NextResponse.json({ message: 'Lemon Squeezy webhook endpoint' }, { status: 200 });
