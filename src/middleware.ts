@@ -8,10 +8,28 @@ export async function middleware(request: NextRequest) {
   // Debug logging for all requests
   console.log('=== MIDDLEWARE EXECUTING ===', pathname, new Date().toISOString());
   console.log('Middleware - Request:', pathname, request.nextUrl.search);
+  console.log('Method:', request.method);
   console.log(
     'Middleware - VERCEL_PROTECTION_BYPASS exists:',
     !!process.env.VERCEL_PROTECTION_BYPASS
   );
+
+  // Skip authentication for webhook endpoints
+  if (
+    pathname.startsWith('/api/billing/webhook') ||
+    pathname.startsWith('/api/webhooks/lemonsqueezy')
+  ) {
+    console.log('✅ WEBHOOK BYPASS - Skipping auth for:', pathname);
+    const response = NextResponse.next();
+
+    // Still add security headers for webhooks
+    response.headers.set('X-Frame-Options', 'DENY');
+    response.headers.set('X-Content-Type-Options', 'nosniff');
+    response.headers.set('X-XSS-Protection', '1; mode=block');
+    response.headers.set('Referrer-Policy', 'no-referrer');
+
+    return response;
+  }
 
   // Handle Vercel Protection Bypass for all /api/auth requests
   if (pathname.startsWith('/api/auth')) {
@@ -83,7 +101,13 @@ export async function middleware(request: NextRequest) {
   console.log('CSP header set in middleware:', response.headers.get('Content-Security-Policy'));
 
   // Public routes that don't require authentication
-  const publicPaths = ['/auth/signin', '/auth/error', '/api/auth', '/api/webhooks'];
+  const publicPaths = [
+    '/auth/signin',
+    '/auth/error',
+    '/api/auth',
+    '/api/webhooks',
+    '/api/billing/webhook',
+  ];
 
   // Check if this is a public path
   const isPublicPath = publicPaths.some((path) => pathname.startsWith(path));
@@ -104,8 +128,8 @@ export async function middleware(request: NextRequest) {
     secret: process.env.NEXTAUTH_SECRET,
   });
 
-  // Apply rate limiting for billing endpoints
-  if (pathname.startsWith('/api/billing/')) {
+  // Apply rate limiting for billing endpoints (but not webhooks)
+  if (pathname.startsWith('/api/billing/') && !pathname.startsWith('/api/billing/webhook')) {
     const clientIP =
       request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
 
