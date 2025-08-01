@@ -27,5 +27,11 @@ This migration sets up the complete multi-tenant architecture with subscriptions
 
 ### Error Fixes:
 - Fixed: `invalid input syntax for type uuid: "tenant_id"` - Added parentheses in RLS policy
+- Fixed: `column "tenant_id" does not exist` - Changed RLS to use email-based lookup instead
 - Fixed: Missing `tenants` table - Now created as part of the migration
 - Fixed: Missing `get_or_create_tenant` function - Now included
+
+### RLS Policy Notes:
+- The JWT token from NextAuth doesn't include `tenant_id` at the database level
+- RLS policies now use email-based lookup to match tenants
+- Service role (used by webhooks) has full access

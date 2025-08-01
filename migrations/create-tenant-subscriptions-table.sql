@@ -21,8 +21,9 @@ CREATE INDEX IF NOT EXISTS idx_tenants_created_at ON tenants(created_at);
 ALTER TABLE tenants ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies for tenants table
-CREATE POLICY "Tenants can read own data" ON tenants
-    FOR SELECT USING (id = (auth.jwt() ->> 'tenant_id')::uuid);
+-- For now, allow authenticated users to read their own tenant data by email
+CREATE POLICY "Users can read own tenant data" ON tenants
+    FOR SELECT USING (auth.jwt() ->> 'email' = email);
 
 CREATE POLICY "Service role can manage tenants" ON tenants
     FOR ALL USING (auth.role() = 'service_role');
@@ -107,9 +108,14 @@ CREATE INDEX idx_subscriptions_created_at ON subscriptions(created_at DESC);
 -- Enable Row Level Security
 ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
 
--- RLS Policy: Tenants can only read their own subscription
-CREATE POLICY "Tenants can read own subscription" ON subscriptions
-    FOR SELECT USING (tenant_id = (auth.jwt() ->> 'tenant_id')::uuid);
+-- RLS Policy: Users can read their own subscription (via tenant email)
+CREATE POLICY "Users can read own subscription" ON subscriptions
+    FOR SELECT USING (
+        tenant_id IN (
+            SELECT id FROM tenants 
+            WHERE email = auth.jwt() ->> 'email'
+        )
+    );
 
 -- RLS Policy: Only service role can insert/update/delete
 CREATE POLICY "Service role can manage subscriptions" ON subscriptions
