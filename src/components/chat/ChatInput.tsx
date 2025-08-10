@@ -87,7 +87,7 @@ export function ChatInput({
     }
   };
 
-  const canSubmit = message.trim().length > 0 && !disabled;
+  const canSubmit = message.trim().length > 0 && !disabled && !isLoading;
 
   return (
     <form onSubmit={handleSubmit} className={`bg-transparent ${className}`}>
@@ -117,7 +117,7 @@ export function ChatInput({
 
           <button
             type="submit"
-            disabled={!canSubmit}
+            disabled={!canSubmit || isLoading}
             className="min-w-[44px] min-h-[44px] px-4 py-2 ml-2 bg-indigo-600 hover:bg-indigo-500
                      active:bg-indigo-700 disabled:bg-gray-600 text-white disabled:text-gray-400
                      rounded-full font-medium focus:ring-2 focus:ring-indigo-500

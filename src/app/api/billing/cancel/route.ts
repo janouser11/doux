@@ -28,14 +28,14 @@ export async function POST(request: NextRequest) {
 
     const tenantId = session.user.tenant_id;
 
-    // Get user's subscription from user_credits table
-    const { data: userCredit, error } = await supabase
-      .from('user_credits')
+    // Get user's subscription from subscriptions table
+    const { data: subscription, error } = await supabase
+      .from('subscriptions')
       .select('*')
       .eq('user_id', tenantId)
       .single();
 
-    if (error || !userCredit) {
+    if (error || !subscription) {
       return NextResponse.json(
         {
           error: 'No subscription found',
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Verify user has an active subscription
-    if (userCredit.subscription_status !== 'active' || !userCredit.subscription_id) {
+    if (subscription.status !== 'active' || !subscription.lemon_squeezy_subscription_id) {
       return NextResponse.json(
         {
           error: 'No active subscription to cancel',
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Cancel subscription in Lemon Squeezy
-    const result = await cancelSubscription(userCredit.subscription_id);
+    const result = await cancelSubscription(subscription.lemon_squeezy_subscription_id);
 
     if (result.error) {
       console.error('Failed to cancel subscription:', result.error);
@@ -70,10 +70,9 @@ export async function POST(request: NextRequest) {
     // Update database immediately (no webhook needed)
     // Keep Pro benefits until the subscription actually expires
     const { error: updateError } = await supabase
-      .from('user_credits')
+      .from('subscriptions')
       .update({
-        subscription_status: 'cancelled',
-        // Keep Pro tier and limits - will be downgraded by webhook when subscription expires
+        status: 'cancelled',
         updated_at: new Date().toISOString(),
       })
       .eq('user_id', tenantId);
