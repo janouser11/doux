@@ -29,13 +29,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const userId = authenticatedSession.user.tenant_id;
+    const tenantId = authenticatedSession.user.tenant_id;
 
     // Get user's subscription ID
     const { data: subscription, error: fetchError } = await supabase
       .from('subscriptions')
       .select('*')
-      .eq('user_id', userId)
+      .eq('tenant_id', tenantId)
       .single();
 
     if (fetchError || !subscription?.lemon_squeezy_subscription_id) {
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
         status: 'cancelled',
         updated_at: new Date().toISOString(),
       })
-      .eq('user_id', userId);
+      .eq('tenant_id', tenantId);
 
     if (updateError) {
       console.error('Error updating subscription status:', updateError);

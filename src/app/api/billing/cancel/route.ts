@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
     const { data: subscription, error } = await supabase
       .from('subscriptions')
       .select('*')
-      .eq('user_id', tenantId)
+      .eq('tenant_id', tenantId)
       .single();
 
     if (error || !subscription) {
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
         status: 'cancelled',
         updated_at: new Date().toISOString(),
       })
-      .eq('user_id', tenantId);
+      .eq('tenant_id', tenantId);
 
     if (updateError) {
       console.error('Failed to update subscription status:', updateError);
