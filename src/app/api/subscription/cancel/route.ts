@@ -32,26 +32,23 @@ export async function POST(req: NextRequest) {
     const userId = authenticatedSession.user.tenant_id;
 
     // Get user's subscription ID
-    const { data: userCredits, error: fetchError } = await supabase
-      .from('user_credits')
-      .select('subscription_id, subscription_status, subscription_end_date')
+    const { data: subscription, error: fetchError } = await supabase
+      .from('subscriptions')
+      .select('*')
       .eq('user_id', userId)
       .single();
 
-    if (fetchError || !userCredits?.subscription_id) {
+    if (fetchError || !subscription?.lemon_squeezy_subscription_id) {
       return NextResponse.json({ error: 'No active subscription found' }, { status: 404 });
     }
 
-    if (
-      userCredits.subscription_status !== 'active' &&
-      userCredits.subscription_status !== 'past_due'
-    ) {
+    if (subscription.status !== 'active' && subscription.status !== 'past_due') {
       return NextResponse.json({ error: 'Subscription is not active' }, { status: 400 });
     }
 
     // Cancel subscription at LemonSqueezy
     const response = await fetch(
-      `${LEMONSQUEEZY_API_URL}/subscriptions/${userCredits.subscription_id}`,
+      `${LEMONSQUEEZY_API_URL}/subscriptions/${subscription.lemon_squeezy_subscription_id}`,
       {
         method: 'DELETE',
         headers: {
@@ -73,10 +70,9 @@ export async function POST(req: NextRequest) {
     // The webhook will handle updating the database status
     // But we can update it immediately for better UX
     const { error: updateError } = await supabase
-      .from('user_credits')
+      .from('subscriptions')
       .update({
-        subscription_status: 'cancelled',
-        last_webhook_event: 'manual_cancellation',
+        status: 'cancelled',
         updated_at: new Date().toISOString(),
       })
       .eq('user_id', userId);
@@ -87,7 +83,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       message: 'Subscription cancelled successfully',
-      endsAt: userCredits.subscription_end_date || 'end of billing period',
+      endsAt: 'end of billing period',
     });
   } catch (error) {
     console.error('Subscription cancellation error:', error);
