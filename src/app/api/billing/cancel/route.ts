@@ -46,6 +46,10 @@ export async function POST(request: NextRequest) {
 
     // Verify user has an active subscription
     if (subscription.status !== 'active' || !subscription.lemon_squeezy_subscription_id) {
+      console.log('No active subscription found:', {
+        status: subscription.status,
+        lemon_squeezy_subscription_id: subscription.lemon_squeezy_subscription_id,
+      });
       return NextResponse.json(
         {
           error: 'No active subscription to cancel',
@@ -54,8 +58,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    console.log(
+      'Attempting to cancel LemonSqueezy subscription:',
+      subscription.lemon_squeezy_subscription_id
+    );
+
     // Cancel subscription in Lemon Squeezy
     const result = await cancelSubscription(subscription.lemon_squeezy_subscription_id);
+
+    console.log('LemonSqueezy cancellation result:', result);
 
     if (result.error) {
       console.error('Failed to cancel subscription:', result.error);

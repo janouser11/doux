@@ -43,8 +43,17 @@ export async function POST(req: NextRequest) {
     }
 
     if (subscription.status !== 'active' && subscription.status !== 'past_due') {
+      console.log('Subscription not active:', {
+        status: subscription.status,
+        lemon_squeezy_subscription_id: subscription.lemon_squeezy_subscription_id,
+      });
       return NextResponse.json({ error: 'Subscription is not active' }, { status: 400 });
     }
+
+    console.log('Attempting to cancel LemonSqueezy subscription via API:', {
+      subscription_id: subscription.lemon_squeezy_subscription_id,
+      url: `${LEMONSQUEEZY_API_URL}/subscriptions/${subscription.lemon_squeezy_subscription_id}`,
+    });
 
     // Cancel subscription at LemonSqueezy
     const response = await fetch(
@@ -57,6 +66,12 @@ export async function POST(req: NextRequest) {
         },
       }
     );
+
+    console.log('LemonSqueezy API response:', {
+      ok: response.ok,
+      status: response.status,
+      statusText: response.statusText,
+    });
 
     if (!response.ok) {
       const error = await response.text();
