@@ -70,9 +70,9 @@ export async function POST(request: NextRequest) {
       statusCode: result.statusCode,
       error: result.error,
       subscriptionStatus: result.data?.data?.attributes?.status,
-      cancelledAt: result.data?.data?.attributes?.cancelled_at,
+      cancelled: result.data?.data?.attributes?.cancelled,
       endsAt: result.data?.data?.attributes?.ends_at,
-      fullAttributes: result.data?.data?.attributes,
+      fullAttributes: JSON.stringify(result.data?.data?.attributes),
     });
 
     if (result.error) {
