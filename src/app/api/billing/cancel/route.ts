@@ -66,7 +66,14 @@ export async function POST(request: NextRequest) {
     // Cancel subscription in Lemon Squeezy
     const result = await cancelSubscription(subscription.lemon_squeezy_subscription_id);
 
-    console.log('LemonSqueezy cancellation result:', result);
+    console.log('LemonSqueezy cancellation result:', {
+      statusCode: result.statusCode,
+      error: result.error,
+      subscriptionStatus: result.data?.data?.attributes?.status,
+      cancelledAt: result.data?.data?.attributes?.cancelled_at,
+      endsAt: result.data?.data?.attributes?.ends_at,
+      fullAttributes: result.data?.data?.attributes,
+    });
 
     if (result.error) {
       console.error('Failed to cancel subscription:', result.error);
