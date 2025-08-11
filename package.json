@@ -93,8 +93,8 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
     "@jest/globals": "^30.0.5",
-    "@playwright/test": "^1.54.1",
-    "@testing-library/jest-dom": "^6.6.3",
+    "@playwright/test": "^1.54.2",
+    "@testing-library/jest-dom": "^6.6.4",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
     "@types/jest": "^30.0.0",
@@ -115,7 +115,7 @@
     "postcss": "^8",
     "prettier": "^3.6.2",
     "tailwindcss": "^3.4.0",
-    "ts-jest": "^29.4.0",
+    "ts-jest": "^29.4.1",
     "tsx": "^4.20.3",
     "typescript": "^5.0.0",
     "undici": "^7.12.0"
