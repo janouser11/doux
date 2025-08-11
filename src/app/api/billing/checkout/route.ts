@@ -42,16 +42,16 @@ export async function POST(request: NextRequest) {
     const userId = session.user.tenant_id;
 
     // Check if user already has a subscription
-    const { data: userCredit } = await supabase
-      .from('user_credits')
-      .select('subscription_tier, subscription_status')
-      .eq('user_id', userId)
+    const { data: subscription } = await supabase
+      .from('subscriptions')
+      .select('subscription_tier, status')
+      .eq('tenant_id', userId)
       .single();
 
     if (
-      userCredit &&
-      userCredit.subscription_tier === 'pro' &&
-      userCredit.subscription_status === 'active'
+      subscription &&
+      subscription.subscription_tier === 'pro' &&
+      subscription.status === 'active'
     ) {
       return NextResponse.json(
         {

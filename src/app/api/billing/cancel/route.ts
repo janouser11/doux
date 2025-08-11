@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
     const { data: subscription, error } = await supabase
       .from('subscriptions')
       .select('*')
-      .eq('user_id', tenantId)
+      .eq('tenant_id', tenantId)
       .single();
 
     if (error || !subscription) {
@@ -46,6 +46,10 @@ export async function POST(request: NextRequest) {
 
     // Verify user has an active subscription
     if (subscription.status !== 'active' || !subscription.lemon_squeezy_subscription_id) {
+      console.log('No active subscription found:', {
+        status: subscription.status,
+        lemon_squeezy_subscription_id: subscription.lemon_squeezy_subscription_id,
+      });
       return NextResponse.json(
         {
           error: 'No active subscription to cancel',
@@ -54,8 +58,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    console.log(
+      'Attempting to cancel LemonSqueezy subscription:',
+      subscription.lemon_squeezy_subscription_id
+    );
+
     // Cancel subscription in Lemon Squeezy
     const result = await cancelSubscription(subscription.lemon_squeezy_subscription_id);
+
+    console.log('LemonSqueezy cancellation result:', {
+      statusCode: result.statusCode,
+      error: result.error,
+      subscriptionStatus: result.data?.data?.attributes?.status,
+      cancelledAt: result.data?.data?.attributes?.cancelled_at,
+      endsAt: result.data?.data?.attributes?.ends_at,
+      fullAttributes: result.data?.data?.attributes,
+    });
 
     if (result.error) {
       console.error('Failed to cancel subscription:', result.error);
@@ -75,7 +93,7 @@ export async function POST(request: NextRequest) {
         status: 'cancelled',
         updated_at: new Date().toISOString(),
       })
-      .eq('user_id', tenantId);
+      .eq('tenant_id', tenantId);
 
     if (updateError) {
       console.error('Failed to update subscription status:', updateError);
