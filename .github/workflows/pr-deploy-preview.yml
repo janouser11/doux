@@ -36,7 +36,7 @@ jobs:
           
       - name: Checkout code
         if: steps.check-dependabot.outputs.is-dependabot == 'false'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         
       - name: Install Vercel CLI
         if: steps.check-dependabot.outputs.is-dependabot == 'false'
