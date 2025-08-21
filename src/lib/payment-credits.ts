@@ -24,6 +24,18 @@ export interface CreditCheckResult extends CreditStatus {
  * Check if user can perform AI operation (without deducting credit)
  */
 export async function checkCredits(userId?: string | null): Promise<CreditCheckResult> {
+  // Check if credits are disabled via environment variable
+  if (process.env.DISABLE_CREDIT_LIMITS === 'true') {
+    return {
+      can_use_ai: true,
+      credits_used: 0,
+      daily_limit: 999999,
+      subscription_tier: 'free',
+      reset_at: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+      remaining: 999999,
+    };
+  }
+
   try {
     const { data, error } = await supabase.rpc('can_use_ai_operation', {
       p_user_id: userId || null,
@@ -65,6 +77,18 @@ export async function checkCredits(userId?: string | null): Promise<CreditCheckR
  * Use an AI credit
  */
 export async function useCredit(userId?: string | null): Promise<CreditCheckResult> {
+  // Check if credits are disabled via environment variable
+  if (process.env.DISABLE_CREDIT_LIMITS === 'true') {
+    return {
+      can_use_ai: true,
+      credits_used: 0,
+      daily_limit: 999999,
+      subscription_tier: 'free',
+      reset_at: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+      remaining: 999999,
+    };
+  }
+
   try {
     const { data, error } = await supabase.rpc('use_ai_credit', {
       p_user_id: userId || null,
@@ -99,6 +123,18 @@ export async function useCredit(userId?: string | null): Promise<CreditCheckResu
  * Get current subscription status
  */
 export async function getSubscriptionStatus(userId?: string | null) {
+  // Check if credits are disabled via environment variable
+  if (process.env.DISABLE_CREDIT_LIMITS === 'true') {
+    return {
+      tenant_id: userId,
+      subscription_tier: 'free',
+      status: 'active',
+      daily_limit: 999999,
+      credits_used: 0,
+      credits_reset_at: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+    };
+  }
+
   try {
     const { data, error } = await supabase
       .from('subscriptions')
