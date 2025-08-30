@@ -88,7 +88,7 @@
     "tailwind-merge": "^3.3.1",
     "uuid": "^11.1.0",
     "workbox-webpack-plugin": "^7.3.0",
-    "zustand": "^5.0.7"
+    "zustand": "^5.0.8"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
