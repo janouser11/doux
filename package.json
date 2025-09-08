@@ -72,7 +72,7 @@
     "@anthropic-ai/sdk": "^0.60.0",
     "@lemonsqueezy/lemonsqueezy.js": "^2.2.0",
     "@next-auth/supabase-adapter": "^0.2.1",
-    "@supabase/supabase-js": "^2.56.1",
+    "@supabase/supabase-js": "^2.57.2",
     "@tailwindcss/typography": "^0.5.16",
     "@types/uuid": "^10.0.0",
     "clsx": "^2.1.1",
