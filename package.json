@@ -69,7 +69,7 @@
     ]
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.61.0",
+    "@anthropic-ai/sdk": "^0.64.0",
     "@lemonsqueezy/lemonsqueezy.js": "^2.2.0",
     "@next-auth/supabase-adapter": "^0.2.1",
     "@supabase/supabase-js": "^2.57.2",
